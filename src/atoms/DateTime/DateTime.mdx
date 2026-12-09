@@ -1,0 +1,111 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+
+import * as Stories from './DateTime.stories';
+
+<Meta of={Stories} />
+
+# DateTime
+
+**Level:** Atom · **Status:** Accepted (translations pending native review) · **Purpose:** show a Place-local time and mark a Day offset.
+
+## Hypothesis
+
+`<DateTime>` shows any Place-local time exactly as on the clock at the place, in any reference locale and any viewer time zone, and marks a Day offset (+1, −1, +2) with an accessible name. Apps never convert or offset times themselves.
+
+**Result: Accepted.** Every story passes its `play` test and axe with zero violations. The viewer-zone independence is proven by a unit test that changes `process.env.TZ` between `Pacific/Kiritimati` (UTC+14), `America/Los_Angeles` and `UTC`: the output never changes.
+
+## Problem
+
+- A flight time is the clock at the airport. Formatting it with `new Date(localString)` or `toLocaleTimeString()` reads it in the viewer's zone and shifts it by hours.
+- An arrival the next day (+1) or the day before (−1, across the date line) is shown without a marker, or as a bare "+1" that a screen reader announces as "plus one".
+- 12-hour and 24-hour clocks, weekday and month names, and digits differ per locale.
+
+## State of the art
+
+- [ADR 0002](https://github.com/anasdeyra/travel-ui/blob/main/docs/adr/0002-native-intl-money-strings-place-local-time.md): a travel time is a local ISO 8601 date-time plus the IANA zone of its place. It is displayed in that place's time and never converted.
+- Airline and OTA sites show the arrival time with a superscript "+1". Google Flights and Kayak do this; the marker has no spoken name there.
+- `Intl.DateTimeFormat` with `timeZone: 'UTC'` is the wall-clock trick: the digits of the local string are read as if they were UTC, so the viewer's zone can never leak in. This is what `<DateTime>` does.
+- Temporal (`PlainDateTime`) models this exactly but is not yet available in all target browsers, and a polyfill costs about 50 kB (ADR 0002).
+
+## Playground
+
+<Canvas of={Stories.Default} />
+<Controls of={Stories.Default} />
+
+## Install
+
+```bash
+npx @travel-ui/cli add DateTime
+```
+
+Files added: `DateTime.tsx`, `DateTime.css`, and optionally `DateTime.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). The package name is a working name; see ADR 0004.
+
+## Copy prompt
+
+[DateTime.prompt.md](https://github.com/anasdeyra/travel-ui/blob/main/src/atoms/DateTime/DateTime.prompt.md) is the prompt to paste into an AI assistant. A copy button comes in Sprint 4.
+
+## States
+
+### Time (default), date, date and time
+
+<Canvas of={Stories.Default} />
+<Canvas of={Stories.DateOnly} />
+<Canvas of={Stories.DateAndTime} />
+
+### Day offset: next day (+1), previous day (−1), same day
+
+The marker is shown when `relativeTo` is passed and the calendar dates differ.
+
+<Canvas of={Stories.DayOffsetNextDay} />
+<Canvas of={Stories.DayOffsetPreviousDay} />
+<Canvas of={Stories.SameDay} />
+
+### Right to left, long translated strings, Japanese, dark
+
+<Canvas of={Stories.RTL} />
+<Canvas of={Stories.LongTranslatedStrings} />
+<Canvas of={Stories.Japanese} />
+<Canvas of={Stories.Dark} />
+
+## Data contract
+
+`value` and `relativeTo` are a `PlaceLocalTime` from `@travel-ui/core`:
+
+```ts
+{ dateTime: '2026-12-25T06:45:00', timeZone: 'Asia/Dubai' }
+```
+
+`dateTime` is a local ISO 8601 date-time with no `Z` and no offset (`2026-12-25T06:45` and `2026-12-25T06:45:00` are accepted). A string with `Z` or an offset, a date that does not exist (`2026-02-30`), or `24:00` is invalid. This is deliberate: an offset would let a component convert the time, and the contract says it never does.
+
+## Accessibility
+
+- The time is a `<time>` element with the machine value in `dateTime`.
+- The Day offset ("+1") is `aria-hidden`. A visually hidden sibling carries the spoken name ("next day", "2 days later"), so the symbol has an accessible name (FR-A2). No `aria-label` is put on a `<span>`.
+- The offset colour is `--tui-color-warning`; axe checks the contrast in both schemes.
+- No interaction, no focus.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the hour cycle, the weekday and month names, and the digits. Calendars and numbering systems follow the tag, for example `ja-JP-u-ca-japanese`. An invalid tag falls back to `en`.
+- `messages` has two plural messages, `daysLater` and `daysEarlier`, with `{count}`. Defaults (`en`): `next day` / `{count} days later`, `previous day` / `{count} days earlier`.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `DateTime.messages.ts` (`dateTimeLocales`). Arabic defines all six plural categories.
+- Only the spoken label has built-in text. Layout uses logical properties, so `dir="rtl"` needs no extra CSS.
+
+## Customization
+
+Tokens read: `--tui-font-numeric`, `--tui-font-size-xs`, `--tui-font-weight-semibold`, `--tui-color-warning`, `--tui-space-1`. Pass `className` to add your own class to the root `<span>`; every other `<span>` attribute is forwarded.
+
+**Do:** pass the provider's `PlaceLocalTime` unchanged; pass the Leg's departure as `relativeTo` for an arrival.
+**Don't:** `new Date(dateTime)`, `toLocaleTimeString()`, or any conversion to the viewer's zone.
+
+## Limits
+
+- No time zone label ("GST", "UTC+4") is shown in v1. It needs wall-clock to instant arithmetic, which this component deliberately avoids.
+- The hour cycle follows the locale. There is no prop to force 12-hour or 24-hour.
+- The Day offset counts calendar days between the two clocks, not elapsed hours. It is not a duration.
+- An invalid `value` renders nothing and never throws. An invalid `relativeTo` shows no marker.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and need native review before they are treated as final.
+
+## Conclusion
+
+Accepted. Place-local time is rendered as on the clock at the place for every reference locale, with a spoken Day offset. Known limits: no zone label, locale-driven hour cycle, translations pending native review.
