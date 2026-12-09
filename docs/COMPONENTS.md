@@ -14,7 +14,7 @@ Check this list before creating a component. Extend or compose an existing one i
 | AvailabilityBadge | Atom | In progress | Renders every Normalized `Availability` (available, limited with a count, on request, sold out) as a text label that never relies on colour alone, with correct plurals in every reference locale. Hypothesis accepted; pending Chromatic baseline approval. Native review of fr/de/ar/ja is recorded as a limit. | [AvailabilityBadge.mdx](../src/atoms/AvailabilityBadge/AvailabilityBadge.mdx) |
 | BaggageAllowance | Atom | In progress | Renders any Normalized `BaggageAllowance` (pieces, an optional maximum weight in kg or lb, none included, not specified) as localized text with correct plurals in every reference locale. Weight-only allowances are a documented limit. Hypothesis accepted; pending Chromatic baseline approval. Native review of fr/de/ar/ja is recorded as a limit. | [BaggageAllowance.mdx](../src/atoms/BaggageAllowance/BaggageAllowance.mdx) |
 
-Status values: `Planned`, `In progress`, `Accepted`, `Rejected`. A component flips to `Accepted` when its checkpoint is green and its Chromatic baselines are approved; native review of translations does not block it (see [SPRINTS.md](./SPRINTS.md#sprint-3-atom-checkpoint)).
+Status values: `Planned`, `In progress`, `Accepted`, `Rejected`. A component flips to `Accepted` when its checkpoint is green and its Chromatic baselines are approved; native review of translations does not block it (see [SPRINTS.md](./SPRINTS.md#sprint-3-atom-checkpoint)). The stories meta carries a matching `status:*` tag that drives the sidebar badge; the consistency test checks the row, the MDX status line and the tag together.
 
 ## Planned (build order)
 

@@ -71,7 +71,7 @@ Run `npm run checkpoint` (typecheck, `npm test`, `npm run test:dark`, build, bui
 
 Columns: Size = `npx size-limit --json`. Axe light/dark = `npm test` and `npm run test:dark`. Contrast = `src/styles/contrast.test.ts`. Spoken names = preview `afterEach` guard (aria-hidden text needs a hidden sibling or a labelled ancestor; a hidden name is never empty), plus `play` assertions where the atom has a hidden name. Not a screen-reader audit: manual VoiceOver and NVDA checks are pending. Consistency = `src/atoms/consistency.test.ts`. ✅ = green in the last checkpoint run, ☐ = not done. Native review is recorded as a limit in each component's `*.mdx` and is never a gate.
 
-**What flips an atom to Accepted:** all of (1) the checkpoint is green in CI, and (2) its Chromatic baselines are approved. Then, in one commit: change the `*.mdx` status line to `**Status:** Accepted`, change the `COMPONENTS.md` row to `Accepted` and drop "pending Chromatic baseline approval" from its text, and tick the Chromatic column above. The consistency test enforces that the `*.mdx` status and the inventory row agree.
+**What flips an atom to Accepted:** all of (1) the checkpoint is green in CI, and (2) its Chromatic baselines are approved. Then, in one commit: change the `*.mdx` status line to `**Status:** Accepted`, change the `COMPONENTS.md` row to `Accepted` and drop "pending Chromatic baseline approval" from its text, change the `status:*` tag in the stories meta (`status:in-progress` to `status:accepted`, or `status:rejected`), and tick the Chromatic column above. The consistency test enforces that the `*.mdx` status, the inventory row and the tag agree, and the tag drives the sidebar badge.
 
 **Human steps (the agent cannot do these):**
 
@@ -96,6 +96,31 @@ Built now, with 9 real components to test it on, so molecules and organisms land
 | 375 px and WCAG 2.2 AA check of the site itself. | FR-D6 |
 
 **Exit:** all 9 atom pages have FR-P1 to P11; site live on GitHub Pages.
+
+**Status (2026-12-09): built, pending merge and human steps.** Decisions are in [ADR 0006](./adr/0006-docs-site-blocks-and-status-tags.md). Local gate: `npm run checkpoint`, `npm run build-storybook`, `npm run audit:site` (30 of 30 checks: every docs page and the manager at 375 px in light and dark, six search terms) and `npx vitest run --project unit` are green. The nine pages use the shared doc blocks and `consistency.test.ts` enforces FR-P1 to P11. `open-jaw` search finds nothing until the molecules exist (Sprint 5). The audit lists one Storybook-owned manager exclusion (`label-content-name-mismatch` on the mobile navigation button, linked upstream).
+
+**Exit checklist:**
+
+- [x] Theme in light and dark with the logo, colours tested against `tokens.css` (FR-D1). The logo is a placeholder.
+- [x] Sidebar order and a status badge with an accessible label per atom (FR-D3).
+- [x] Search by name and by `sold out`, `RTL`, `expired`, `overnight`, `codeshare` (FR-D5).
+- [x] `llms.txt`, `llms-full.txt` and `prompts/*.md` built and tested (FR-D8, FR-PR4).
+- [x] Landing page with the live composition, install command and links (FR-D2). The copy is an agent draft.
+- [x] Copy buttons with check animation and live-region announcement (FR-P12).
+- [x] FR-P1 to P11 enforced on 9 of 9 atom pages (FR-P13).
+- [x] Site audit: zero axe violations at 375 px in both schemes, no horizontal scroll, no 404 under `/travel-ui/` (FR-D6).
+- [x] `npm run checkpoint` green, size budgets unchanged.
+- [ ] CI `site` and `test` green on the PR, and `deploy-storybook` deploys the audited artifact on `main` (FR-D7). Needs the PR.
+- [ ] Site live at https://anasdeyra.github.io/travel-ui/ including `/travel-ui/llms.txt`. Needs the merge.
+
+**Human steps (the agent cannot do these):**
+
+1. Approve or replace the placeholder logo (`assets/brand/logo.svg`, `logo-dark.svg`, `icon.svg`).
+2. Review and edit the landing page copy in `src/Introduction.mdx` (marked as draft).
+3. Confirm the GitHub Pages source is "GitHub Actions" (Settings, Pages). The deploy job now ships the artifact from the `site` job.
+4. Merge the Sprint 4 PR to `main`, then check the live site and `/travel-ui/llms.txt`.
+5. Chromatic, as in Sprint 3 (project token, baseline approval, status flips). The new hidden stories add snapshots.
+6. Optional: a VoiceOver or NVDA check that "Code copied" is spoken once per click. The tests prove the live region's content, not the speech.
 
 ## Sprint 5: Itinerary molecules (M)
 
