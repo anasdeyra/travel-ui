@@ -77,7 +77,8 @@ export function CarrierLogo({
         </span>
       )}
       {showName ? (
-        <span className="tui-carrier-logo__name" translate="no">
+        // data-tui-name: this visible name is also the spoken name of the aria-hidden code fallback.
+        <span className="tui-carrier-logo__name" translate="no" data-tui-name="">
           {nameOf(carrier) || code}
         </span>
       ) : (

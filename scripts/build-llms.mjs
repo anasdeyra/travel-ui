@@ -15,6 +15,7 @@ const LEVELS = [
 const ORDER = [
   'Price', 'DateTime', 'Duration', 'LocationCode', 'CarrierLogo',
   'Rating', 'AvailabilityBadge', 'BaggageAllowance', 'StopsIndicator',
+  'Segment', 'LegSummary', 'ConnectionInfo',
 ];
 const META_RE = /^\*\*Level:\*\* (\w+) · \*\*Status:\*\* (.+?) · \*\*Purpose:\*\* (\S.*)$/m;
 

@@ -1,0 +1,98 @@
+@layer travel-ui {
+  .tui-segment {
+    display: grid;
+    grid-template-columns: auto minmax(var(--tui-space-6), 1fr) auto;
+    grid-template-areas:
+      'carrier carrier carrier'
+      'departure route arrival';
+    align-items: start;
+    column-gap: var(--tui-space-3);
+    row-gap: var(--tui-space-2);
+    max-inline-size: 100%;
+    color: var(--tui-color-text);
+    font-family: var(--tui-font-family);
+  }
+
+  .tui-segment__carrier {
+    grid-area: carrier;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--tui-space-3);
+    font-size: var(--tui-font-size-sm);
+  }
+
+  .tui-segment__flight {
+    color: var(--tui-color-muted);
+    font-variant-numeric: var(--tui-font-numeric);
+  }
+
+  .tui-segment__end {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .tui-segment__end--departure {
+    grid-area: departure;
+  }
+
+  .tui-segment__end--arrival {
+    grid-area: arrival;
+    /* Both times sit on the grid's outer edges: the arrival aligns to the inline end. */
+    align-items: flex-end;
+    text-align: end;
+  }
+
+  .tui-segment__time {
+    font-size: var(--tui-font-size-xl);
+    font-weight: var(--tui-font-weight-semibold);
+    line-height: var(--tui-line-height-tight);
+  }
+
+  .tui-segment__code {
+    font-size: var(--tui-font-size-md);
+    color: var(--tui-color-muted);
+  }
+
+  .tui-segment__terminal {
+    font-size: var(--tui-font-size-xs);
+    color: var(--tui-color-muted);
+  }
+
+  .tui-segment__route {
+    grid-area: route;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--tui-space-1);
+    padding-block-start: var(--tui-space-1);
+    font-size: var(--tui-font-size-xs);
+    color: var(--tui-color-muted);
+  }
+
+  /* The line and its arrowhead use logical properties only, so they mirror in rtl. No glyph, nothing to speak. */
+  .tui-segment__line {
+    position: relative;
+    align-self: stretch;
+    border-block-start: 1px solid var(--tui-color-border);
+  }
+
+  .tui-segment__line::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: -4px;
+    inline-size: var(--tui-space-2);
+    block-size: var(--tui-space-2);
+    border-block-start: 1px solid var(--tui-color-border);
+    border-inline-end: 1px solid var(--tui-color-border);
+    rotate: 45deg;
+    transform-origin: 100% 0;
+  }
+
+  .tui-segment__line:dir(rtl)::after {
+    rotate: -45deg;
+    transform-origin: 0 0;
+  }
+}

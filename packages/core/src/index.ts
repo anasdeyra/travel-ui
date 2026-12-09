@@ -3,3 +3,4 @@ export * from './messages';
 export * from './money';
 export * from './time';
 export * from './duration';
+export * from './connection';

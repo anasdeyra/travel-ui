@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-// FR-D2: the landing page links to every component. Components are discovered the way the atom checkpoint does it
+// FR-D2: the landing page links to every component. Components are discovered the way the component checkpoint does it
 // (src/<level>/<Name>/<Name>.tsx), so a new molecule or organism fails here until Introduction.mdx links it.
 const src = fileURLToPath(new URL('../../', import.meta.url));
 const page = readFileSync(path.join(src, 'Introduction.mdx'), 'utf8');

@@ -10,6 +10,8 @@ const COLORS = [
   ['tui-demo-text-warning', 'warning'],
 ] as const;
 
+// State layers (FR-M2): translucent, painted over a surface under the text of a hovered or pressed row.
+const STATES = ['hover', 'pressed'] as const;
 const SPACES = [1, 2, 3, 4, 5, 6, 7, 8] as const;
 const RADII = ['sm', 'md', 'lg', 'full'] as const;
 const ELEVATIONS = [1, 2, 3] as const;
@@ -28,6 +30,11 @@ function TokensDemo() {
           {COLORS.map(([cls, name]) => (
             <div key={name} className="tui-demo-swatch">
               <span className={cls}>{name} text on surface</span>
+            </div>
+          ))}
+          {STATES.map((name) => (
+            <div key={name} className="tui-demo-swatch">
+              <span className={`tui-demo-state tui-demo-state-${name}`}>text on state-{name}</span>
             </div>
           ))}
         </div>

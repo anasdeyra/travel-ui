@@ -84,6 +84,7 @@ Paste this prompt into an AI coding agent to install and use `CarrierLogo`.
 
 <State of={Stories.UnknownCarrier} />
 <State of={Stories.UnknownCarrierNoName} />
+<State of={Stories.UnknownCarrierWithName} />
 <State of={Stories.UnknownCarrierDark} />
 
 ### Codeshare, right to left, long translated strings
@@ -127,7 +128,7 @@ No interactive parts: nothing to focus.
 ### Screen readers
 
 - Both `<img>` have `alt=""`. The carrier name lives in one visually hidden span, or in the visible name with `showName`. So there is exactly one accessible name in every state, even when the CSS fails to load.
-- The text fallback is `aria-hidden`; its colours (`--tui-color-muted` on `--tui-color-surface-raised`) are checked by axe in both schemes.
+- The text fallback is `aria-hidden`: the hidden name, or the visible name with `showName`, is its spoken equivalent. The visible name carries `data-tui-name` so the preview's accessible-name guard accepts it as that equivalent. The fallback's colours (`--tui-color-muted` on `--tui-color-surface-raised`) are checked by axe in both schemes.
 - `translate="no"` on the mark, the fallback code and the carrier name keeps page translators away from codes and names; the "Operated by" line stays translatable.
 
 ### Known limits

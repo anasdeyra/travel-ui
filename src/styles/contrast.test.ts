@@ -8,18 +8,34 @@ const css = readFileSync(fileURLToPath(new URL('./tokens.css', import.meta.url))
 
 type Scheme = 'light' | 'dark';
 
+// A colour value: hex, `transparent`, or `rgb(r g b / alpha)` (the translucent state layers).
+const VALUE = String.raw`#[0-9a-f]{6}|transparent|rgb\(\d+ \d+ \d+ \/ [\d.]+\)`;
+
 /** Light fallback values: the first `--tui-color-*` declarations (before `@supports`). */
 const fallbackBlock = css.slice(0, css.indexOf('@supports'));
 const fallback = new Map<string, string>(
-  [...fallbackBlock.matchAll(/--tui-color-([\w-]+):\s*(#[0-9a-f]{6}|transparent);/g)].map((m) => [m[1]!, m[2]!]),
+  [...fallbackBlock.matchAll(new RegExp(String.raw`--tui-color-([\w-]+):\s*(${VALUE});`, 'g'))].map((m) => [m[1]!, m[2]!]),
 );
 
 /** `light-dark(a, b)` values: both halves per token. */
 const lightDark = new Map<string, Record<Scheme, string>>(
-  [...css.matchAll(/--tui-color-([\w-]+):\s*light-dark\(\s*(#[0-9a-f]{6}|transparent)\s*,\s*(#[0-9a-f]{6}|transparent)\s*\);/g)].map(
+  [...css.matchAll(new RegExp(String.raw`--tui-color-([\w-]+):\s*light-dark\(\s*(${VALUE})\s*,\s*(${VALUE})\s*\);`, 'g'))].map(
     (m) => [m[1]!, { light: m[2]!, dark: m[3]! }],
   ),
 );
+
+type Rgb = [number, number, number];
+const rgba = (value: string): [...Rgb, number] => {
+  const m = /^rgb\((\d+) (\d+) (\d+) \/ ([\d.]+)\)$/.exec(value);
+  if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])];
+  return [0, 1, 2].map((i) => parseInt(value.slice(1 + i * 2, 3 + i * 2), 16)).concat(1) as [...Rgb, number];
+};
+/** `top` (possibly translucent) painted over the opaque `bottom`, as a hex colour. */
+const over = (top: string, bottom: string): string => {
+  const [r, g, b, a] = rgba(top);
+  const base = rgba(bottom);
+  return `#${[r, g, b].map((c, i) => Math.round(c * a + base[i]! * (1 - a)).toString(16).padStart(2, '0')).join('')}`;
+};
 
 function luminance(hex: string): number {
   const channel = (i: number) => {
@@ -35,9 +51,11 @@ function ratio(a: string, b: string): number {
 }
 
 const color = (token: string, scheme: Scheme): string => {
-  const value = lightDark.get(token)?.[scheme];
-  if (!value) throw new Error(`--tui-color-${token} has no light-dark() value`);
-  return value;
+  // `state-hover on surface`: the translucent state layer composited over that surface.
+  const [layer, base] = token.split(' on ') as [string, string | undefined];
+  const value = lightDark.get(layer)?.[scheme];
+  if (!value) throw new Error(`--tui-color-${layer} has no light-dark() value`);
+  return base ? over(value, color(base, scheme)) : value;
 };
 
 // Declared pairs. Text and spoken-value tokens need 4.5:1 (WCAG 1.4.3); non-text indicators need 3:1 (1.4.11).
@@ -45,8 +63,11 @@ const color = (token: string, scheme: Scheme): string => {
 const TEXT = ['text', 'muted', 'positive', 'negative', 'warning', 'accent'];
 const NON_TEXT = ['accent', 'muted'];
 const SURFACES = ['surface', 'surface-raised'];
+// State layers (hover, pressed) sit under the text of an interactive row, so text and muted must stay readable on them.
+const STATE_SURFACES = ['state-hover', 'state-pressed'].flatMap((layer) => SURFACES.map((surface) => `${layer} on ${surface}`));
 const pairs = [
   ...TEXT.flatMap((fg) => SURFACES.map((bg) => ({ fg, bg, min: 4.5 }))),
+  ...['text', 'muted'].flatMap((fg) => STATE_SURFACES.map((bg) => ({ fg, bg, min: 4.5 }))),
   { fg: 'accent-contrast', bg: 'accent', min: 4.5 },
   ...NON_TEXT.flatMap((fg) => SURFACES.map((bg) => ({ fg, bg, min: 3 }))),
 ];

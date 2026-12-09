@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { PlaceLocalTime } from './model';
-import { dayOffset, formatDayOffset, formatPlaceLocalTime } from './time';
+import { dayOffset, elapsedMinutes, formatDayOffset, formatPlaceLocalTime } from './time';
 
 const at = (dateTime: string, timeZone = 'Europe/Paris'): PlaceLocalTime => ({ dateTime, timeZone });
 // Same shapes as the shared fixtures (src/fixtures.ts); core tests never import from src/.
@@ -91,9 +91,10 @@ describe('viewer zone independence (FR-L7)', () => {
         formatPlaceLocalTime(at('2026-12-25T00:15:00'), 'dateTime', 'en-GB'),
         formatPlaceLocalTime(at('2026-12-24T23:59:00'), 'date', 'en-GB'),
         dayOffset(segments.cdgDxbOvernight.departure.time, segments.cdgDxbOvernight.arrival.time),
+        elapsedMinutes(segments.cdgDxbOvernight.departure.time, segments.cdgDxbOvernight.arrival.time),
       ];
     });
-    expect(outputs[0]).toEqual(['21:30', ref('2026-12-25T00:15:00', 'en-GB', { ...DATE, ...TIME }), ref('2026-12-24T23:59:00', 'en-GB', DATE), 1]);
+    expect(outputs[0]).toEqual(['21:30', ref('2026-12-25T00:15:00', 'en-GB', { ...DATE, ...TIME }), ref('2026-12-24T23:59:00', 'en-GB', DATE), 1, 375]);
     expect(outputs[1]).toEqual(outputs[0]);
     expect(outputs[2]).toEqual(outputs[0]);
   });
@@ -145,5 +146,51 @@ describe('formatDayOffset', () => {
 
   it('invalid locale falls back to en', () => {
     expect(formatDayOffset(1, 'en_US')).toBe('+1');
+  });
+});
+
+describe('elapsedMinutes', () => {
+  it('fixtures: across zones and the date line', () => {
+    const { cdgDxbOvernight: a, aklHnlPreviousDay: b, dxbNrt: c } = segments;
+    expect(elapsedMinutes(a.departure.time, a.arrival.time)).toBe(6 * 60 + 15);
+    expect(elapsedMinutes(b.departure.time, b.arrival.time)).toBe(8 * 60 + 45);
+    expect(elapsedMinutes(c.departure.time, c.arrival.time)).toBe(7 * 60 + 45);
+  });
+
+  it('DST fall-back night: an overnight connection in Paris gains an hour', () => {
+    // 23:40 CEST (+02:00) = 21:40Z; 08:15 CET (+01:00) = 07:15Z.
+    expect(elapsedMinutes(at('2026-10-24T23:40'), at('2026-10-25T08:15'))).toBe(9 * 60 + 35);
+  });
+
+  it('DST spring-forward night: an overnight connection in Paris loses an hour', () => {
+    // 23:40 CET (+01:00) = 22:40Z; 08:15 CEST (+02:00) = 06:15Z.
+    expect(elapsedMinutes(at('2026-03-28T23:40'), at('2026-03-29T08:15'))).toBe(7 * 60 + 35);
+  });
+
+  it('repeated hour: the offset in effect before the change wins (the earlier instant)', () => {
+    // 02:30 happens twice on 25 Oct; the first one is 00:30Z. 03:00 CET is 02:00Z.
+    expect(elapsedMinutes(at('2026-10-25T02:30'), at('2026-10-25T03:00'))).toBe(90);
+  });
+
+  it('skipped hour: the offset in effect before the change wins', () => {
+    // 02:30 does not exist on 29 Mar; read with +01:00 it is 01:30Z, the same instant as 03:30 CEST.
+    expect(elapsedMinutes(at('2026-03-29T02:30'), at('2026-03-29T03:30'))).toBe(0);
+  });
+
+  it('half-hour and 45-minute zones', () => {
+    // 10:00 Kolkata (+05:30) = 04:30Z; 10:00 Paris (+01:00) = 09:00Z; 10:00 Kathmandu (+05:45) = 04:15Z.
+    expect(elapsedMinutes(at('2026-12-24T10:00', 'Asia/Kolkata'), at('2026-12-24T10:00'))).toBe(270);
+    expect(elapsedMinutes(at('2026-12-24T10:00', 'Asia/Kathmandu'), at('2026-12-24T10:00', 'Asia/Kolkata'))).toBe(15);
+  });
+
+  it('zero for the same instant, read in two zones', () => {
+    expect(elapsedMinutes(at('2026-12-24T21:30'), at('2026-12-25T00:30', 'Asia/Dubai'))).toBe(0);
+  });
+
+  it('undefined on invalid input, an unknown zone, or an end before the start', () => {
+    expect(elapsedMinutes(at('nope'), evening)).toBeUndefined();
+    expect(elapsedMinutes(evening, at('2026-12-25T06:45:00Z'))).toBeUndefined();
+    expect(elapsedMinutes(at('2026-12-24T21:30', 'not/a-zone'), evening)).toBeUndefined();
+    expect(elapsedMinutes(at('2026-12-25T06:45'), evening)).toBeUndefined();
   });
 });

@@ -1,0 +1,157 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './Segment.prompt.md?raw';
+import * as Stories from './Segment.stories';
+
+<Meta of={Stories} />
+
+# Segment
+
+<StatusBadge of={Stories} />
+
+**Level:** Molecule · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** show one flight: carrier, flight number, both ends with Place-local times and Day offset, and the duration.
+
+## Hypothesis
+
+`<Segment>` renders any Normalized `Segment` from one prop, with times as on the clock at each airport, the Day offset spoken, the operating carrier on a Codeshare, and every string in the reader's locale, including the strings of the atoms it is built from. Apps never lay out a flight row or pass messages to four components.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes.
+
+## Problem
+
+- Every app lays out the same row (carrier, flight number, two times, two codes, duration) and gets the details wrong: a time converted to the viewer's zone, a `+1` that screen readers read as "plus one", a codeshare shown with the marketing carrier only.
+- Composing four atoms in a locale other than English is easy to get wrong: the Day offset stays English inside a French row unless the app also passes the DateTime strings.
+- The route line between the times is drawn with an arrow glyph that points the wrong way in right-to-left text.
+
+## State of the art
+
+- Google Flights shows the times as the largest text, the codes under them, the duration above a line between the two, and the carrier at the start of the row. A "+1" marks the next day. We follow this layout.
+- Skyscanner and Kayak show the same elements. Codeshare disclosure is a legal requirement in the US (14 CFR 257.5: the operating carrier is shown at first display), so the operating carrier is part of the row, not behind a tap.
+- `Intl.DateTimeFormat` formats the wall clock as it is. Converting to the viewer's zone is wrong for a flight: the traveler reads the airport clock.
+
+We compose the `DateTime`, `Duration`, `LocationCode` and `CarrierLogo` atoms. The route line and its arrowhead are CSS pseudo-elements built with logical properties, so they mirror in right-to-left text with no glyph.
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="Segment" />
+
+Files added: `Segment.tsx`, `Segment.css`, and its dependencies `DateTime.tsx`, `Duration.tsx`, `LocationCode.tsx` and `CarrierLogo.tsx` with their CSS files (see ADR 0004), plus the logo files in `public/carriers/`. Optionally add `Segment.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`, including the DateTime and CarrierLogo keys).
+
+> Airline logos are trademarks of their owners. They are not covered by the travel-ui MIT licence or by any licence from Soaring Symbols. See public/carriers/DISCLAIMER.md before using them. Source: Soaring Symbols 0.6.4.
+
+Pass `logoBaseUrl` when your app serves the logos from another path than `/carriers/`.
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `Segment`.
+
+<CopyPrompt prompt={prompt} name="Segment" />
+
+## States gallery
+
+### Overnight, same day, previous day
+
+<State of={Stories.Default} />
+<State of={Stories.SameDay} />
+<State of={Stories.PreviousDay} />
+
+### Codeshare
+
+The operating carrier is part of the row. With the operating carrier's own flight number, the line carries it too.
+
+<State of={Stories.Codeshare} />
+<State of={Stories.CodeshareOperatingNumber} />
+
+### Missing data
+
+<State of={Stories.NoTerminals} />
+<State of={Stories.NoDuration} />
+<State of={Stories.NoDurationNoClock} />
+<State of={Stories.UnknownCarrier} />
+<State of={Stories.HiddenCarrierName} />
+
+### Right to left, French, long translated strings, Japanese
+
+<State of={Stories.RTL} />
+<State of={Stories.French} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Japanese} />
+
+### Dark
+
+<State of={Stories.Dark} />
+<State of={Stories.CodeshareDark} />
+
+## Data contract
+
+`segment` is a `Segment` from `@travel-ui/core`.
+
+<TypeDef names={['Segment', 'SegmentEndpoint', 'Carrier', 'Location', 'PlaceLocalTime', 'IsoDuration']} />
+
+Example fixture, the `segment` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="segment" />
+
+```ts
+<Segment segment={leg.segments[0]} logoBaseUrl="/assets/carriers/" />
+```
+
+- Times are shown as on the clock at each airport. The arrival gets the Day offset against the departure.
+- Duration is `segment.duration` as the provider sent it. When it is absent, it is derived from the two clocks (`elapsedMinutes` from `@travel-ui/core`, which accounts for the zones and daylight saving). When that is not possible either, the duration is left out.
+- A terminal is shown only when the provider sent one.
+- On a Codeshare the carrier component shows "Operated by" with the operating carrier. With `operatingFlightNumber`, the line adds the operating carrier code and number.
+
+## Accessibility
+
+### Keyboard
+
+No interactive parts: nothing to focus.
+
+### Screen readers
+
+- DOM order is reading order is visual order: carrier name, flight number, "Departs", time, airport name, terminal, duration, "Arrives", time with its spoken Day offset, airport name, terminal.
+- The visible flight number (for example `EK 74`) is `aria-hidden`. Its hidden sibling is the `flightNumber` message with the carrier code spelled out ("Flight E K 74").
+- Airport codes, the Day offset symbol and the duration come from the atoms and keep their own spoken names (FR-A2).
+- The route line is a CSS pseudo-element: no glyph, nothing is spoken.
+- There is no landmark and no heading: the consumer owns the heading level of its context.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this molecule.
+- On a Codeshare, the "Operated by" line is read right after the carrier name, before the flight number, because it is part of `CarrierLogo`.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the time format (`Intl.DateTimeFormat`), the duration and Day offset digits (`Intl.NumberFormat`), and the Day offset plural category (`Intl.PluralRules`). An invalid tag falls back to `en`.
+- `messages` is one flat set: the keys of `DateTime` (`daysLater`, `daysEarlier`) and `CarrierLogo` (`operatedBy`), plus `departs`, `arrives`, `flightNumber` and `terminal`. `Segment` passes the whole set down, so the Day offset and the operated-by line are in the same locale as the rest. Defaults (`en`): `Departs`, `Arrives`, `Flight {code} {number}`, `Terminal {terminal}`.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `Segment.messages.ts` (`segmentLocales`), built from the DateTime and CarrierLogo sets. Arabic defines all plural categories.
+- Layout uses logical properties and the same DOM in `rtl`. The route line and its arrowhead mirror by themselves. Airport codes and flight numbers keep their own direction (`translate="no"` and the bidi algorithm).
+
+## Customization
+
+Tokens read: `--tui-color-border`, `--tui-color-muted`, `--tui-color-text`, `--tui-font-family`, `--tui-font-numeric`, `--tui-font-size-md`, `--tui-font-size-sm`, `--tui-font-size-xl`, `--tui-font-size-xs`, `--tui-font-weight-semibold`, `--tui-line-height-tight`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-6`. Pass `className` to add your own class to the root `<div>`; every other `<div>` attribute is forwarded.
+
+**Do:** pass the whole `Segment` and a `logoBaseUrl` that matches where you serve the logos.
+**Don't:** convert the times to the viewer's zone, or build the flight number or the Day offset yourself.
+
+## Limits
+
+- One flight only. Connections between Segments, layover time and the airport or terminal change belong to `ConnectionInfo`; a whole Leg is `LegSummary`.
+- No cabin, aircraft or fare information is shown, even when the `Segment` has `cabin`.
+- Very long airport names are not shown: the code is the visible text and the name is spoken only.
+- A technical stop is not in the Normalized data model.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
+
+## Conclusion
+
+Hypothesis accepted. One `Segment` prop renders the whole flight row with airport-clock times, a spoken Day offset, the operating carrier on a Codeshare and one flat set of messages that reaches every composed atom. Known limits: no layover or connection information, translations pending native review.
