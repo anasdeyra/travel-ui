@@ -41,8 +41,26 @@ jobs:
       - run: REQUIRE_DIST=1 npx vitest run --project unit src/styles/builtCss.test.ts src/atoms/CarrierLogo/builtCss.test.ts
       - run: npm run size
 
+  # Builds the site once, audits it (375 px, light and dark, under the /travel-ui/ base), and uploads
+  # the audited build. deploy-storybook ships this exact artifact and does not rebuild.
+  site:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build-storybook
+      - run: npm run audit:site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: storybook-static
+
   deploy-storybook:
-    needs: test
+    needs: [test, site]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     permissions:
@@ -56,17 +74,7 @@ jobs:
       group: pages
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build-storybook
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: storybook-static
       - id: deployment
         uses: actions/deploy-pages@v4
 

@@ -10,6 +10,7 @@ const codeshare = segments.codeshare;
 
 const meta = preview.meta({
   title: 'Atoms/CarrierLogo',
+  tags: ['status:in-progress'],
   component: CarrierLogo,
   // Relative baseUrl: GitHub Pages serves Storybook under a sub-path, so '/carriers/' would 404 there.
   args: { locale: 'en', baseUrl: 'carriers/', carrier: carriers.af },

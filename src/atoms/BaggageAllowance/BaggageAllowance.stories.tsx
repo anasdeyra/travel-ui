@@ -9,6 +9,7 @@ import { baggageEdge } from './fixtures';
 
 const meta = preview.meta({
   title: 'Atoms/BaggageAllowance',
+  tags: ['status:in-progress'],
   component: BaggageAllowance,
   args: { locale: 'en', allowance: baggage.standard },
   parameters: { messages: baggageAllowanceLocales },

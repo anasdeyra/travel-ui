@@ -1,15 +1,56 @@
-import { Meta } from '@storybook/addon-docs/blocks';
+import { Meta, Unstyled } from '@storybook/addon-docs/blocks';
+import { Install } from '../.storybook/blocks';
+import { PreviewComposition } from './site/landing/PreviewComposition';
 
 <Meta title="Introduction" />
 
+{/* DRAFT COPY: the headline, the value paragraph and the section intros are an agent draft for the maintainer to edit (Sprint 4 plan, Q5). */}
+
 # travel-ui
 
-Lightweight travel-tech React components that drop into an existing project with no friction.
+Lightweight, customizable React components built for travel applications.
 
-```bash
-npx @travel-ui/cli add Price
-```
+Prices, dates, durations, airports, airlines and availability, built for real travel data: repriced and sold-out offers, overnight arrivals, codeshares and right-to-left languages. You copy the source into your project and own it.
 
-The package name is a working name, TBD before Sprint 7; see ADR 0004. Components are copied into your project as source you own; shared types and helpers come from `@travel-ui/core`.
+<Unstyled>
+  <PreviewComposition />
+</Unstyled>
 
-Every component here is a small experiment: a problem, a hypothesis, one story per data condition, and a recorded conclusion. See `CONTRIBUTING.md` for the workflow and `docs/PRD.md` for the product decisions.
+## Install
+
+<Install name="Price" />
+
+Components are copied into your project as source you own; shared types and helpers come from `@travel-ui/core`.
+
+## Components
+
+Every component is a small experiment: a problem, a hypothesis, one story per data condition, and a recorded conclusion. See `CONTRIBUTING.md` for the workflow and `docs/PRD.md` for the product decisions.
+
+### Atoms
+
+- [Price](?path=/docs/atoms-price--docs)
+- [DateTime](?path=/docs/atoms-datetime--docs)
+- [Duration](?path=/docs/atoms-duration--docs)
+- [LocationCode](?path=/docs/atoms-locationcode--docs)
+- [StopsIndicator](?path=/docs/atoms-stopsindicator--docs)
+- [Rating](?path=/docs/atoms-rating--docs)
+- [CarrierLogo](?path=/docs/atoms-carrierlogo--docs)
+- [AvailabilityBadge](?path=/docs/atoms-availabilitybadge--docs)
+- [BaggageAllowance](?path=/docs/atoms-baggageallowance--docs)
+
+### Molecules
+
+- Segment: Planned (Sprint 5)
+- LegSummary: Planned (Sprint 5)
+- ConnectionInfo: Planned (Sprint 5)
+- PriceBreakdown: Planned (Sprint 6)
+- OfferCard: Planned (Sprint 6)
+- TravelerRow: Planned (Sprint 6)
+- RoomOption: Planned (Sprint 6)
+
+### Organisms
+
+- ResultsList: Planned (Sprint 8)
+- SearchForm: Planned (Sprint 9)
+- Itinerary: Planned (Sprint 10)
+- OfferComparison: Planned (Sprint 10)

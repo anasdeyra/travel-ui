@@ -15,6 +15,7 @@ const texts = (canvas: HTMLElement) => {
 
 const meta = preview.meta({
   title: 'Atoms/Duration',
+  tags: ['status:in-progress'],
   component: Duration,
   args: { locale: 'en', value: segments.cdgDxbOvernight.duration! },
 });

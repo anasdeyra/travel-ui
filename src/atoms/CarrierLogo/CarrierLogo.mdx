@@ -1,12 +1,16 @@
-import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './CarrierLogo.prompt.md?raw';
 import * as Stories from './CarrierLogo.stories';
 
 <Meta of={Stories} />
 
 # CarrierLogo
 
-**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show an airline's mark with one accessible name, in both colour schemes, with a text fallback and the operating carrier of a Codeshare.
+<StatusBadge of={Stories} />
+
+**Level:** Atom · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** show an airline's mark with one accessible name, in both colour schemes, with a text fallback and the operating carrier of a Codeshare.
 
 > **Disclaimer.** Airline logos are trademarks of their owners. They are not covered by the travel-ui MIT licence or by any licence from Soaring Symbols. See assets/carriers/DISCLAIMER.md before using them. Source: Soaring Symbols 0.6.4. See [ADR 0005](https://github.com/anasdeyra/travel-ui/blob/main/docs/adr/0005-carrier-logos-from-soaring-symbols.md).
 
@@ -32,65 +36,71 @@ import * as Stories from './CarrierLogo.stories';
 
 ## Playground
 
-<Canvas of={Stories.Default} />
+<Canvas of={Stories.Default} sourceState="none" />
 <Controls of={Stories.Default} />
 
 ## Install
 
-```bash
-npx @travel-ui/cli add CarrierLogo
-```
+<Install name="CarrierLogo" />
 
 Files added: `CarrierLogo.tsx`, `CarrierLogo.css`, `carrierCodes.ts`, the logo files in `public/carriers/*.svg` (a carrier's `-dark.svg` file follows its code), and optionally `CarrierLogo.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). Pass `--carriers AF,EK` to copy only some carriers; the code lists are regenerated to match. See the [CLI spec](https://github.com/anasdeyra/travel-ui/blob/main/docs/CLI.md).
 
 > Airline logos are trademarks of their owners. They are not covered by the travel-ui MIT licence or by any licence from Soaring Symbols. See assets/carriers/DISCLAIMER.md before using them. Source: Soaring Symbols 0.6.4.
 
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
 ## Copy prompt
 
-[CarrierLogo.prompt.md](https://github.com/anasdeyra/travel-ui/blob/main/src/atoms/CarrierLogo/CarrierLogo.prompt.md) is the prompt to paste into an AI assistant. A copy button comes in Sprint 4.
+Paste this prompt into an AI coding agent to install and use `CarrierLogo`.
+
+<CopyPrompt prompt={prompt} name="CarrierLogo" />
 
 ## States gallery
 
 ### Light, dark, dark from an ancestor, system scheme
 
-<Canvas of={Stories.Default} />
-<Canvas of={Stories.Dark} />
-<Canvas of={Stories.SchemeFromAncestor} />
-<Canvas of={Stories.SystemScheme} />
+<State of={Stories.Default} />
+<State of={Stories.Dark} />
+<State of={Stories.SchemeFromAncestor} />
+<State of={Stories.SystemScheme} />
 
 ### No dark variant (tile), logo-only mark, dark-safe mark
 
-<Canvas of={Stories.TileFallback} />
-<Canvas of={Stories.LogoOnlyCarrier} />
-<Canvas of={Stories.DarkSafeMark} />
+<State of={Stories.TileFallback} />
+<State of={Stories.LogoOnlyCarrier} />
+<State of={Stories.DarkSafeMark} />
 
 ### Hidden dark file is not fetched
 
-<Canvas of={Stories.NoDoubleFetch} />
+<State of={Stories.NoDoubleFetch} />
 
 ### Visible name
 
-<Canvas of={Stories.WithName} />
+<State of={Stories.WithName} />
 
 ### Unknown carrier: text fallback
 
-<Canvas of={Stories.UnknownCarrier} />
-<Canvas of={Stories.UnknownCarrierNoName} />
-<Canvas of={Stories.UnknownCarrierDark} />
+<State of={Stories.UnknownCarrier} />
+<State of={Stories.UnknownCarrierNoName} />
+<State of={Stories.UnknownCarrierDark} />
 
 ### Codeshare, right to left, long translated strings
 
-<Canvas of={Stories.Codeshare} />
-<Canvas of={Stories.RTL} />
-<Canvas of={Stories.LongTranslatedStrings} />
+<State of={Stories.Codeshare} />
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
 
 ## Data contract
 
 `carrier` and `operatingCarrier` are a `Carrier` from `@travel-ui/core`:
 
-```ts
-{ iataCode: 'AF', name: 'Air France' }
-```
+<TypeDef names={['Carrier']} />
+
+Example fixture, the `carrier` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="carrier" />
 
 Only `iataCode` is required. It is trimmed and upper-cased. An empty code renders nothing and never throws. Pass a Segment's `marketingCarrier` as `carrier` and its `operatingCarrier` as `operatingCarrier`; the operated-by line is shown only when the two codes differ.
 
@@ -110,14 +120,24 @@ Browser support for style queries on custom properties: Chrome and Edge 111+, Sa
 
 ## Accessibility
 
+### Keyboard
+
+No interactive parts: nothing to focus.
+
+### Screen readers
+
 - Both `<img>` have `alt=""`. The carrier name lives in one visually hidden span, or in the visible name with `showName`. So there is exactly one accessible name in every state, even when the CSS fails to load.
-- A carrier with no `name` is spoken letter by letter ("T U").
 - The text fallback is `aria-hidden`; its colours (`--tui-color-muted` on `--tui-color-surface-raised`) are checked by axe in both schemes.
 - `translate="no"` on the mark, the fallback code and the carrier name keeps page translators away from codes and names; the "Operated by" line stays translatable.
-- No interaction, no focus.
+
+### Known limits
+
+- A carrier with no `name` is spoken letter by letter ("T U").
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this atom.
 
 ## Localisation
 
+- No `Intl` formatting: carrier names come from the data and the one message is a template with a single placeholder.
 - `messages` has one key, `operatedBy` (`Operated by {carrier}`). `locale` (BCP 47, default `en`) is passed to the message formatter.
 - Reference messages for `fr`, `de`, `ar` and `ja` are in `CarrierLogo.messages.ts` (`carrierLogoLocales`).
 - Carrier names come from the data, in the provider's language.

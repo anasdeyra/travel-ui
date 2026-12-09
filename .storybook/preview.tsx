@@ -2,6 +2,7 @@ import { definePreview } from '@storybook/react-vite';
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
 import '../src/styles/tokens.css';
+import { DocsContainer } from './DocsContainer';
 import { findSpokenNameProblems } from './spokenNames';
 
 type Messages = Partial<Record<string, Record<string, unknown>>>;
@@ -11,6 +12,7 @@ export default definePreview({
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
+    docs: { container: DocsContainer },
     // Any axe violation fails the test run (CONTRIBUTING.md step 6).
     a11y: { test: 'error' },
     controls: {
@@ -43,7 +45,11 @@ export default definePreview({
       toolbar: {
         title: 'Motion',
         icon: 'lightning',
-        items: ['no-preference', 'reduce'],
+        // Short titles: dynamicTitle shows them in the toolbar, and 'no-preference' alone is 118 px wide at 375 px.
+        items: [
+          { value: 'no-preference', title: 'Motion' },
+          { value: 'reduce', title: 'Reduced' },
+        ],
         dynamicTitle: true,
       },
     },

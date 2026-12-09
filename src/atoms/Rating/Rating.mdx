@@ -1,12 +1,16 @@
-import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './Rating.prompt.md?raw';
 import * as Stories from './Rating.stories';
 
 <Meta of={Stories} />
 
 # Rating
 
-**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show a star category or a review score with one accessible value.
+<StatusBadge of={Stories} />
+
+**Level:** Atom · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** show a star category or a review score with one accessible value.
 
 ## Hypothesis
 
@@ -31,50 +35,63 @@ import * as Stories from './Rating.stories';
 
 ## Playground
 
-<Canvas of={Stories.Stars} />
+<Canvas of={Stories.Stars} sourceState="none" />
 <Controls of={Stories.Stars} />
 
 ## Install
 
-```bash
-npx @travel-ui/cli add Rating
-```
+<Install name="Rating" />
 
 Files added: `Rating.tsx`, `Rating.css`, and optionally `Rating.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). The package name is a working name; see ADR 0004.
 
+## Copy code
+
+<CopyCode of={Stories.Stars} />
+
 ## Copy prompt
 
-[Rating.prompt.md](https://github.com/anasdeyra/travel-ui/blob/main/src/atoms/Rating/Rating.prompt.md) is the prompt to paste into an AI assistant. A copy button comes in Sprint 4.
+Paste this prompt into an AI coding agent to install and use `Rating`.
+
+<CopyPrompt prompt={prompt} name="Rating" />
 
 ## States gallery
 
 ### Stars, half star, rounded to the nearest half
 
-<Canvas of={Stories.Stars} />
-<Canvas of={Stories.HalfStar} />
-<Canvas of={Stories.RoundedToHalf} />
+<State of={Stories.Stars} />
+<State of={Stories.HalfStar} />
+<State of={Stories.RoundedToHalf} />
 
 ### Review score, one review, no reviews
 
-<Canvas of={Stories.Score} />
-<Canvas of={Stories.OneReview} />
-<Canvas of={Stories.NoReviews} />
+<State of={Stories.Score} />
+<State of={Stories.OneReview} />
+<State of={Stories.NoReviews} />
 
-### Stars forced on a 10-point scale, invalid value
+### Stars forced on a 10-point scale, invalid value, non-integer count
 
-<Canvas of={Stories.ForcedStarsOnTenScale} />
-<Canvas of={Stories.Invalid} />
+A review count that is not a whole number is ignored: the rating shows, the count does not.
+
+<State of={Stories.ForcedStarsOnTenScale} />
+<State of={Stories.Invalid} />
+<State of={Stories.NonIntegerCount} />
 
 ### Right to left, long translated strings, Japanese, dark
 
-<Canvas of={Stories.RTL} />
-<Canvas of={Stories.LongTranslatedStrings} />
-<Canvas of={Stories.Japanese} />
-<Canvas of={Stories.Dark} />
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Japanese} />
+<State of={Stories.Dark} />
 
 ## Data contract
 
 `value` is a `RatingValue` from `@travel-ui/core`:
+
+<TypeDef names={['RatingValue']} />
+
+Example fixture, the `value` prop of the `Stars` story:
+
+<Fixture of={Stories.Stars} arg="value" />
 
 ```ts
 { value: 8.6, max: 10, count: 1234 } // review score
@@ -85,16 +102,25 @@ Files added: `Rating.tsx`, `Rating.css`, and optionally `Rating.messages.ts` (re
 
 ## Accessibility
 
+### Keyboard
+
+No interactive parts: nothing to focus.
+
+### Screen readers
+
 - The stars (or the score tile) are `aria-hidden`. A visually hidden text carries the exact value: "Rated 4.3 out of 5", "Note : 4,5 sur 5" in `fr` (FR-A2). No `aria-label` is put on a `<span>`.
 - The review count is visible text, so it is read as is. With `count: 0` only the "No reviews yet" text is shown.
 - The empty-star outline uses `--tui-color-muted` (3:1 or more against the surface, WCAG 1.4.11); the border token is about 1.3:1 and is not used.
 - The tile colours are `--tui-color-accent` on `--tui-color-accent-contrast`; axe checks the text contrast in both schemes.
-- No interaction, no focus.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this atom.
 
 ## Localisation
 
-- `locale` (BCP 47, default `en`) formats the numbers (`4,5` in `fr`, `1.234` in `de`). An invalid tag falls back to `en`.
-- `messages` has `value` (`{value}`, `{max}`) and `reviews`, a plural message with `{count}` where `'=0'` is the no-reviews text. Defaults (`en`): `Rated {value} out of {max}`, `No reviews yet` / `{count} review` / `{count} reviews`.
+- `locale` (BCP 47, default `en`) formats the numbers with `Intl.NumberFormat` (`4,5` in `fr`, `1.234` in `de`). An invalid tag falls back to `en`.
+- `messages` has `value` (`{value}`, `{max}`) and `reviews`, a plural message (category from `Intl.PluralRules`) with `{count}` where `'=0'` is the no-reviews text. Defaults (`en`): `Rated {value} out of {max}`, `No reviews yet` / `{count} review` / `{count} reviews`.
 - Reference messages for `fr`, `de`, `ar` and `ja` are in `Rating.messages.ts` (`ratingLocales`). Arabic defines all six plural categories.
 - Layout uses logical properties. The half star is anchored at `inset-inline-start`, so `dir="rtl"` fills the right half with no extra CSS.
 

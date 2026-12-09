@@ -16,6 +16,7 @@ const texts = (canvas: HTMLElement) => {
 
 const meta = preview.meta({
   title: 'Atoms/LocationCode',
+  tags: ['status:in-progress'],
   component: LocationCode,
   args: { location: places.cdg },
 });

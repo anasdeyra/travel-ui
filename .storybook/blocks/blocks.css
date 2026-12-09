@@ -1,0 +1,154 @@
+/* Doc blocks for the Storybook docs site. Colours and motion come only from --tui-* tokens (tokens.css is loaded by
+   preview.tsx), so the light/dark upgrade stays native light-dark() and reduced motion is handled by the tokens. */
+
+/* Live regions are empty most of the time, so they cannot use .tui-visually-hidden (the spoken-name guard rejects
+   an empty one). */
+.tui-docs-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tui-docs-copy {
+  display: inline-flex;
+  position: relative;
+}
+
+.tui-docs-copy__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tui-space-2);
+  min-block-size: 2rem;
+  min-inline-size: var(--tui-target-min);
+  padding: var(--tui-space-1) var(--tui-space-3);
+  border: 1px solid var(--tui-color-muted);
+  border-radius: var(--tui-radius-md);
+  background: var(--tui-color-surface-raised);
+  color: var(--tui-color-text);
+  /* Inside <Unstyled> `inherit` resolves to the browser default (serif), so the family is explicit. */
+  font: inherit;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--tui-font-size-sm);
+  font-weight: var(--tui-font-weight-medium);
+  line-height: var(--tui-line-height-tight);
+  cursor: pointer;
+}
+
+.tui-docs-copy__button:focus-visible {
+  outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+  outline-offset: var(--tui-focus-ring-offset);
+}
+
+.tui-docs-copy__icons {
+  display: inline-grid;
+  place-items: center;
+}
+
+.tui-docs-copy__icons > svg {
+  grid-area: 1 / 1;
+}
+
+.tui-docs-copy__copy {
+  transition: opacity var(--tui-motion-effects-fast);
+}
+
+.tui-docs-copy__check {
+  color: var(--tui-color-positive);
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    transform var(--tui-motion-spatial-fast),
+    opacity var(--tui-motion-effects-fast);
+}
+
+.tui-docs-copy__button[data-copied='true'] .tui-docs-copy__check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tui-docs-copy__button[data-copied='true'] .tui-docs-copy__copy {
+  opacity: 0;
+}
+
+/* Layout shared by the blocks. */
+.tui-docs-block {
+  margin-block: var(--tui-space-4);
+  /* Long source lines scroll inside the block instead of widening the page (WCAG 1.4.10). */
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.tui-docs-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: var(--tui-space-2);
+}
+
+.tui-docs-notice {
+  margin-block: var(--tui-space-2) 0;
+  padding: var(--tui-space-2) var(--tui-space-3);
+  border-inline-start: 3px solid var(--tui-color-warning);
+  background: var(--tui-color-surface-raised);
+  color: var(--tui-color-text);
+  /* Inside <Unstyled> nothing sets a family, so the browser default (serif) would apply. */
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--tui-font-size-sm);
+}
+
+.tui-docs-badge {
+  display: inline-block;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  padding: var(--tui-space-1) var(--tui-space-3);
+  border: 1px solid var(--tui-color-muted);
+  border-radius: var(--tui-radius-full);
+  background: var(--tui-color-surface-raised);
+  color: var(--tui-color-text);
+  font-size: var(--tui-font-size-sm);
+  font-weight: var(--tui-font-weight-medium);
+}
+
+.tui-docs-error {
+  padding: var(--tui-space-3);
+  border: 1px solid var(--tui-color-negative);
+  border-radius: var(--tui-radius-md);
+  background: var(--tui-color-surface-raised);
+  color: var(--tui-color-negative);
+}
+
+.tui-docs-prompt summary {
+  cursor: pointer;
+  /* WCAG 2.5.8: the disclosure target is at least 24 px tall whatever the font's line height. */
+  display: flex;
+  align-items: center;
+  min-block-size: var(--tui-target-min);
+}
+
+/* Storybook's props table keeps a 600 px minimum (name, description, default, control), which scrolled the whole
+   page sideways at 375 px (WCAG 1.4.10). Tables are allowed to scroll in two dimensions, so the table scrolls
+   inside its own box: its controls are focusable, so keyboard users can reach the overflow. */
+@media (max-width: 40rem) {
+  .docblock-argstable {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Long inline code (a message template, a path) wraps instead of widening the page at 375 px. */
+.sbdocs-content :not(pre) > code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* A long component name ("BaggageAllowance") is one unbreakable word. With a wider fallback font it spilled past
+   the heading box and scrolled the page sideways at 375 px; headings may break anywhere instead. */
+.sbdocs-content :is(h1, h2, h3, h4, h5, h6) {
+  overflow-wrap: anywhere;
+}

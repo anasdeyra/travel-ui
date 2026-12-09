@@ -1,12 +1,16 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './StopsIndicator.prompt.md?raw';
 import * as Stories from './StopsIndicator.stories';
 
 <Meta of={Stories} />
 
 # StopsIndicator
 
-**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show the stop count, the via airports and overnight connections of a Leg.
+<StatusBadge of={Stories} />
+
+**Level:** Atom · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** show the stop count, the via airports and overnight connections of a Leg.
 
 ## Hypothesis
 
@@ -30,47 +34,57 @@ We use `formatPlural` from `@travel-ui/core` for the label and `Intl.ListFormat.
 
 ## Playground
 
-<Canvas of={Stories.OneStop} />
+<Canvas of={Stories.OneStop} sourceState="none" />
 <Controls of={Stories.OneStop} />
 
 ## Install
 
-```bash
-npx @travel-ui/cli add StopsIndicator
-```
+<Install name="StopsIndicator" />
 
 Files added: `StopsIndicator.tsx`, `StopsIndicator.css`, `LocationCode.tsx` and `LocationCode.css` (a dependency, see ADR 0004), and optionally `StopsIndicator.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). The package name is a working name; see ADR 0004.
 
+## Copy code
+
+<CopyCode of={Stories.OneStop} />
+
 ## Copy prompt
 
-[StopsIndicator.prompt.md](https://github.com/anasdeyra/travel-ui/blob/main/src/atoms/StopsIndicator/StopsIndicator.prompt.md) is the prompt to paste into an AI assistant.
+Paste this prompt into an AI coding agent to install and use `StopsIndicator`.
+
+<CopyPrompt prompt={prompt} name="StopsIndicator" />
 
 ## States gallery
 
 ### Nonstop, one stop, two stops
 
-<Canvas of={Stories.Nonstop} />
-<Canvas of={Stories.OneStop} />
-<Canvas of={Stories.TwoStops} />
+<State of={Stories.Nonstop} />
+<State of={Stories.OneStop} />
+<State of={Stories.TwoStops} />
 
 ### Overnight connection
 
 A warning chip appears when a connection arrives on one calendar day and departs on a later one, in Place-local time.
 
-<Canvas of={Stories.OvernightConnection} />
+<State of={Stories.OvernightConnection} />
 
 ### Right to left, long translated strings, Japanese, dark
 
-<Canvas of={Stories.RTL} />
-<Canvas of={Stories.RTLTwoStops} />
-<Canvas of={Stories.LongTranslatedStrings} />
-<Canvas of={Stories.Japanese} />
-<Canvas of={Stories.Dark} />
-<Canvas of={Stories.NonstopDark} />
+<State of={Stories.RTL} />
+<State of={Stories.RTLTwoStops} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Japanese} />
+<State of={Stories.Dark} />
+<State of={Stories.NonstopDark} />
 
 ## Data contract
 
 `leg` is a `Leg` from `@travel-ui/core`. A Leg has at least one Segment.
+
+<TypeDef names={['Leg', 'Segment', 'SegmentEndpoint']} />
+
+Example fixture, the `leg` prop of the `OneStop` story:
+
+<Fixture of={Stories.OneStop} arg="leg" />
 
 ```ts
 <StopsIndicator leg={offer.outbound} />
@@ -82,14 +96,23 @@ A warning chip appears when a connection arrives on one calendar day and departs
 
 ## Accessibility
 
+### Keyboard
+
+No interactive parts: nothing to focus.
+
+### Screen readers
+
 - All text is visible text, so there is no hidden label for the count.
 - Every via airport is a `LocationCode`: the visible code is `aria-hidden` and a `.tui-visually-hidden` sibling carries the airport name (FR-A2). The list joiner is plain text.
 - The overnight chip is text, not colour alone. Its colour is `--tui-color-warning`; axe checks the contrast in both schemes.
-- No interaction, no focus.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this atom.
 
 ## Localisation
 
-- `locale` (BCP 47, default `en`) drives the plural category and the via list joiner. An invalid tag falls back to `en`.
+- `locale` (BCP 47, default `en`) drives the plural category (`Intl.PluralRules`) and the via list joiner (`Intl.ListFormat`). An invalid tag falls back to `en`.
 - `messages` has two entries: `stops` (a plural message with `{count}`; `'=0'` is the nonstop label) and `overnight`. Defaults (`en`): `Nonstop` / `{count} stop` / `{count} stops`, `Overnight connection`.
 - Reference messages for `fr`, `de`, `ar` and `ja` are in `StopsIndicator.messages.ts` (`stopsIndicatorLocales`). Arabic defines all six plural categories.
 - Layout uses logical properties and the same DOM in `rtl`; the Latin codes keep their own direction by the bidi algorithm.

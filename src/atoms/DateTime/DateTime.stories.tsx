@@ -12,6 +12,7 @@ const sameDay = segments.dxbNrt;
 
 const meta = preview.meta({
   title: 'Atoms/DateTime',
+  tags: ['status:in-progress'],
   component: DateTime,
   args: { locale: 'en', value: overnight.departure.time },
   parameters: { messages: dateTimeLocales },

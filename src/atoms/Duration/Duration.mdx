@@ -1,12 +1,16 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './Duration.prompt.md?raw';
 import * as Stories from './Duration.stories';
 
 <Meta of={Stories} />
 
 # Duration
 
-**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show a flight or leg duration in one compact format per locale.
+<StatusBadge of={Stories} />
+
+**Level:** Atom · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** show a flight or leg duration in one compact format per locale.
 
 ## Hypothesis
 
@@ -29,34 +33,85 @@ We use unit `NumberFormat` plus `ListFormat` only. `Intl.DurationFormat` is not 
 
 ## Playground
 
-<Canvas of={Stories.Default} />
-<Controls />
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
 
 ## Install
 
-```bash
-npx @travel-ui/cli add Duration
-```
+<Install name="Duration" />
 
 Files added: `Duration.tsx` and `Duration.css`. There is no messages file. The package name is a working name (see ADR 0004).
 
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
 ## Copy prompt
 
-[`Duration.prompt.md`](./Duration.prompt.md) is a ready-to-paste prompt for an AI coding agent.
+Paste this prompt into an AI coding agent to install and use `Duration`.
+
+<CopyPrompt prompt={prompt} name="Duration" />
 
 ## States gallery
 
-- `MinutesOnly`: `PT45M` renders `45m`.
-- `HoursOnly`: `PT13H` renders `13h`.
-- `UnnormalizedMinutes`: `PT125M` renders `2h 5m`.
-- `LongerThanADay`: `PT26H30M` renders `26h 30m`.
-- `WithDays`: `P1DT2H30M` renders `26h 30m`.
-- `LegTotal`: a Leg total from the shared fixtures.
-- `RTL`, `LongTranslatedStrings`, `Japanese`, `Dark`: locale, direction and scheme.
+### Default
+
+<State of={Stories.Default} />
+
+### Minutes only
+
+`PT45M` renders `45m`.
+
+<State of={Stories.MinutesOnly} />
+
+### Hours only
+
+`PT13H` renders `13h`.
+
+<State of={Stories.HoursOnly} />
+
+### Unnormalized minutes
+
+`PT125M` renders `2h 5m`.
+
+<State of={Stories.UnnormalizedMinutes} />
+
+### Longer than a day
+
+`PT26H30M` renders `26h 30m`.
+
+<State of={Stories.LongerThanADay} />
+
+### With days
+
+`P1DT2H30M` renders `26h 30m`.
+
+<State of={Stories.WithDays} />
+
+### Leg total
+
+A Leg total from the shared fixtures.
+
+<State of={Stories.LegTotal} />
+
+### Right to left, long translated strings, Japanese, dark
+
+Locale, direction and scheme.
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Japanese} />
+<State of={Stories.Dark} />
 
 ## Data contract
 
 `value` is an `IsoDuration` from `@travel-ui/core`: an ISO 8601 duration string with optional days, hours, minutes and seconds (`P1DT2H30M15S`). Days fold into hours. Seconds round to the nearest minute. Years, months, weeks, negative values and empty durations (`P`, `PT`) are invalid.
+
+<TypeDef names={['IsoDuration']} />
+
+Example fixture, the `value` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="value" />
 
 ```ts
 const leg = { id: 'leg-one-stop', duration: 'PT23H45M' /* ... */ };
@@ -67,13 +122,23 @@ Invalid input renders nothing and never throws: a malformed string is a data bug
 
 ## Accessibility
 
+### Keyboard
+
+No interactive parts: nothing to focus.
+
+### Screen readers
+
 - The compact text ("6h 15m") is hidden from screen readers with `aria-hidden`, and a sibling with the full text ("6 hours, 15 minutes") uses `.tui-visually-hidden` from `tokens.css`. There is no `aria-label` on a `<span>`.
 - The visible text is wrapped in `<time datetime>` with the provider value.
-- There is no interaction. Contrast follows the inherited text color, in both color schemes.
+- Contrast follows the inherited text color, in both color schemes.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this atom.
 
 ## Localisation
 
-There is no `messages` prop: every string comes from `Intl`, so the "reference messages" requirement (FR-L2) is satisfied by having none. The component takes `locale` only. Numbering systems and unit names follow the locale tag. Tests compute non-English text through `Intl` rather than hard-coding it, because CLDR output differs between Node versions and browsers.
+There is no `messages` prop: every string comes from `Intl` (`Intl.NumberFormat` with `style: 'unit'`, joined by `Intl.ListFormat`), so the "reference messages" requirement (FR-L2) is satisfied by having none. The component takes `locale` only. Numbering systems and unit names follow the locale tag. Tests compute non-English text through `Intl` rather than hard-coding it, because CLDR output differs between Node versions and browsers.
 
 ## Customization
 

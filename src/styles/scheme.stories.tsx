@@ -3,7 +3,7 @@ import { expect } from 'storybook/test';
 import preview from '../../.storybook/preview';
 
 // Sentinel for `npm run test:dark`: proves a dark run really is dark, so it cannot silently become a second light run.
-const meta = preview.meta({ title: 'Foundations/Scheme sentinel' });
+const meta = preview.meta({ title: 'Foundations/Scheme sentinel', tags: ['!dev', '!autodocs'] });
 
 /** Relative luminance of an `rgb(r, g, b)` string, enough to tell the dark surface from the light one. */
 const luminance = (rgb: string) => {
