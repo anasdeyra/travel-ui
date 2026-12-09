@@ -1,6 +1,6 @@
 # 2. Native Intl only; money as decimal strings; place-local times
 
-- **Status:** Accepted (2026-12-09)
+- **Status:** Accepted (2026-12-09); elapsed time between Place-local times amended by [ADR 0007](./0007-itinerary-molecules-connection-data.md)
 
 ## Context
 
@@ -10,7 +10,7 @@ Money and time formatting are the most common sources of travel UI bugs. The lib
 
 - Use only `Intl.NumberFormat`, `Intl.DateTimeFormat`, `Intl.RelativeTimeFormat` and, for durations, unit `Intl.NumberFormat` joined with `Intl.ListFormat` (amended in Sprint 1: replaces `Intl.DurationFormat`, which is not needed and missing in Node 22). No date or money library.
 - Money is `{ amount: string; currency: string }`. The amount stays a decimal string and is passed to `Intl.NumberFormat` as a string, so it is never rounded through a JS float.
-- A travel time is a local ISO 8601 date-time plus the IANA time zone of its place. Components display it in that place's time and never convert it to the viewer's zone.
+- A travel time is a local ISO 8601 date-time plus the IANA time zone of its place. Components display it in that place's time and never convert it to the viewer's zone. (Amended in Sprint 5 by ADR 0007: `elapsedMinutes` in core resolves two Place-local times to instants through `Intl` zone offsets to compute a duration. It never displays a converted time.)
 
 ## Alternatives
 

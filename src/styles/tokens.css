@@ -15,6 +15,9 @@
     --tui-color-negative: #b3261e;
     --tui-color-warning: #8a5a00;
     --tui-color-logo-surface: transparent;
+    /* State layers (FR-M2): translucent text colour over a surface, for hover and press on interactive rows. */
+    --tui-color-state-hover: rgb(17 19 24 / 0.05);
+    --tui-color-state-pressed: rgb(17 19 24 / 0.1);
 
     /* Spacing */
     --tui-space-1: 0.25rem;
@@ -59,6 +62,9 @@
     /* Minimum target size (NFR-A3) */
     --tui-target-min: 24px;
 
+    /* Press feedback (FR-M2): scale of a pressed interactive surface, animated with a spatial motion token. */
+    --tui-scale-pressed: 0.99;
+
     /* Motion easings: fallback without linear() (ADR 0003) */
     --tui-ease-spatial: cubic-bezier(0.2, 0, 0, 1);
     --tui-ease-effects: cubic-bezier(0.3, 0, 0.2, 1);
@@ -84,6 +90,8 @@
       --tui-color-negative: light-dark(#b3261e, #f87171);
       --tui-color-warning: light-dark(#8a5a00, #fbbf24);
       --tui-color-logo-surface: light-dark(transparent, #ffffff);
+      --tui-color-state-hover: light-dark(rgb(17 19 24 / 0.05), rgb(243 244 246 / 0.08));
+      --tui-color-state-pressed: light-dark(rgb(17 19 24 / 0.1), rgb(243 244 246 / 0.14));
     }
   }
 

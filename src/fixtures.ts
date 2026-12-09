@@ -21,6 +21,7 @@ export const places = {
   hnl: { iataCode: 'HNL', name: 'Daniel K. Inouye International', cityName: 'Honolulu', countryCode: 'US' },
   jfk: { iataCode: 'JFK', name: 'John F. Kennedy International', cityName: 'New York', countryCode: 'US' },
   doh: { iataCode: 'DOH', name: 'Doha Hamad International', cityName: 'Doha', countryCode: 'QA' },
+  kix: { iataCode: 'KIX', name: 'Osaka Kansai International', cityName: 'Osaka', countryCode: 'JP' },
 } satisfies Record<string, Location>;
 
 /** IANA zone of each place above (ADR 0002: time zone belongs to the place). */
@@ -33,6 +34,7 @@ export const zones = {
   hnl: 'Pacific/Honolulu',
   jfk: 'America/New_York',
   doh: 'Asia/Qatar',
+  kix: 'Asia/Tokyo',
 } satisfies Record<keyof typeof places, string>;
 
 export const carriers = {
@@ -76,7 +78,7 @@ export const segments = {
     arrival: { location: places.nrt, time: { dateTime: '2026-12-25T22:15:00', timeZone: zones.nrt }, terminal: '1' },
     marketingCarrier: carriers.ek,
     marketingFlightNumber: '318',
-    duration: 'PT9H45M',
+    duration: 'PT7H45M',
     cabin: 'economy',
   },
   // Codeshare: sold by Air France, flown by Japan Airlines.
@@ -87,7 +89,19 @@ export const segments = {
     marketingCarrier: carriers.af,
     marketingFlightNumber: '292',
     operatingCarrier: carriers.jl,
-    duration: 'PT13H50M',
+    duration: 'PT11H50M',
+    cabin: 'economy',
+  },
+  // The same codeshare, with the operating carrier's own flight number as the provider sends it.
+  codeshareOperatingNumber: {
+    id: 'seg-cdg-nrt-operating-number',
+    departure: { location: places.cdg, time: { dateTime: '2026-12-26T13:00:00', timeZone: zones.cdg }, terminal: '2E' },
+    arrival: { location: places.nrt, time: { dateTime: '2026-12-27T08:50:00', timeZone: zones.nrt }, terminal: '1' },
+    marketingCarrier: carriers.af,
+    marketingFlightNumber: '292',
+    operatingCarrier: carriers.jl,
+    operatingFlightNumber: '5055',
+    duration: 'PT11H50M',
     cabin: 'economy',
   },
   // Two-stop leg CDG -> DOH -> DXB -> NRT. Both connections are on the same calendar day.
@@ -128,13 +142,103 @@ export const segments = {
     duration: 'PT12H35M',
     cabin: 'economy',
   },
+  // Connection conditions at CDG, one per leg below. Lands 24 Dec 08:15, so no next departure is overnight.
+  jfkCdgMorning: {
+    id: 'seg-jfk-cdg-morning',
+    departure: { location: places.jfk, time: { dateTime: '2026-12-23T19:00:00', timeZone: zones.jfk }, terminal: '1' },
+    arrival: { location: places.cdg, time: { dateTime: '2026-12-24T08:15:00', timeZone: zones.cdg }, terminal: '2E' },
+    marketingCarrier: carriers.af,
+    marketingFlightNumber: '9010',
+    duration: 'PT7H15M',
+    cabin: 'economy',
+  },
+  // Departs Orly: from jfkCdgMorning, the traveler changes airports within Paris.
+  oryDoh: {
+    id: 'seg-ory-doh',
+    departure: { location: places.ory, time: { dateTime: '2026-12-24T12:30:00', timeZone: zones.ory }, terminal: '1' },
+    arrival: { location: places.doh, time: { dateTime: '2026-12-24T20:20:00', timeZone: zones.doh } },
+    marketingCarrier: carriers.af,
+    marketingFlightNumber: '9006',
+    duration: 'PT5H50M',
+    cabin: 'economy',
+  },
+  // Departs 45 min after jfkCdgMorning lands, from the same terminal.
+  cdgDxbShort: {
+    id: 'seg-cdg-dxb-short',
+    departure: { location: places.cdg, time: { dateTime: '2026-12-24T09:00:00', timeZone: zones.cdg }, terminal: '2E' },
+    arrival: { location: places.dxb, time: { dateTime: '2026-12-24T18:15:00', timeZone: zones.dxb }, terminal: '3' },
+    marketingCarrier: carriers.ek,
+    marketingFlightNumber: '9007',
+    duration: 'PT6H15M',
+    cabin: 'economy',
+  },
+  // Departs terminal 2F: from jfkCdgMorning (2E), a terminal change at the same airport.
+  cdgNrt2F: {
+    id: 'seg-cdg-nrt-2f',
+    departure: { location: places.cdg, time: { dateTime: '2026-12-24T11:30:00', timeZone: zones.cdg }, terminal: '2F' },
+    arrival: { location: places.nrt, time: { dateTime: '2026-12-25T07:05:00', timeZone: zones.nrt }, terminal: '1' },
+    marketingCarrier: carriers.af,
+    marketingFlightNumber: '9008',
+    duration: 'PT11H35M',
+    cabin: 'economy',
+  },
+  // Not a codeshare: follows `codeshare` at NRT, so a leg has two marketing carriers and one operating carrier.
+  nrtKix: {
+    id: 'seg-nrt-kix',
+    departure: { location: places.nrt, time: { dateTime: '2026-12-27T11:30:00', timeZone: zones.nrt }, terminal: '1' },
+    arrival: { location: places.kix, time: { dateTime: '2026-12-27T12:50:00', timeZone: zones.kix }, terminal: '1' },
+    marketingCarrier: carriers.nh,
+    marketingFlightNumber: '9011',
+    duration: 'PT1H20M',
+    cabin: 'economy',
+  },
+  // Return of the open-jaw trip: starts at Osaka, not at Tokyo where the outbound (`codeshare`) ends.
+  kixCdg: {
+    id: 'seg-kix-cdg',
+    departure: { location: places.kix, time: { dateTime: '2027-01-05T10:30:00', timeZone: zones.kix }, terminal: '1' },
+    arrival: { location: places.cdg, time: { dateTime: '2027-01-05T16:45:00', timeZone: zones.cdg }, terminal: '2E' },
+    marketingCarrier: carriers.jl,
+    marketingFlightNumber: '9005',
+    duration: 'PT14H15M',
+    cabin: 'economy',
+  },
+  // Provider sent no duration: components fall back to the elapsed time of the clocks.
+  dxbNrtNoDuration: {
+    id: 'seg-dxb-nrt-no-duration',
+    departure: { location: places.dxb, time: { dateTime: '2026-12-25T09:30:00', timeZone: zones.dxb }, terminal: '3' },
+    arrival: { location: places.nrt, time: { dateTime: '2026-12-25T22:15:00', timeZone: zones.nrt }, terminal: '1' },
+    marketingCarrier: carriers.ek,
+    marketingFlightNumber: '318',
+    cabin: 'economy',
+  },
 } satisfies Record<string, Segment>;
 
 export const legs = {
-  nonstop: { id: 'leg-nonstop', segments: [segments.codeshare], duration: 'PT13H50M' },
-  oneStop: { id: 'leg-one-stop', segments: [segments.cdgDxbOvernight, segments.dxbNrt], duration: 'PT23H45M' },
+  nonstop: { id: 'leg-nonstop', segments: [segments.codeshare], duration: 'PT11H50M' },
+  oneStop: { id: 'leg-one-stop', segments: [segments.cdgDxbOvernight, segments.dxbNrt], duration: 'PT16H45M' },
   twoStops: { id: 'leg-two-stops', segments: [segments.cdgDoh, segments.dohDxb, segments.dxbNrt], duration: 'PT18H15M' },
   overnightConnection: { id: 'leg-overnight', segments: [segments.jfkCdgLate, segments.cdgNrtMorning], duration: 'PT28H25M' },
+  // One Connection condition each, all from jfkCdgMorning (CDG 2E, 24 Dec 08:15).
+  // Separately ticketed: Air France then Emirates on two tickets.
+  selfTransfer: {
+    id: 'leg-self-transfer',
+    segments: [segments.jfkCdgMorning, segments.cdgDxbOvernight],
+    duration: 'PT26H45M',
+    connections: [{ selfTransfer: true }],
+  },
+  airportChange: { id: 'leg-airport-change', segments: [segments.jfkCdgMorning, segments.oryDoh], duration: 'PT17H20M', connections: [{}] },
+  // 45 min connection below the provider's 1 h minimum connection time.
+  shortConnection: {
+    id: 'leg-short-connection',
+    segments: [segments.jfkCdgMorning, segments.cdgDxbShort],
+    duration: 'PT14H15M',
+    connections: [{ minimumConnectionTime: 'PT1H' }],
+  },
+  terminalChange: { id: 'leg-terminal-change', segments: [segments.jfkCdgMorning, segments.cdgNrt2F], duration: 'PT22H05M' },
+  codeshareMulti: { id: 'leg-codeshare-multi', segments: [segments.codeshare, segments.nrtKix], duration: 'PT15H50M' },
+  openJawOutbound: { id: 'leg-open-jaw-outbound', segments: [segments.codeshare], duration: 'PT11H50M' },
+  openJawReturn: { id: 'leg-open-jaw-return', segments: [segments.kixCdg], duration: 'PT14H15M' },
+  noDuration: { id: 'leg-no-duration', segments: [segments.dxbNrtNoDuration] },
 } satisfies Record<string, Leg>;
 
 export const ratings = {
@@ -206,6 +310,14 @@ export const offers = {
     price: money.jpy,
     availability: availability.soldOut,
     legs: [legs.nonstop],
+    travelers: travelers.mixed,
+  },
+  // Open-jaw: out to Tokyo, back from Osaka. A property of the Offer's Legs, not of one Leg (ADR 0007).
+  openJaw: {
+    id: 'off-open-jaw',
+    price: money.eur,
+    availability: availability.available,
+    legs: [legs.openJawOutbound, legs.openJawReturn],
     travelers: travelers.mixed,
   },
 } satisfies Record<string, FlightOffer>;

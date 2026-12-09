@@ -1,4 +1,4 @@
-import { formatPlural, type BaggageAllowance } from '@travel-ui/core';
+import { describeConnection, elapsedMinutes, formatPlural, parseIsoDuration, type BaggageAllowance, type Leg, type Segment } from '@travel-ui/core';
 import { describe, expect, it } from 'vitest';
 
 import { availability, baggage, legs, money, offers, ratings, segments, travelers, zones } from './fixtures';
@@ -112,6 +112,74 @@ describe('connections', () => {
     const { departure, arrival } = segments.jfkCdgLate;
     // 10:25-05:00 = 15:25Z, 23:40+01:00 = 22:40Z.
     expect((instant(arrival.time, '+01:00') - instant(departure.time, '-05:00')) / 60_000).toBe(7 * 60 + 15);
+  });
+});
+
+// Durations are provider data, but a fixture whose duration contradicts its clocks shows two different times side by
+// side in a molecule. Elapsed time comes from each place's UTC offset (elapsedMinutes), so DST and the date line count.
+describe('durations match the clocks', () => {
+  const allLegs: Leg[] = Object.values(legs);
+
+  it.each(Object.entries(segments))('segment %s', (_, s: Segment) => {
+    if (s.duration === undefined) return;
+    expect(parseIsoDuration(s.duration)).toBe(elapsedMinutes(s.departure.time, s.arrival.time));
+  });
+
+  it.each(Object.entries(legs))('leg %s (first departure to last arrival)', (_, leg: Leg) => {
+    if (leg.duration === undefined) return;
+    const last = leg.segments[leg.segments.length - 1]!;
+    expect(parseIsoDuration(leg.duration)).toBe(elapsedMinutes(leg.segments[0].departure.time, last.arrival.time));
+  });
+
+  it('every next Segment departs after the previous one lands', () => {
+    for (const leg of allLegs) {
+      for (let i = 0; i < leg.segments.length - 1; i++) {
+        expect(elapsedMinutes(leg.segments[i]!.arrival.time, leg.segments[i + 1]!.departure.time), leg.id).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('a leg has at most one Connection entry per Connection', () => {
+    for (const leg of allLegs) expect(leg.connections?.length ?? 0, leg.id).toBeLessThanOrEqual(leg.segments.length - 1);
+  });
+});
+
+describe('connection condition fixtures (one condition each)', () => {
+  const facts = (leg: Leg) => describeConnection(leg.segments[0], leg.segments[1]!, leg.connections?.[0]);
+  const NONE = { airportChange: false, terminalChange: undefined, overnight: false, selfTransfer: false, short: false };
+
+  it.each([
+    ['selfTransfer', legs.selfTransfer, { selfTransfer: true }],
+    ['airportChange', legs.airportChange, { airportChange: true }],
+    ['shortConnection', legs.shortConnection, { short: true }],
+    ['terminalChange', legs.terminalChange, { terminalChange: { from: '2E', to: '2F' } }],
+  ] as const)('%s', (_, leg, flag) => {
+    // toEqual ignores undefined properties, so NONE's `terminalChange: undefined` matches a missing key.
+    const { minutes: _minutes, ...flags } = facts(leg);
+    expect(flags).toEqual({ ...NONE, ...flag });
+  });
+
+  it('the short connection is below its minimum connection time', () => {
+    const minimum = parseIsoDuration(legs.shortConnection.connections[0]!.minimumConnectionTime!)!;
+    expect(facts(legs.shortConnection).minutes).toBeLessThan(minimum);
+  });
+
+  it('the overnight connection is overnight', () => {
+    expect(facts(legs.overnightConnection).overnight).toBe(true);
+  });
+
+  it('codeshareMulti has two marketing carriers and one codeshare', () => {
+    const [a, b] = legs.codeshareMulti.segments;
+    expect(a.marketingCarrier.iataCode).not.toBe(b.marketingCarrier.iataCode);
+    expect(legs.codeshareMulti.segments.filter((s) => 'operatingCarrier' in s)).toHaveLength(1);
+  });
+});
+
+describe('open-jaw offer', () => {
+  it('the return starts at another airport than the one the outbound reaches', () => {
+    const [outbound, back] = offers.openJaw.legs;
+    const arrival = outbound.segments[outbound.segments.length - 1]!.arrival.location.iataCode;
+    expect(back.segments[0].departure.location.iataCode).not.toBe(arrival);
   });
 });
 

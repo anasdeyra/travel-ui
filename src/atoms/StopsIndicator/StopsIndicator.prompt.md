@@ -19,7 +19,7 @@ Show how many stops a Leg has, through which airports, and flag a connection tha
 `leg` is a `Leg` from the Normalized data model: at least one `Segment`, each with an arrival and a next departure as Place-local times.
 
 ```ts
-{ id: 'leg-1', segments: [cdgToDxb, dxbToNrt], duration: 'PT23H45M' }
+{ id: 'leg-1', segments: [cdgToDxb, dxbToNrt], duration: 'PT16H45M' }
 ```
 
 ## Props

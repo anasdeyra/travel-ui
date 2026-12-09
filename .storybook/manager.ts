@@ -3,7 +3,7 @@ import { addons } from 'storybook/manager-api';
 
 import { prefersDark, tuiDark, tuiLight } from './theme';
 
-// Tag written by each atom's stories meta (§1.2 of the sprint plan); text, never colour alone.
+// Tag written by each component's stories meta (CONTRIBUTING step 7); text, never colour alone. Level-agnostic.
 const STATUS: Record<string, string> = {
   'status:in-progress': 'In progress',
   'status:accepted': 'Accepted',

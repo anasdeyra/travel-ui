@@ -12,7 +12,7 @@ export default defineMain({
     { from: '../assets/carriers', to: '/carriers' },
     { from: '../assets/brand', to: '/brand' },
   ],
-  // Status per atom (meta tag, see CONTRIBUTING step 7); shown in the sidebar and filterable there.
+  // Status per component (meta tag, see CONTRIBUTING step 7); shown in the sidebar and filterable there.
   tags: {
     'status:in-progress': {},
     'status:accepted': {},

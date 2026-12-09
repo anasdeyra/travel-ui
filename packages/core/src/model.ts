@@ -60,14 +60,28 @@ export interface Segment {
   /** Without carrier code, e.g. "1234". */
   readonly marketingFlightNumber: string;
   readonly operatingCarrier?: Carrier;
+  /** Flight number of the operating carrier on a Codeshare, without carrier code, e.g. "5055". */
+  readonly operatingFlightNumber?: string;
   readonly duration?: IsoDuration;
   readonly cabin?: CabinClass;
+}
+/**
+ * Provider facts about one Connection that its two Segments cannot show (ADR 0007).
+ * Connection time, airport change, terminal change and overnight are derived from the Segments, not stored here.
+ */
+export interface Connection {
+  /** Separately ticketed (self-transfer): the traveler may need to collect bags, check in again and pass security. */
+  readonly selfTransfer?: boolean;
+  /** Minimum connection time for this Connection, as the provider sent it. Absent means unknown, never assumed. */
+  readonly minimumConnectionTime?: IsoDuration;
 }
 /** One-way journey origin -> destination; Connections are the gaps between consecutive segments. */
 export interface Leg {
   readonly id: string;
   readonly segments: readonly [Segment, ...Segment[]];
   readonly duration?: IsoDuration;
+  /** One entry per Connection, in order: index i is between segments[i] and segments[i + 1]. A missing entry means no facts. */
+  readonly connections?: readonly Connection[];
 }
 
 export type TravelerType = 'adult' | 'child' | 'infant';

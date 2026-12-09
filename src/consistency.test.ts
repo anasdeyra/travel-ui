@@ -5,17 +5,31 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-// Cross-atom consistency audit (Sprint 3 checkpoint). Atoms are discovered from src/atoms/*/<Name>.tsx, so a new
-// atom is covered the moment its folder lands. The registration checks (index, size budget, inventory) fail until
-// the atom is registered: that is intended.
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const atomsDir = path.join(root, 'src/atoms');
+// Cross-component consistency audit (the component checkpoint). Components are discovered from
+// src/{atoms,molecules,organisms}/<Name>/<Name>.tsx, so a new component is covered the moment its folder lands, and a
+// level with no folder yet is skipped. The registration checks (index, size budget, inventory) fail until the
+// component is registered: that is intended.
+const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p: string) => readFileSync(path.join(root, p), 'utf8');
 
-const atoms = readdirSync(atomsDir, { withFileTypes: true })
-  .filter((d) => d.isDirectory() && existsSync(path.join(atomsDir, d.name, `${d.name}.tsx`)))
-  .map((d) => d.name)
-  .sort();
+const LEVELS = [
+  { dir: 'atoms', level: 'Atom' },
+  { dir: 'molecules', level: 'Molecule' },
+  { dir: 'organisms', level: 'Organism' },
+] as const;
+type Level = (typeof LEVELS)[number]['level'];
+// NFR-1 (docs/SRD.md): one component alone, with the components it composes and core bundled. No organism budget yet.
+const BUDGET: Partial<Record<Level, string>> = { Atom: '2 kB', Molecule: '5 kB' };
+
+const components = LEVELS.flatMap(({ dir, level }) => {
+  const levelDir = path.join(root, 'src', dir);
+  if (!existsSync(levelDir)) return [];
+  return readdirSync(levelDir, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(path.join(levelDir, d.name, `${d.name}.tsx`)))
+    .map((d) => ({ dir, level, name: d.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+});
+const sourceOf = (c: { dir: string; name: string }) => path.join(root, 'src', c.dir, c.name, `${c.name}.tsx`);
 
 const SECTIONS = [
   'Hypothesis',
@@ -37,29 +51,48 @@ const LOCALES = ['fr', 'de', 'ar', 'ja'];
 // `zero` is not required: Arabic uses it only for 0, which counts like a day offset never reach ('=0' covers the rest).
 const AR_CATEGORIES = ['one', 'two', 'few', 'many', 'other'];
 const STATUS_RE =
-  /^\*\*Level:\*\* Atom · \*\*Status:\*\* (Accepted|Rejected|In progress \(hypothesis accepted, pending Chromatic baseline approval\)) · \*\*Purpose:\*\* \S.*$/m;
+  /^\*\*Level:\*\* (Atom|Molecule|Organism) · \*\*Status:\*\* (Accepted|Rejected|In progress \(hypothesis accepted, pending Chromatic baseline approval\)) · \*\*Purpose:\*\* \S.*$/m;
 
-// One TypeScript program over every atom, for the public props and message keys.
+// One TypeScript program over every component, for the public props and message keys.
 const parsed = ts.getParsedCommandLineOfConfigFile(path.join(root, 'tsconfig.json'), {}, {
   ...ts.sys,
   onUnRecoverableConfigFileDiagnostic: () => undefined,
 });
-const program = ts.createProgram(
-  atoms.map((a) => path.join(atomsDir, a, `${a}.tsx`)),
-  parsed?.options ?? {},
-);
+const program = ts.createProgram(components.map(sourceOf), parsed?.options ?? {});
 const checker = program.getTypeChecker();
+const byName = new Map(components.map((c) => [c.name, c]));
 
-function exportedType(atom: string, name: string): ts.Type | undefined {
-  const source = program.getSourceFile(path.join(atomsDir, atom, `${atom}.tsx`));
+function exportedType(name: string, typeName: string): ts.Type | undefined {
+  const component = byName.get(name);
+  const source = component && program.getSourceFile(sourceOf(component));
   const symbol = source && checker.getSymbolAtLocation(source);
-  const exported = symbol && checker.getExportsOfModule(symbol).find((s) => s.name === name);
+  const exported = symbol && checker.getExportsOfModule(symbol).find((s) => s.name === typeName);
   return exported && checker.getDeclaredTypeOfSymbol(exported);
 }
 
+/**
+ * Components a component composes, directly or through another component: every relative import that resolves to
+ * src/<level>/<Name>/<Name>, followed transitively. The same import graph decides registry dependencies (ADR 0004).
+ */
+function composes(name: string, seen = new Set<string>()): Set<string> {
+  const component = byName.get(name);
+  if (!component) return seen;
+  const from = path.dirname(sourceOf(component));
+  for (const [, spec] of readFileSync(sourceOf(component), 'utf8').matchAll(/from '(\.[^']+)'/g)) {
+    const target = path.resolve(from, spec!);
+    const dep = path.basename(target);
+    const found = byName.get(dep);
+    if (found && sourceOf(found) === `${target}.tsx` && !seen.has(dep)) {
+      seen.add(dep);
+      composes(dep, seen);
+    }
+  }
+  return seen;
+}
+
 /** Props declared by the library, not inherited from @types/react, plus `className` (always documented). */
-function publicProps(atom: string): string[] {
-  const type = exportedType(atom, `${atom}Props`);
+function publicProps(name: string): string[] {
+  const type = exportedType(name, `${name}Props`);
   if (!type) return [];
   const names = checker
     .getPropertiesOfType(type)
@@ -68,8 +101,8 @@ function publicProps(atom: string): string[] {
   return [...new Set([...names, 'className'])].sort();
 }
 
-const messageKeys = (atom: string) =>
-  (exportedType(atom, `${atom}Messages`)?.getProperties() ?? []).map((p) => p.name).sort();
+const messageKeys = (name: string) =>
+  (exportedType(name, `${name}Messages`)?.getProperties() ?? []).map((p) => p.name).sort();
 
 const section = (mdx: string, heading: string) => {
   const start = mdx.indexOf(`\n## ${heading}\n`);
@@ -85,7 +118,8 @@ const storyBlock = (stories: string, name: string) => {
   return stories.slice(start, next < 0 ? undefined : next);
 };
 
-const statusOf = (mdx: string) => STATUS_RE.exec(mdx)?.[1];
+const statusOf = (mdx: string) => STATUS_RE.exec(mdx)?.[2];
+const levelOf = (mdx: string) => STATUS_RE.exec(mdx)?.[1];
 // Same rule as the sidebar and StatusBadge STATUS maps: the MDX line starts with the badge text.
 const statusTag = (status: string) =>
   status === 'Accepted' || status === 'Rejected' ? `status:${status.toLowerCase()}` : 'status:in-progress';
@@ -99,17 +133,21 @@ const indexSource = read('src/index.ts');
 const sizeEntries = JSON.parse(read('.size-limit.json')) as { name: string; limit: string }[];
 const inventory = read('docs/COMPONENTS.md');
 
-describe('atoms are discovered', () => {
-  it('finds the atoms', () => {
-    expect(atoms.length).toBeGreaterThanOrEqual(7);
+describe('components are discovered', () => {
+  it('finds the nine atoms (other levels have no floor, so they may not exist yet)', () => {
+    expect(components.filter((c) => c.level === 'Atom').length).toBeGreaterThanOrEqual(9);
+  });
+
+  it('component names are unique across levels', () => {
+    expect(byName.size).toBe(components.length);
   });
 });
 
-describe.each(atoms)('%s', (atom) => {
-  const file = (ext: string) => `src/atoms/${atom}/${atom}.${ext}`;
+describe.each(components)('$name', ({ dir, level, name }) => {
+  const file = (ext: string) => `src/${dir}/${name}/${name}.${ext}`;
   const exists = (ext: string) => existsSync(path.join(root, file(ext)));
   const mdx = exists('mdx') ? read(file('mdx')) : '';
-  const props = publicProps(atom);
+  const props = publicProps(name);
   const hasMessages = props.includes('messages');
   const hasLocale = props.includes('locale');
 
@@ -118,7 +156,7 @@ describe.each(atoms)('%s', (atom) => {
   });
 
   it('exports its Props type, so the props, messages and prompt checks cannot silently skip', () => {
-    expect(exportedType(atom, `${atom}Props`), `${atom}Props export`).toBeDefined();
+    expect(exportedType(name, `${name}Props`), `${name}Props export`).toBeDefined();
   });
 
   it('has the canonical MDX sections in order', () => {
@@ -127,9 +165,10 @@ describe.each(atoms)('%s', (atom) => {
     expect(required).toEqual(SECTIONS);
   });
 
-  it('has the canonical status line', () => {
+  it('has the canonical status line, with the level of its folder', () => {
     const status = statusOf(mdx);
     expect(status, 'status line does not match the canonical form').toBeDefined();
+    expect(levelOf(mdx)).toBe(level);
   });
 
   it('has an RTL, a LongTranslatedStrings and a Dark story (FR-L6, FR-C5)', () => {
@@ -147,18 +186,19 @@ describe.each(atoms)('%s', (atom) => {
   });
 
   it('is exported from the package entry', () => {
-    expect(indexSource).toMatch(new RegExp(`export \\{ ${atom} \\} from '\\./atoms/${atom}/${atom}'`));
-    expect(indexSource).toMatch(new RegExp(`export type \\{[^}]*\\b${atom}Props\\b[^}]*\\} from '\\./atoms/${atom}/${atom}'`));
+    expect(indexSource).toMatch(new RegExp(`export \\{ ${name} \\} from '\\./${dir}/${name}/${name}'`));
+    expect(indexSource).toMatch(new RegExp(`export type \\{[^}]*\\b${name}Props\\b[^}]*\\} from '\\./${dir}/${name}/${name}'`));
   });
 
-  it('has a 2 kB size budget', () => {
-    const entry = sizeEntries.find((e) => e.name.startsWith(`${atom} atom alone`));
-    expect(entry?.limit).toBe('2 kB');
+  it(`has a ${BUDGET[level] ?? 'NFR-1'} size budget`, () => {
+    expect(BUDGET[level], `NFR-1 sets no budget for the ${level} level`).toBeDefined();
+    const entry = sizeEntries.find((e) => e.name.startsWith(`${name} ${level.toLowerCase()} alone`));
+    expect(entry?.limit).toBe(BUDGET[level]);
   });
 
   it('is in the inventory with the same status as its MDX', () => {
-    const row = inventory.split('\n').find((l) => l.startsWith(`| ${atom} |`));
-    expect(row, `docs/COMPONENTS.md has no row for ${atom}`).toBeDefined();
+    const row = inventory.split('\n').find((l) => l.startsWith(`| ${name} |`));
+    expect(row, `docs/COMPONENTS.md has no row for ${name}`).toBeDefined();
     const cells = row!.split('|').map((c) => c.trim());
     expect(cells[3]).toBe(inventoryStatus(statusOf(mdx) ?? ''));
   });
@@ -169,14 +209,14 @@ describe.each(atoms)('%s', (atom) => {
     const header = read(messagesFile).split('\n').slice(0, 2);
     if (statusOf(mdx)?.startsWith('In progress')) {
       expect(header).toEqual([
-        `// Reference messages for ${atom}. Drafted by an agent: native review pending (see ${atom}.mdx, Limits).`,
+        `// Reference messages for ${name}. Drafted by an agent: native review pending (see ${name}.mdx, Limits).`,
         '// Opt-in module: not exported from src/index.ts (NFR-1). `satisfies` makes a missing key fail typecheck.',
       ]);
     }
     const mod = (await import(/* @vite-ignore */ path.join(root, messagesFile))) as Record<string, Record<string, Record<string, unknown>>>;
-    const locales = mod[`${atom[0]!.toLowerCase()}${atom.slice(1)}Locales`];
-    expect(locales, `${atom[0]!.toLowerCase()}${atom.slice(1)}Locales export`).toBeDefined();
-    const keys = messageKeys(atom);
+    const locales = mod[`${name[0]!.toLowerCase()}${name.slice(1)}Locales`];
+    expect(locales, `${name[0]!.toLowerCase()}${name.slice(1)}Locales export`).toBeDefined();
+    const keys = messageKeys(name);
     expect(keys.length).toBeGreaterThan(0);
     for (const locale of LOCALES) {
       const set = locales![locale];
@@ -195,11 +235,11 @@ describe.each(atoms)('%s', (atom) => {
 
   // FR-P1..P11 on the page (docs/SRD.md section 7.3). The MDX is the page, so these read it as text.
   describe('docs page template', () => {
-    const stories = read(file('stories.tsx'));
+    const stories = exists('stories.tsx') ? read(file('stories.tsx')) : '';
     const playgroundStory = /<Canvas of=\{Stories\.(\w+)\} sourceState="none" \/>/.exec(section(mdx, 'Playground'))?.[1];
 
     it('FR-P1: header with name, status badge, canonical status line and a hypothesis result', () => {
-      expect(/^# (.+)$/m.exec(withoutFences(mdx))?.[1]).toBe(atom);
+      expect(/^# (.+)$/m.exec(withoutFences(mdx))?.[1]).toBe(name);
       expect(mdx).toContain('<StatusBadge of={Stories} />');
       expect(section(mdx, 'Hypothesis')).toContain('**Result:');
       const metaTags = /preview\.meta\(\{[\s\S]*?\n  tags: \[([^\]]*)\]/.exec(stories)?.[1] ?? '';
@@ -214,7 +254,16 @@ describe.each(atoms)('%s', (atom) => {
     });
 
     it('FR-P3: install block', () => {
-      expect(section(mdx, 'Install')).toContain(`<Install name="${atom}" />`);
+      expect(section(mdx, 'Install')).toContain(`<Install name="${name}" />`);
+    });
+
+    // The CLI copies every composed component (ADR 0004), so the Install prose names each one, transitively, and
+    // repeats the carrier logo notice when CarrierLogo comes along.
+    it('FR-P3: install names every component it composes, and the logo notice with CarrierLogo', () => {
+      const install = section(mdx, 'Install');
+      const deps = composes(name);
+      expect([...deps].filter((d) => !install.includes(`${d}.tsx`)), 'composed components missing from Install').toEqual([]);
+      if (deps.has('CarrierLogo') || name === 'CarrierLogo') expect(install).toMatch(/trademarks/);
     });
 
     it('FR-P4: copy code for the playground story', () => {
@@ -222,7 +271,7 @@ describe.each(atoms)('%s', (atom) => {
     });
 
     it('FR-P5: copy prompt from the prompt file, and no Markdown link to it', () => {
-      expect(mdx).toContain(`import prompt from './${atom}.prompt.md?raw';`);
+      expect(mdx).toContain(`import prompt from './${name}.prompt.md?raw';`);
       expect(section(mdx, 'Copy prompt')).toContain('<CopyPrompt');
       expect(mdx).not.toMatch(/\.prompt\.md\)/);
     });
@@ -231,14 +280,14 @@ describe.each(atoms)('%s', (atom) => {
       const exports = [...stories.matchAll(/^export const (\w+) =/gm)].map((m) => m[1]!);
       expect(exports.length).toBeGreaterThan(0);
       const gallery = section(mdx, 'States gallery');
-      expect(exports.filter((name) => !gallery.includes(`<State of={Stories.${name}} />`))).toEqual([]);
+      expect(exports.filter((story) => !gallery.includes(`<State of={Stories.${story}} />`))).toEqual([]);
     });
 
     it('FR-P7: data contract shows model types from source and an example fixture', () => {
       const contract = section(mdx, 'Data contract');
       const names = [...(/<TypeDef names=\{\[([^\]]*)\]\}/.exec(contract)?.[1] ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]!);
       expect(names.length, '<TypeDef names={[...]} />').toBeGreaterThan(0);
-      expect(names.filter((name) => !modelTypes.includes(name))).toEqual([]);
+      expect(names.filter((type) => !modelTypes.includes(type))).toEqual([]);
       expect(contract).toMatch(/<Fixture of=\{Stories\.\w+\}/);
     });
 
@@ -284,7 +333,7 @@ describe.each(atoms)('%s', (atom) => {
   it.skipIf(!hasMessages)('documents every messages key in the prompt and the Localisation section', () => {
     const prompt = read(file('prompt.md'));
     const localisation = section(mdx, 'Localisation');
-    const keys = messageKeys(atom);
+    const keys = messageKeys(name);
     expect(keys.filter((k) => !prompt.includes(`\`${k}\``)), 'missing from the prompt').toEqual([]);
     expect(keys.filter((k) => !localisation.includes(`\`${k}\``)), 'missing from Localisation').toEqual([]);
   });

@@ -47,6 +47,20 @@
     color: var(--tui-color-warning);
   }
 
+  .tui-demo-state {
+    display: block;
+    padding: var(--tui-space-2);
+    border-radius: var(--tui-radius-sm);
+  }
+
+  .tui-demo-state-hover {
+    background: var(--tui-color-state-hover);
+  }
+
+  .tui-demo-state-pressed {
+    background: var(--tui-color-state-pressed);
+  }
+
   .tui-demo-box {
     padding: var(--tui-space-4);
     background: var(--tui-color-surface-raised);
@@ -144,7 +158,7 @@
   }
 
   .tui-demo-press:active {
-    transform: scale(0.97);
+    transform: scale(var(--tui-scale-pressed));
   }
 
   .tui-demo-press:focus-visible {

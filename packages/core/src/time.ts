@@ -51,3 +51,39 @@ export function dayOffset(from: PlaceLocalTime, to: PlaceLocalTime): number | un
 export function formatDayOffset(offset: number, locale: string = DEFAULT_LOCALE): string {
   return safeIntl((l) => new Intl.NumberFormat(l, { signDisplay: 'always' }), locale).format(offset);
 }
+
+const OFFSET = /^GMT(?:([+-])(\d{2}):(\d{2}))?$/;
+
+/** UTC offset of `timeZone` at instant `ms`, in milliseconds. Throws RangeError on an unknown zone. */
+function zoneOffset(timeZone: string, ms: number): number {
+  const name = new Intl.DateTimeFormat('en', { timeZone, timeZoneName: 'longOffset' }).formatToParts(ms).find((p) => p.type === 'timeZoneName')?.value ?? '';
+  const m = OFFSET.exec(name);
+  if (!m) throw new RangeError(`unreadable offset "${name}"`);
+  return m[1] ? (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) * 60_000 : 0;
+}
+
+/** Instant of a Place-local time. In a repeated or skipped hour, the offset in effect before the change wins (Temporal's "compatible"). */
+function instant(time: PlaceLocalTime): number | undefined {
+  const wall = parseLocal(time.dateTime);
+  if (wall === undefined) return undefined;
+  try {
+    // A DST change shifts the offset; the offsets a day either side are the two candidates.
+    const candidates = [zoneOffset(time.timeZone, wall - DAY_MS), zoneOffset(time.timeZone, wall + DAY_MS)];
+    const offset = candidates.find((o) => zoneOffset(time.timeZone, wall - o) === o) ?? candidates[0]!;
+    return wall - offset;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Elapsed minutes between two Place-local times, through each place's UTC offset (correct across zones, the date line
+ * and DST). For durations only, never to display a time (ADR 0007). undefined on invalid input, an unknown zone, or
+ * when `to` is before `from`.
+ */
+export function elapsedMinutes(from: PlaceLocalTime, to: PlaceLocalTime): number | undefined {
+  const a = instant(from);
+  const b = instant(to);
+  if (a === undefined || b === undefined || b < a) return undefined;
+  return Math.round((b - a) / 60_000);
+}

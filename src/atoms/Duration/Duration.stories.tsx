@@ -68,7 +68,7 @@ export const WithDays = meta.story({
 export const LegTotal = meta.story({
   args: { value: legs.oneStop.duration },
   play: async ({ canvasElement }) => {
-    await expect(texts(canvasElement).visible).toBe('23h 45m');
+    await expect(texts(canvasElement).visible).toBe('16h 45m');
   },
 });
 

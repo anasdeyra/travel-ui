@@ -22,7 +22,7 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']; // in
 const DOCS_OPT_OUTS = [];
 
 // Pages that must exist, so a rename or a broken index cannot shrink the audit to nothing.
-// Integration extends this list as Sprint 4 pages land. Ids that are missing fail the run.
+// Integration extends this list as component pages land (atoms, molecules, organisms). Ids that are missing fail the run.
 const REQUIRED_DOCS_IDS = [
   'introduction--docs',
   'foundations-tokens--docs',
