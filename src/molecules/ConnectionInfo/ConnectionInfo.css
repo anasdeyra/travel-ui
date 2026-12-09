@@ -1,0 +1,76 @@
+@layer travel-ui {
+  .tui-connection-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tui-space-2);
+    font-size: var(--tui-font-size-sm);
+    color: var(--tui-color-muted);
+  }
+
+  .tui-connection-info__summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--tui-space-2);
+    margin: 0;
+  }
+
+  .tui-connection-info__label {
+    font-weight: var(--tui-font-weight-semibold);
+    color: var(--tui-color-text);
+  }
+
+  .tui-connection-info__warnings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tui-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Text first, colour second: the border and the bold label are never the only signal. */
+  .tui-connection-info__warning {
+    padding-inline-start: var(--tui-space-2);
+    border-inline-start: 3px solid var(--tui-color-warning);
+    overflow-wrap: anywhere;
+    color: var(--tui-color-text);
+  }
+
+  .tui-connection-info__warning > strong {
+    font-weight: var(--tui-font-weight-semibold);
+    color: var(--tui-color-warning);
+  }
+
+  .tui-connection-info__route {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tui-space-1);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+
+  /* Drawn with logical properties: the line and the head sit on the inline-end side in both directions. */
+  .tui-connection-info__arrow {
+    position: relative;
+    display: inline-block;
+    inline-size: 1.25em;
+    block-size: 1px;
+    background: currentColor;
+  }
+
+  .tui-connection-info__arrow::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: -3px;
+    inline-size: 6px;
+    block-size: 6px;
+    border-block-start: 1px solid currentColor;
+    border-inline-end: 1px solid currentColor;
+    rotate: 45deg;
+  }
+
+  .tui-connection-info__arrow:dir(rtl)::after {
+    rotate: -45deg;
+  }
+}
