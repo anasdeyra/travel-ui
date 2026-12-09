@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_LOCALE, formatMessage, formatPlural, mergeMessages, type PluralMessage } from './messages';
+import { DEFAULT_LOCALE, formatMessage, formatPlural, mergeMessages, type LocaleProps, type PluralMessage } from './messages';
 
 const stops: PluralMessage = { '=0': 'Nonstop', one: '{count} stop', other: '{count} stops' };
 
@@ -96,5 +96,30 @@ describe('mergeMessages', () => {
     expect(merged).toEqual(defaults);
     mergeMessages(defaults, { soldOut: 'x' });
     expect(defaults.soldOut).toBe('Sold out');
+  });
+});
+
+describe('invalid locale', () => {
+  it('falls back to the default locale instead of throwing', () => {
+    expect(formatPlural(stops, 1, 'en_US')).toBe('1 stop');
+    expect(formatMessage('{n}', { n: 1234 }, 'en_US')).toBe('1,234');
+  });
+});
+
+describe('formatPlural values', () => {
+  it('count wins over values.count', () => {
+    expect(formatPlural({ other: '{count}' }, 5, 'en', { count: 9 })).toBe('5');
+  });
+});
+
+describe('interface-declared message types', () => {
+  it('satisfies LocaleProps and mergeMessages', () => {
+    interface Msgs {
+      title: string;
+      stops: PluralMessage;
+    }
+    const props: LocaleProps<Msgs> = { locale: undefined, messages: { title: 'x' } };
+    const defaults: Msgs = { title: 't', stops };
+    expect(mergeMessages(defaults, props.messages).title).toBe('x');
   });
 });

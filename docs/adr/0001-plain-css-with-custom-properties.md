@@ -2,6 +2,8 @@
 
 - **Status:** Accepted (2026-12-09); CSS distribution amended by [ADR 0004](./0004-package-and-registry-layout.md)
 
+> Superseded in part by [ADR 0004](./0004-package-and-registry-layout.md) (CSS distribution).
+
 ## Context
 
 The library must drop into any existing React app with no friction. Consumers may use Tailwind, CSS Modules, CSS-in-JS or plain CSS, and may render on the server.

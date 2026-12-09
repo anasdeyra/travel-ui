@@ -22,8 +22,13 @@ jobs:
       # ADR 0004 import rules: shared code only via @travel-ui/core; core stays React-free.
       - name: Import rules
         run: |
-          ! grep -rnE "from ['\"](\.\./)+packages/" src packages
-          ! grep -rnE "from ['\"]react" packages/core/src
+          # Rule 1: no relative path into packages/ (from, side-effect import, dynamic import).
+          if grep -rnE "(from|import)[ (]*['\"](\.\./)+packages/" src packages; then exit 1; fi
+          # Rule 3: core is React-free and never reaches into root src/.
+          if grep -rnE "(from|import)[ (]*['\"]react" packages/core/src; then exit 1; fi
+          if grep -rnE "['\"](\.\./)+src/" packages/core/src; then exit 1; fi
+          # Rule 4: nothing in src or core imports the CLI.
+          if grep -rnE "['\"]@travel-ui/cli" src packages/core; then exit 1; fi
       - run: npm run typecheck
       # Stories as tests: play functions and zero accessibility violations.
       - run: npm test

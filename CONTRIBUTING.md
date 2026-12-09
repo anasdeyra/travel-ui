@@ -77,7 +77,7 @@ Rules from ADR 0004:
 ## 4. Method (Storybook is the lab)
 - **One story = one data condition.** Name stories after the condition: `Default`, `Expired`, `MixedCurrency`, `SoldOut`, `LongLocationName`, `RTL`, `Loading`, `Error`, `Empty`.
 - Use args/controls for systematic variation. No hard-coded values inside story render functions.
-- Use the toolbar (locale, direction, color scheme, reduced motion). Edge-case stories pin them with story `globals`. Provide reference messages through `parameters.messages`.
+- Use the toolbar (locale, direction, color scheme, reduced motion). Edge-case stories pin them with story `globals`. Provide reference messages through `parameters.messages`. A story (or its meta) must declare `args: { locale: 'en' }` to opt in to the toolbar locale: Storybook 11 has no `argTypes` in the decorator context, so the decorator only injects `locale` and `messages` when `locale` is present in the story args.
 - Components with text or formatted values accept `LocaleProps<M>` from `@travel-ui/core` (`locale`, default `'en'`, and `messages`) and use `formatPlural` for counts. There is no provider or context.
 - Components read motion and color only through `--tui-*` tokens and never query `prefers-reduced-motion` or `prefers-color-scheme`. Reduced motion also applies under `[data-tui-motion="reduce"]`, a documented opt-in on any ancestor.
 - Mock network calls (e.g. MSW). Components never call real services in stories.

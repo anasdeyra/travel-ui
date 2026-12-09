@@ -101,7 +101,7 @@ Motion follows the Material Design 3 split between **spatial** springs (position
 - **FR-M1** Motion tokens must include at least: `--tui-motion-spatial-fast`, `--tui-motion-spatial-default`, `--tui-motion-spatial-slow`, `--tui-motion-effects-fast`, `--tui-motion-effects-default`, each pairing a duration with a `linear()` spring easing.
 - **FR-M2** Interactive surfaces (OfferCard, RoomOption, list rows, SearchForm controls) must have pressed, hover and focus states with spring feedback, such as a subtle scale on press and an animated state layer.
 - **FR-M3** State changes must animate: selection, expand and collapse (Itinerary, PriceBreakdown), price change on repricing, availability change, and list reordering on sort.
-- **FR-M4** Under `prefers-reduced-motion: reduce`, spatial motion must be removed. Effects may remain as short crossfades.
+- **FR-M4** Under `prefers-reduced-motion: reduce`, spatial motion must be removed. Effects may remain as short crossfades. The same behavior applies under `[data-tui-motion="reduce"]` on any ancestor, the public opt-in for apps that expose their own motion setting.
 - **NFR-M1** Motion must use only `transform`, `opacity` and color properties, so it never triggers layout. Animated lists must keep interactions under 100 ms with 200 Offers (PRD §5).
 - **NFR-M2** Motion must not add runtime JavaScript dependencies. Small React hooks for enter and exit or reordering animations are allowed if they stay within the size budgets.
 

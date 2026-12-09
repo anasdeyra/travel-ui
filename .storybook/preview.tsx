@@ -55,7 +55,13 @@ export default definePreview({
       // argTypes from the decorator context, so a story opts in by declaring `args: { locale: 'en' }`.
       const messages = (context.parameters['messages'] as Messages | undefined)?.[locale ?? ''];
       const args =
-        'locale' in context.args ? { locale, ...(messages ? { messages } : {}) } : undefined;
+        'locale' in context.args
+          ? {
+              ...context.args,
+              locale,
+              ...(messages ? { messages: { ...messages, ...(context.args['messages'] as object | undefined) } } : {}),
+            }
+          : undefined;
       return (
         <div
           data-tui-root
