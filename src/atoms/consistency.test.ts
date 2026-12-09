@@ -37,7 +37,7 @@ const LOCALES = ['fr', 'de', 'ar', 'ja'];
 // `zero` is not required: Arabic uses it only for 0, which counts like a day offset never reach ('=0' covers the rest).
 const AR_CATEGORIES = ['one', 'two', 'few', 'many', 'other'];
 const STATUS_RE =
-  /^\*\*Level:\*\* Atom · \*\*Status:\*\* (Accepted|Rejected|Hypothesis accepted · pending Chromatic baseline approval) · \*\*Purpose:\*\* \S.*$/m;
+  /^\*\*Level:\*\* Atom · \*\*Status:\*\* (Accepted|Rejected|In progress \(hypothesis accepted, pending Chromatic baseline approval\)) · \*\*Purpose:\*\* \S.*$/m;
 
 // One TypeScript program over every atom, for the public props and message keys.
 const parsed = ts.getParsedCommandLineOfConfigFile(path.join(root, 'tsconfig.json'), {}, {
@@ -86,6 +86,7 @@ const storyBlock = (stories: string, name: string) => {
 };
 
 const statusOf = (mdx: string) => STATUS_RE.exec(mdx)?.[1];
+// Same rule as the sidebar and StatusBadge STATUS maps: the MDX line starts with the badge text.
 const statusTag = (status: string) =>
   status === 'Accepted' || status === 'Rejected' ? `status:${status.toLowerCase()}` : 'status:in-progress';
 const withoutFences = (mdx: string) => mdx.replace(/^```[\s\S]*?^```$/gm, '');
@@ -166,7 +167,7 @@ describe.each(atoms)('%s', (atom) => {
     const messagesFile = file('messages.ts');
     expect(exists('messages.ts'), messagesFile).toBe(true);
     const header = read(messagesFile).split('\n').slice(0, 2);
-    if (statusOf(mdx)?.startsWith('Hypothesis accepted')) {
+    if (statusOf(mdx)?.startsWith('In progress')) {
       expect(header).toEqual([
         `// Reference messages for ${atom}. Drafted by an agent: native review pending (see ${atom}.mdx, Limits).`,
         '// Opt-in module: not exported from src/index.ts (NFR-1). `satisfies` makes a missing key fail typecheck.',
@@ -209,7 +210,7 @@ describe.each(atoms)('%s', (atom) => {
     it('FR-P2: the playground renders a story with its controls, and without Storybook\'s own copy button', () => {
       const playground = section(mdx, 'Playground');
       expect(playgroundStory, '<Canvas of={Stories.X} sourceState="none" />').toBeDefined();
-      expect(playground).toContain('<Controls');
+      expect(playground).toContain(`<Controls of={Stories.${playgroundStory}} />`);
     });
 
     it('FR-P3: install block', () => {
@@ -246,8 +247,10 @@ describe.each(atoms)('%s', (atom) => {
       expect(subs).toEqual(['Keyboard', 'Screen readers', 'Known limits']);
     });
 
-    it('FR-P9: localisation says which values use Intl', () => {
-      expect(section(mdx, 'Localisation')).toMatch(/\bIntl\b/);
+    it('FR-P9: localisation names the Intl API each value uses, or says there is none', () => {
+      expect(section(mdx, 'Localisation')).toMatch(
+        /Intl\.(NumberFormat|DateTimeFormat|PluralRules|ListFormat|RelativeTimeFormat)|No `Intl` formatting:/,
+      );
     });
 
     it('FR-P10: customization lists every token the CSS reads, with do and don\'t', () => {

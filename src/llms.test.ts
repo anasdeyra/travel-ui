@@ -35,6 +35,18 @@ describe('llms.txt generation (FR-D8)', () => {
     for (const a of atoms) expect(section).toContain(`- [${a}](https://example.test/base/prompts/${a}.md): `);
   });
 
+  // The sidebar badge and StatusBadge say "In progress" for every non-accepted atom, so llms.txt must too.
+  it('shows each atom with the canonical status (the same text as the badge and the MDX status line)', () => {
+    const txt = readFileSync(join(out, 'llms.txt'), 'utf8');
+    const canonical = /^(Accepted|Rejected|In progress \(hypothesis accepted, pending Chromatic baseline approval\))$/;
+    for (const a of atoms) {
+      const mdx = readFileSync(`src/atoms/${a}/${a}.mdx`, 'utf8');
+      const status = /\*\*Status:\*\* (.+?) · \*\*Purpose:\*\*/.exec(mdx)?.[1] ?? '';
+      expect(status, `${a}.mdx status`).toMatch(canonical);
+      expect(txt).toContain(`- [${a} docs](https://example.test/base/?path=/docs/atoms-${a.toLowerCase()}--docs): Atom, ${status}\n`);
+    }
+  });
+
   it('uses SITE_URL on every link and normalises a missing trailing slash', () => {
     for (const dir of [out, outNoSlash]) {
       const urls = readFileSync(join(dir, 'llms.txt'), 'utf8').match(/\]\((.+?)\)/g) ?? [];

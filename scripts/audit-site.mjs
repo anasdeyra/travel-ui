@@ -16,15 +16,16 @@ const VIEWPORT = { width: 375, height: 812 };
 const SCHEMES = ['light', 'dark'];
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']; // includes target-size
 
-// Docs pages audited: every `type: 'docs'` entry whose id starts with one of these prefixes.
-// `Introduction` -> `introduction--`, `Atoms/*` -> `atoms-`. Extend when new sections ship
-// (Molecules, Organisms), otherwise their pages are silently skipped.
-const DOCS_PREFIXES = ['introduction--', 'atoms-'];
+// Docs pages audited: every `type: 'docs'` entry in index.json (Introduction, Foundations, Atoms, and Molecules and
+// Organisms as they ship), minus the explicit opt-outs below. Nothing is skipped by prefix.
+// Opt-outs: { id, reason }. Printed on every run so a skipped page is never silent. None needed today.
+const DOCS_OPT_OUTS = [];
 
 // Pages that must exist, so a rename or a broken index cannot shrink the audit to nothing.
 // Integration extends this list as Sprint 4 pages land. Ids that are missing fail the run.
 const REQUIRED_DOCS_IDS = [
   'introduction--docs',
+  'foundations-tokens--docs',
   'atoms-availabilitybadge--docs',
   'atoms-baggageallowance--docs',
   'atoms-carrierlogo--docs',
@@ -37,20 +38,31 @@ const REQUIRED_DOCS_IDS = [
 ];
 
 // Manager URLs (the Storybook chrome at mobile width). Audited with exclusions, see below.
-const MANAGER_PAGES = ['', '?path=/docs/atoms-price--docs'];
+// The story page carries the canvas toolbar, the widest strip of manager UI at mobile width (see TOOLBAR_FIT below).
+const MANAGER_PAGES = ['', '?path=/docs/atoms-price--docs', '?path=/story/atoms-price--default'];
 
-// FR-D5 search terms. Each one names the story or heading it relies on, so a rename shows up here.
+// FR-D5 search terms. Each one names the exact result it must return, so a rename or a lost story shows up here.
+// `expect` matches an option's text: story or docs name, then the sidebar group, then the component (no separators).
 const SEARCH_TERMS = [
-  'price', // Atoms/Price (component name)
-  'sold out', // AvailabilityBadge story "Sold out"
-  'rtl', // stories named "RTL" (carrier/location atoms)
-  'expired', // AvailabilityBadge or Price "Expired" story
-  'overnight', // Duration/DateTime "Overnight" story
-  'codeshare', // CarrierLogo "Codeshare" story
+  { term: 'price', expect: /^PriceAtoms$/ }, // the Atoms/Price component
+  { term: 'sold out', expect: /^Sold OutAtomsAvailabilityBadge$/ }, // AvailabilityBadge story "Sold out"
+  { term: 'rtl', expect: /^RTLAtomsPrice$/ }, // Price story "RTL"
+  { term: 'expired', expect: /^ExpiredAtomsPrice$/ }, // Price story "Expired"
+  { term: 'overnight', expect: /^Overnight ConnectionAtomsStopsIndicator$/ }, // StopsIndicator story "Overnight Connection"
+  { term: 'codeshare', expect: /^CodeshareAtomsCarrierLogo$/ }, // CarrierLogo story "Codeshare"
+];
+// Terms from FR-D5 whose target does not exist yet. Reported as pending on every run; the check fails as soon as the
+// term returns results, so the day the molecules ship this entry must move to SEARCH_TERMS with a real expectation.
+const PENDING_SEARCH_TERMS = [
+  { term: 'open-jaw', reason: 'no molecule or organism exists yet (Sprint 5)' },
 ];
 
+// The manager's canvas toolbar must not scroll sideways at 375 px: .storybook/manager.ts hides the tools the site
+// does not need and preview.tsx shortens the motion titles. A new global tool that pushes it past the viewport fails here.
+const TOOLBAR_STORY_PAGE = '?path=/story/atoms-price--default';
+
 // Storybook-owned manager findings a theme cannot fix. CONTRIBUTING step 6: no rule is disabled
-// without a comment. Each entry: { rule, selector, reason, upstream }. A finding is excluded only if
+// without a comment. Each entry: { rule, selector, reason, related }. A finding is excluded only if
 // its axe rule id matches and its element matches the selector. Never add entries for the docs iframe.
 const MANAGER_EXCLUSIONS = [
   {
@@ -59,7 +71,9 @@ const MANAGER_EXCLUSIONS = [
     rule: 'label-content-name-mismatch',
     selector: 'button[aria-label="Open navigation menu"]',
     reason: 'Storybook mobile navigation button: visible text differs from aria-label',
-    upstream: 'https://github.com/storybookjs/storybook/issues/33462', // same rule, tracked for Storybook tool selects
+    // Related, not upstream: #33462 covers the same rule on a different element (tool selects). No upstream issue is
+    // filed for the mobile navigation button. Filing one is a human step (docs/SPRINTS.md, Sprint 4 human steps).
+    related: 'https://github.com/storybookjs/storybook/issues/33462 (same rule, different element); no upstream issue filed for the mobile nav button',
   },
 ];
 
@@ -110,7 +124,7 @@ const url = (path) => `${origin}${BASE}${path}`;
 
 const index = JSON.parse(readFileSync(join(root, 'index.json'), 'utf8'));
 const docsIds = Object.values(index.entries)
-  .filter((e) => e.type === 'docs' && DOCS_PREFIXES.some((p) => e.id.startsWith(p)))
+  .filter((e) => e.type === 'docs' && !DOCS_OPT_OUTS.some((o) => o.id === e.id))
   .map((e) => e.id);
 const missing = REQUIRED_DOCS_IDS.filter((id) => !docsIds.includes(id));
 
@@ -132,7 +146,7 @@ async function runAxe(page, kind) {
           const el = typeof node.target[0] === 'string' ? document.querySelector(node.target[0]) : null;
           const ex = exclusions.find((e) => e.rule === v.id && el?.matches(e.selector));
           const item = { rule: v.id, target: node.target.join(' '), summary: node.failureSummary ?? '' };
-          (ex ? excluded : kept).push(ex ? { ...item, reason: ex.reason, upstream: ex.upstream } : item);
+          (ex ? excluded : kept).push(ex ? { ...item, reason: ex.reason, related: ex.related } : item);
         }
       }
       return { kept, excluded };
@@ -163,7 +177,7 @@ try {
         const { kept, excluded } = await runAxe(page, kind);
         for (const f of kept) problems.push(`axe ${f.rule}: ${f.target}`);
         for (const f of excluded) {
-          const key = `${f.rule} @ ${f.target} [${label}, ${scheme}] - ${f.reason} (${f.upstream})`;
+          const key = `${f.rule} @ ${f.target} [${label}, ${scheme}] - ${f.reason} (related: ${f.related})`;
           excludedFindings.set(key, (excludedFindings.get(key) ?? 0) + 1);
         }
         const { scrollWidth, innerWidth } = await page.evaluate(() => ({
@@ -171,6 +185,15 @@ try {
           innerWidth: window.innerWidth,
         }));
         if (scrollWidth > innerWidth) problems.push(`horizontal scroll: scrollWidth ${scrollWidth} > ${innerWidth}`);
+        if (kind === 'manager' && path === TOOLBAR_STORY_PAGE) {
+          const bars = await page.evaluate(() =>
+            [...document.querySelectorAll('.sb-bar')].map((b) => ({ scrollWidth: b.scrollWidth, clientWidth: b.clientWidth })),
+          );
+          if (!bars.length) problems.push('toolbar: no .sb-bar found, the check cannot run');
+          for (const b of bars) {
+            if (b.scrollWidth > b.clientWidth) problems.push(`toolbar scrolls sideways: .sb-bar scrollWidth ${b.scrollWidth} > clientWidth ${b.clientWidth}`);
+          }
+        }
       } catch (e) {
         problems.push(`error: ${e.message.split('\n')[0]}`);
       }
@@ -196,17 +219,29 @@ try {
   await searchPage.goto(url(''), { waitUntil: 'load' });
   const field = searchPage.locator('#storybook-explorer-searchfield');
   await field.waitFor({ timeout: 20000 });
-  for (const term of SEARCH_TERMS) {
-    const problems = [];
+  const results = searchPage.locator('#storybook-explorer-menu [role="option"]');
+  const search = async (term) => {
     await field.fill('');
     await field.fill(term);
-    const results = searchPage.locator('#storybook-explorer-menu [role="option"]');
     try {
       await results.first().waitFor({ timeout: 5000 });
     } catch {
-      problems.push(`search "${term}": no results`);
+      return [];
     }
+    await searchPage.waitForTimeout(300); // results stream in as the query settles
+    return results.allTextContents().then((all) => all.map((t) => t.trim()));
+  };
+  for (const { term, expect } of SEARCH_TERMS) {
+    const problems = [];
+    const found = await search(term);
+    if (!found.length) problems.push(`search "${term}": no results`);
+    else if (!found.some((t) => expect.test(t))) problems.push(`search "${term}": no result matches ${expect}; got ${found.slice(0, 5).join(' | ')}`);
     rows.push({ page: `search "${term}"`, scheme: '-', problems });
+  }
+  for (const { term, reason } of PENDING_SEARCH_TERMS) {
+    const found = await search(term);
+    const problems = found.length ? [`search "${term}" now has results (${found[0]}): move it to SEARCH_TERMS with an expectation`] : [];
+    rows.push({ page: `search "${term}" (pending: ${reason})`, scheme: '-', problems });
   }
   await searchContext.close();
 } finally {
@@ -226,6 +261,9 @@ if (excludedFindings.size) {
   console.log('\nExcluded manager findings (Storybook UI, see MANAGER_EXCLUSIONS):');
   for (const [k, n] of excludedFindings) console.log(`  ${n}x ${k}`);
 }
+console.log(`\nDocs opt-outs (see DOCS_OPT_OUTS): ${DOCS_OPT_OUTS.length ? '' : 'none'}`);
+for (const o of DOCS_OPT_OUTS) console.log(`  ${o.id}: ${o.reason}`);
+console.log(`Docs pages audited: ${docsIds.length} (every type: 'docs' entry in index.json)`);
 const failed = rows.filter((r) => r.problems.length).length;
 console.log(`\n${rows.length - failed}/${rows.length} checks passed${failed ? `, ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);

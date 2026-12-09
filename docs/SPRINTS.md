@@ -97,7 +97,7 @@ Built now, with 9 real components to test it on, so molecules and organisms land
 
 **Exit:** all 9 atom pages have FR-P1 to P11; site live on GitHub Pages.
 
-**Status (2026-12-09): built, pending merge and human steps.** Decisions are in [ADR 0006](./adr/0006-docs-site-blocks-and-status-tags.md). Local gate: `npm run checkpoint`, `npm run build-storybook`, `npm run audit:site` (30 of 30 checks: every docs page and the manager at 375 px in light and dark, six search terms) and `npx vitest run --project unit` are green. The nine pages use the shared doc blocks and `consistency.test.ts` enforces FR-P1 to P11. `open-jaw` search finds nothing until the molecules exist (Sprint 5). The audit lists one Storybook-owned manager exclusion (`label-content-name-mismatch` on the mobile navigation button, linked upstream).
+**Status (2026-12-09): built, pending merge and human steps.** Decisions are in [ADR 0006](./adr/0006-docs-site-blocks-and-status-tags.md). Local gate: `npm run checkpoint`, `npm run build-storybook`, `npm run audit:site` (35 of 35 checks: every docs page, the manager and its 375 px toolbar in light and dark, six search terms) and `npx vitest run --project unit` are green. The nine pages use the shared doc blocks and `consistency.test.ts` enforces FR-P1 to P11. `open-jaw` search finds nothing until the molecules exist (Sprint 5). The audit lists one Storybook-owned manager exclusion (`label-content-name-mismatch` on the mobile navigation button; no upstream issue is filed yet, see human step 6).
 
 **Exit checklist:**
 
@@ -120,6 +120,7 @@ Built now, with 9 real components to test it on, so molecules and organisms land
 3. Confirm the GitHub Pages source is "GitHub Actions" (Settings, Pages). The deploy job now ships the artifact from the `site` job.
 4. Merge the Sprint 4 PR to `main`, then check the live site and `/travel-ui/llms.txt`.
 5. Chromatic, as in Sprint 3 (project token, baseline approval, status flips). The new hidden stories add snapshots.
+6. File an upstream Storybook issue for the mobile navigation button (`label-content-name-mismatch`: visible story title, `aria-label` "Open navigation menu"), then link it in `MANAGER_EXCLUSIONS` in `scripts/audit-site.mjs`. The exclusion now links only a related issue (same rule, different element); none is filed for this button.
 6. Optional: a VoiceOver or NVDA check that "Code copied" is spoken once per click. The tests prove the live region's content, not the speech.
 
 ## Sprint 5: Itinerary molecules (M)

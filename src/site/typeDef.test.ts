@@ -58,6 +58,17 @@ describe('extractTypes', () => {
     expect(() => extractTypes(src, ['Plai'])).toThrow('not exported');
   });
 
+  // Pins the documented blind spots (shortcut comment in typeDef.ts). If one is fixed, update the comment too.
+  it('known limit: a brace inside a string literal unbalances the match', () => {
+    const out = extractTypes('export interface S {\n  readonly a: "}";\n  readonly b: 1;\n}\n', ['S']);
+    expect(out).toBe('export interface S {\n  readonly a: "}');
+  });
+
+  it('known limit: an alias without a trailing semicolon runs into the next declaration', () => {
+    const out = extractTypes('export type A = string\nexport type B = number;\n', ['A']);
+    expect(out).toBe('export type A = string\nexport type B = number;');
+  });
+
   it('extracts every model type the atom pages will document', () => {
     const model = readFileSync(new URL('../../packages/core/src/model.ts', import.meta.url), 'utf8');
     const names = ['Money', 'PlaceLocalTime', 'IsoDuration', 'Location', 'Carrier', 'RatingValue', 'Availability', 'BaggageAllowance', 'BagQuantity', 'Leg', 'Segment', 'SegmentEndpoint'];

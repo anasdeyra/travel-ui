@@ -16,6 +16,17 @@ const statusOf = (tags: readonly string[] | undefined) => {
 
 addons.setConfig({
   theme: prefersDark() ? tuiDark : tuiLight,
+  // The canvas toolbar scrolls sideways at 375 px. Hide the tools the docs site never needs; the audit pins the fit.
+  // Ids from Storybook 11: the background tool also carries the grid toggle.
+  toolbar: {
+    'storybook/background': { hidden: true },
+    'storybook/measure-addon/tool': { hidden: true },
+    'storybook/outline': { hidden: true },
+    'storybook/viewport/tool': { hidden: true },
+    'storybook/a11y/panel': { hidden: true }, // the vision filter tool shares the panel id; the panel is not filtered by this list
+    zoom: { hidden: true },
+    remount: { hidden: true },
+  },
   sidebar: {
     renderLabel: (item) => {
       const status = statusOf(item.tags);

@@ -4,8 +4,10 @@
  * Extract exported `interface` and `type` declarations (with their leading JSDoc) from a TypeScript source.
  * Throws when a name is not exported by the source, so a renamed model type breaks the docs build visibly.
  *
- * shortcut: brace and bracket matching ignores string and comment contents, fine for the types-only model file;
- * switch to the TypeScript compiler API if a declaration ever puts a brace inside a string literal.
+ * shortcut: two blind spots, fine for the types-only model file; switch to the TypeScript compiler API if either
+ * ever matters. (1) Brace, bracket and `;` matching ignores string and comment contents, so a brace in a string
+ * literal or a `;` in a comment miscounts. (2) A type alias ends at the first `;` outside brackets: one without a
+ * trailing `;` runs on into the next declaration. Both are pinned in typeDef.test.ts.
  */
 export function extractTypes(source: string, names: readonly string[]): string {
   return names.map((name) => extractOne(source, name)).join('\n\n');

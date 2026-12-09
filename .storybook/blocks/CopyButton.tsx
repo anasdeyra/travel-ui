@@ -23,6 +23,7 @@ export function CopyButton({ text, label, copiedMessage }: CopyButtonProps) {
   const [message, setMessage] = useState('');
   const timer = useRef<number | undefined>(undefined);
   const frame = useRef<number | undefined>(undefined);
+  const button = useRef<HTMLButtonElement>(null);
 
   const cancel = () => {
     window.clearTimeout(timer.current);
@@ -41,13 +42,15 @@ export function CopyButton({ text, label, copiedMessage }: CopyButtonProps) {
       // No clipboard API, insecure context or permission denied: announced below, never thrown.
     }
     setCopied(ok);
+    // "Select the text" only works if the text is visible: open a collapsed disclosure (the prompt block) in this block.
+    if (!ok) button.current?.closest('.tui-docs-block')?.querySelector('details')?.setAttribute('open', '');
     frame.current = window.requestAnimationFrame(() => setMessage(ok ? copiedMessage : FAILED));
     if (ok) timer.current = window.setTimeout(() => setCopied(false), REVERT_MS);
   };
 
   return (
     <span className="tui-docs-copy">
-      <button type="button" className="tui-docs-copy__button" data-copied={copied} onClick={onClick}>
+      <button ref={button} type="button" className="tui-docs-copy__button" data-copied={copied} onClick={onClick}>
         <span className="tui-docs-copy__icons" aria-hidden="true">
           <svg className="tui-docs-copy__copy" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
             <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />

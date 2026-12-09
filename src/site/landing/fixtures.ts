@@ -13,5 +13,5 @@ export interface RepriceStep {
 export const repriceSteps = [
   { price: money.usdBefore, availability: availability.limited3 },
   { price: money.usdPromo, previous: money.usdBefore, availability: availability.limited1 },
-  { price: money.usdPromo, previous: money.usdBefore, availability: availability.soldOut },
+  { price: money.usdPromo, availability: availability.soldOut },
 ] satisfies readonly RepriceStep[];

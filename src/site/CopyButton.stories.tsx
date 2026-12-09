@@ -92,6 +92,27 @@ export const ClipboardRejects = meta.story({
   },
 });
 
+// CopyPrompt keeps its text in a collapsed <details>: after a failed copy it must open, or "select the text" is a lie.
+export const FailureOpensCollapsedText = meta.story({
+  beforeEach: () => mockClipboard(undefined),
+  render: (args) => (
+    <div className="tui-docs-block">
+      <CopyButton {...args} />
+      <details>
+        <summary>Show prompt</summary>
+        <pre>{args.text}</pre>
+      </details>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const details = canvasElement.querySelector('details')!;
+    await expect(details.open).toBe(false);
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Copy code' }));
+    await waitFor(() => expect(within(canvasElement).getByRole('status')).toHaveTextContent(FAILED));
+    await expect(details.open).toBe(true);
+  },
+});
+
 export const NoClipboardApi = meta.story({
   beforeEach: () => mockClipboard(undefined),
   play: async ({ canvasElement }) => {

@@ -57,7 +57,7 @@ Rules from ADR 0004:
 | `npm run test:dark` | Run every story as a test in the dark scheme (`VITE_TUI_SCHEME=dark`) |
 | `npm run checkpoint` | Atom checkpoint: typecheck, tests (consistency, contrast), dark axe pass, build, built-CSS checks, size budgets. A failure fails CI |
 | `npm run build-storybook` | Build the static Storybook site into `storybook-static/`, then generate `llms.txt`, `llms-full.txt` and `prompts/*.md` next to it |
-| `npm run audit:site` | Audit the built site (run `build-storybook` first): axe WCAG 2.2 AA on every docs page and the manager at 375 px, light and dark, no horizontal scroll, no 404 under `/travel-ui/`, search terms. Needs `npx playwright install chromium` once. A failure fails CI |
+| `npm run audit:site` | Audit the built site (run `build-storybook` first): axe WCAG 2.2 AA on every docs page and the manager at 375 px, light and dark, no horizontal scroll, no 404 under `/travel-ui/`, search terms (each must return its expected story), and the 375 px canvas toolbar not scrolling sideways. Needs `npx playwright install chromium` once. A failure fails CI |
 | `npm run size` | Check the size budgets (NFR-1) |
 | `npm run logos` | Download the airline logos into `assets/carriers/` |
 | `npx vitest run --project unit` | Unit tests for `packages/core` and the fixtures |
@@ -110,14 +110,14 @@ The Storybook test run is a required CI gate. A component is not done until all 
 - Visual regression diffs are reviewed and approved (Chromatic).
 - Size budgets pass (`npm run size`).
 - The checkpoint passes (`npm run checkpoint`): cross-atom consistency (sections, status line, prompt, index export, size entry, inventory row), contrast of the declared token pairs in both schemes, and the built CSS keeping native `light-dark()`. A failing checkpoint fails CI.
-- The site audit passes (`npm run audit:site`, after `npm run build-storybook`): zero axe violations on every docs page at 375 px in both schemes. The docs iframe has no exceptions. A finding inside Storybook's own manager UI that a theme cannot fix gets an entry in `MANAGER_EXCLUSIONS` in `scripts/audit-site.mjs` with the rule, a selector, a comment and an upstream issue link (ADR 0006).
+- The site audit passes (`npm run audit:site`, after `npm run build-storybook`): zero axe violations on every docs page at 375 px in both schemes. The docs iframe has no exceptions. A finding inside Storybook's own manager UI that a theme cannot fix gets an entry in `MANAGER_EXCLUSIONS` in `scripts/audit-site.mjs` with the rule, a selector, a comment and a link to an upstream issue (or a `related` link plus a note that none is filed). Never invent an issue (ADR 0006).
 - Import rules pass (ADR 0004).
 - List organisms render a large fixture (e.g. 200 items) without noticeable lag.
 
 When several failures share a cause (e.g. most diffs come from money formatting), fix the shared atom rather than each consumer.
 
 ## 7. Conclusion
-- A component flips to **Accepted** when the checkpoint is green and its Chromatic baselines are approved. Native-speaker review of the reference messages does not block it: record the unreviewed locales in the component's Limits instead. Until then the status line reads `Hypothesis accepted · pending Chromatic baseline approval` and the inventory says `In progress`.
+- A component flips to **Accepted** when the checkpoint is green and its Chromatic baselines are approved. Native-speaker review of the reference messages does not block it: record the unreviewed locales in the component's Limits instead. Until then the status line reads `In progress (hypothesis accepted, pending Chromatic baseline approval)`, matching the sidebar badge, and the inventory says `In progress`.
 - Status lives in three places, and `src/atoms/consistency.test.ts` fails unless they agree: the status line in the `*.mdx`, the inventory row in `docs/COMPONENTS.md`, and one `status:*` tag in the stories meta (`status:in-progress`, `status:accepted` or `status:rejected`), which drives the sidebar badge. The flip commit changes all three.
 - In the component's `*.mdx`, mark the hypothesis **Accepted** or **Rejected** and list known limits (e.g. "seat layouts with more than two decks are not supported").
 - Significant design decisions get a short ADR in `docs/adr/`.
@@ -145,7 +145,7 @@ Import the blocks with `import { … } from '../../../.storybook/blocks';` and t
 | Customization | The tokens the CSS reads, plus `**Do:**` and `**Don't:**` |
 | Limits, Conclusion | Hand-written (step 7) |
 
-**Add a page or an atom.** Copy the section list above from the nearest atom, add `tags: ['status:in-progress']` to the stories meta, add the row to `docs/COMPONENTS.md`, the export to `src/index.ts` and a size entry, then run `npm run checkpoint`. The consistency test discovers atoms from `src/atoms/*/`, so it covers the new page. Before opening a PR, run `npm run build-storybook && npm run audit:site`. New sections (Molecules, Organisms) also need their prefix in `DOCS_PREFIXES` in `scripts/audit-site.mjs`, or the audit skips them.
+**Add a page or an atom.** Copy the section list above from the nearest atom, add `tags: ['status:in-progress']` to the stories meta, add the row to `docs/COMPONENTS.md`, the export to `src/index.ts` and a size entry, then run `npm run checkpoint`. The consistency test discovers atoms from `src/atoms/*/`, so it covers the new page. Before opening a PR, run `npm run build-storybook && npm run audit:site`. The audit covers every `type: 'docs'` entry in `index.json`, so new sections need no change; only `DOCS_OPT_OUTS` in `scripts/audit-site.mjs` can skip a page, and it is printed on every run.
 
 **MDX braces.** MDX reads `{` as the start of an expression, so a literal brace in prose, a heading or a table cell breaks the page at build time. Put it in backticks or a code block, or escape it as `\{`. Check this first when `build-storybook` fails with a parse error on a page.
 - Feedback from users or consuming apps re-enters at step 1 as a new problem statement, not as an ad-hoc patch.

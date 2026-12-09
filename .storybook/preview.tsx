@@ -45,7 +45,11 @@ export default definePreview({
       toolbar: {
         title: 'Motion',
         icon: 'lightning',
-        items: ['no-preference', 'reduce'],
+        // Short titles: dynamicTitle shows them in the toolbar, and 'no-preference' alone is 118 px wide at 375 px.
+        items: [
+          { value: 'no-preference', title: 'Motion' },
+          { value: 'reduce', title: 'Reduced' },
+        ],
         dynamicTitle: true,
       },
     },
