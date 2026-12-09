@@ -203,15 +203,17 @@ try {
               .map(({ e, r }) => `${e.tagName.toLowerCase()}${e.className ? '.' + String(e.className).trim().split(/\s+/).join('.') : ''} right=${Math.round(r.right)}`),
           innerWidth);
           // Text can overflow its box without any element rect growing: name boxes whose content is wider than the box.
-          const spill = await page.evaluate((w) =>
-            [...document.querySelectorAll('body *')]
-              .filter((e) => {
-                const r = e.getBoundingClientRect();
-                return getComputedStyle(e).overflowX === 'visible' && e.scrollWidth > e.clientWidth + 0.5 && r.left + e.scrollWidth > w + 0.5;
-              })
-              .slice(0, 3)
-              .map((e) => `${e.tagName.toLowerCase()}${e.className ? '.' + String(e.className).trim().split(/\s+/).join('.') : ''} scrollWidth=${e.scrollWidth} clientWidth=${e.clientWidth} text="${(e.textContent || '').trim().slice(0, 40)}"`),
-          innerWidth);
+          const spill = await page.evaluate((w) => {
+            const spills = [...document.querySelectorAll('body *')].filter((e) => {
+              const r = e.getBoundingClientRect();
+              return getComputedStyle(e).overflowX === 'visible' && e.scrollWidth > e.clientWidth + 0.5 && r.left + e.scrollWidth > w + 0.5;
+            });
+            // Keep the deepest ones: an ancestor spills only because a descendant does.
+            return spills
+              .filter((e) => !spills.some((o) => o !== e && e.contains(o)))
+              .slice(0, 4)
+              .map((e) => `${e.tagName.toLowerCase()}${e.className ? '.' + String(e.className).trim().split(/\\s+/).join('.') : ''} scrollWidth=${e.scrollWidth} clientWidth=${e.clientWidth} parent=${e.parentElement?.tagName.toLowerCase()}.${String(e.parentElement?.className || '').trim().split(/\\s+/).join('.')} html=${e.outerHTML.slice(0, 120)}`);
+          }, innerWidth);
           problems.push(`horizontal scroll: scrollWidth ${scrollWidth} > ${innerWidth} (widest: ${wide.join('; ') || 'none'}; spilling: ${spill.join('; ') || 'none'})`);
         }
         if (kind === 'manager' && path === TOOLBAR_STORY_PAGE) {
