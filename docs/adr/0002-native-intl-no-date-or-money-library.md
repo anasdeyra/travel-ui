@@ -8,7 +8,7 @@ Money and time formatting are the most common sources of travel UI bugs. The lib
 
 ## Decision
 
-- Use only `Intl.NumberFormat`, `Intl.DateTimeFormat`, `Intl.RelativeTimeFormat` and `Intl.DurationFormat` (with a small fallback). No date or money library.
+- Use only `Intl.NumberFormat`, `Intl.DateTimeFormat`, `Intl.RelativeTimeFormat` and, for durations, unit `Intl.NumberFormat` joined with `Intl.ListFormat` (amended in Sprint 1: replaces `Intl.DurationFormat`, which is not needed and missing in Node 22). No date or money library.
 - Money is `{ amount: string; currency: string }`. The amount stays a decimal string and is passed to `Intl.NumberFormat` as a string, so it is never rounded through a JS float.
 - A travel time is a local ISO 8601 date-time plus the IANA time zone of its place. Components display it in that place's time and never convert it to the viewer's zone.
 

@@ -17,6 +17,8 @@ export const places = {
   ory: { iataCode: 'ORY', name: 'Paris Orly', cityName: 'Paris', countryCode: 'FR' },
   dxb: { iataCode: 'DXB', name: 'Dubai International', cityName: 'Dubai', countryCode: 'AE' },
   nrt: { iataCode: 'NRT', name: 'Tokyo Narita', cityName: 'Tokyo', countryCode: 'JP' },
+  akl: { iataCode: 'AKL', name: 'Auckland Airport', cityName: 'Auckland', countryCode: 'NZ' },
+  hnl: { iataCode: 'HNL', name: 'Daniel K. Inouye International', cityName: 'Honolulu', countryCode: 'US' },
   jfk: { iataCode: 'JFK', name: 'John F. Kennedy International', cityName: 'New York', countryCode: 'US' },
 } satisfies Record<string, Location>;
 
@@ -26,6 +28,8 @@ export const zones = {
   ory: 'Europe/Paris',
   dxb: 'Asia/Dubai',
   nrt: 'Asia/Tokyo',
+  akl: 'Pacific/Auckland',
+  hnl: 'Pacific/Honolulu',
   jfk: 'America/New_York',
 } satisfies Record<keyof typeof places, string>;
 
@@ -33,6 +37,7 @@ export const carriers = {
   af: { iataCode: 'AF', name: 'Air France' },
   ek: { iataCode: 'EK', name: 'Emirates' },
   jl: { iataCode: 'JL', name: 'Japan Airlines' },
+  nz: { iataCode: 'NZ', name: 'Air New Zealand' },
 } satisfies Record<string, Carrier>;
 
 export const segments = {
@@ -44,6 +49,17 @@ export const segments = {
     marketingCarrier: carriers.ek,
     marketingFlightNumber: '74',
     duration: 'PT6H15M',
+    cabin: 'economy',
+  },
+  // Crosses the date line eastbound: departs 28 Dec in Auckland, lands 27 Dec in Honolulu. Day offset -1.
+  // Illustrative schedule; the shape and the offsets are real (NZDT UTC+13, HST UTC-10).
+  aklHnlPreviousDay: {
+    id: 'seg-akl-hnl',
+    departure: { location: places.akl, time: { dateTime: '2026-12-28T00:30:00', timeZone: zones.akl } },
+    arrival: { location: places.hnl, time: { dateTime: '2026-12-27T10:15:00', timeZone: zones.hnl } },
+    marketingCarrier: carriers.nz,
+    marketingFlightNumber: '10',
+    duration: 'PT8H45M',
     cabin: 'economy',
   },
   dxbNrt: {

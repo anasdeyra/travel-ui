@@ -41,6 +41,16 @@ describe('place-local time fixtures', () => {
     expect(arrival.time.timeZone).toBe('Asia/Dubai');
   });
 
+  it('date-line segment arrives the day before it departs (Day offset -1)', () => {
+    const { departure, arrival } = segments.aklHnlPreviousDay;
+    expect(departure.time.dateTime.slice(0, 10)).toBe('2026-12-28');
+    expect(arrival.time.dateTime.slice(0, 10)).toBe('2026-12-27');
+    // Auckland is UTC+13 and Honolulu UTC-10 in December.
+    const dep = Date.parse(`${departure.time.dateTime}+13:00`);
+    const arr = Date.parse(`${arrival.time.dateTime}-10:00`);
+    expect((arr - dep) / 60_000).toBe(8 * 60 + 45);
+  });
+
   it('wall-clock arrival resolves to a real instant after departure', () => {
     // Paris is UTC+1 and Dubai UTC+4 in December.
     const dep = Date.parse(`${segments.cdgDxbOvernight.departure.time.dateTime}+01:00`);

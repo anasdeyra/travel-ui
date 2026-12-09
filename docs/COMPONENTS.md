@@ -4,7 +4,9 @@ Check this list before creating a component. Extend or compose an existing one i
 
 | Component | Level | Status | Hypothesis | Doc |
 |-----------|-------|--------|------------|-----|
-| _none yet_ | | | | |
+| Price | Atom | In progress | Renders any Normalized `Money` (any ISO 4217 currency and precision), a previous price, an expired state and a missing price, in every reference locale and direction. Hypothesis accepted; pending Chromatic baseline approval and native review of fr/de/ar/ja. | [Price.mdx](../src/atoms/Price/Price.mdx) |
+| DateTime | Atom | In progress | Shows any Place-local time as on the clock at the place, in any locale and viewer time zone, and marks a Day offset with an accessible name. Core also gained `formatDayOffset`. Hypothesis accepted; pending Chromatic baseline approval and native review of fr/de/ar/ja. | [DateTime.mdx](../src/atoms/DateTime/DateTime.mdx) |
+| Duration | Atom | In progress | Renders any ISO 8601 flight duration (including 24 h or more) in one compact format per locale with a full spoken name. Hypothesis accepted; pending Chromatic baseline approval. | [Duration.mdx](../src/atoms/Duration/Duration.mdx) |
 
 Status values: `Planned`, `In progress`, `Accepted`, `Rejected`.
 

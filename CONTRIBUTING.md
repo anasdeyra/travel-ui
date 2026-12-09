@@ -8,7 +8,7 @@ See also: [PRD](docs/PRD.md), [glossary](CONTEXT.md), [component inventory](docs
 
 ```
 packages/
-  core/src/            @travel-ui/core: Normalized data model types, messages helper (working name)
+  core/src/            @travel-ui/core: Normalized data model types, messages helper, money/time/duration formatters incl. `formatDayOffset` (working name)
   cli/                 @travel-ui/cli: registry CLI, stub until Sprint 7 (working name)
 src/
   atoms/Price/
@@ -17,6 +17,7 @@ src/
     Price.stories.tsx  one story per data condition
     Price.mdx          problem, hypothesis, conclusion, limits
     Price.prompt.md    copyable AI prompt (FR-PR1)
+    Price.messages.ts  fr, de, ar, ja reference messages (opt-in, NFR-1)
     fixtures.ts        typed, anonymized fixtures
   fixtures.ts          shared fixtures base (Money, places, carriers, segments, offers)
   foundations/         token stories
