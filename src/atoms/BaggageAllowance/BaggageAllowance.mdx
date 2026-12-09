@@ -1,0 +1,132 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as Stories from './BaggageAllowance.stories';
+
+<Meta of={Stories} />
+
+# BaggageAllowance
+
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages · **Purpose:** show the carry-on and checked bags of one baggage allowance, and say so when the provider sent no data.
+
+## Hypothesis
+
+`<BaggageAllowance>` renders any Normalized `BaggageAllowance` (pieces, an optional maximum weight in kg or lb, none included, not specified) as localized text with correct plurals in every reference locale. Apps never show raw provider baggage text or convert units.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations.
+
+## Problem
+
+- Carry-on and checked rules reach the UI as raw provider text ("1PC", "23K", "NIL"), different for every provider.
+- "No bag included" and "the provider did not say" are shown the same way, usually as nothing or as "No bag". A traveler then believes a bag is excluded when the data is simply missing.
+- Weights are converted or rounded by hand (50 lb shown as 23 kg), and the count is joined to the unit by string concatenation, which breaks word order, plurals and number formats in other languages.
+
+## State of the art
+
+- Google Flights shows a carry-on and a checked-bag icon per fare, with text such as "Carry-on bag not included" or "1st checked bag: fee".
+- Kayak and Skyscanner show the same two bags with a fee note, and an explicit "not included" label.
+- IATA Resolution 302 defines two allowance systems: the **piece concept** (a number of bags, each with a maximum weight) and the **weight concept** (a total weight, any number of bags).
+- Duffel returns `baggages: [{ type, quantity }]`, which is the piece concept. NDC `CheckedBagAllowance` carries either pieces or a weight.
+- `Intl.NumberFormat` with `style: 'unit'` formats a weight in `kilogram` and `pound` with the locale's own unit name, spacing and digits. `Intl.PluralRules` picks the plural category.
+
+We use `formatPlural` from `@travel-ui/core` for the count and `Intl.NumberFormat` for the weight. The weight goes into the message as one placeholder, so each locale writes a whole sentence and keeps its own word order.
+
+## Playground
+
+<Canvas of={Stories.Default} />
+<Controls of={Stories.Default} />
+
+## Install
+
+```bash
+npx @travel-ui/cli add BaggageAllowance
+```
+
+Files added: `BaggageAllowance.tsx`, `BaggageAllowance.css`, and optionally `BaggageAllowance.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). The package name is a working name; see ADR 0004.
+
+## Copy prompt
+
+[BaggageAllowance.prompt.md](https://github.com/anasdeyra/travel-ui/blob/main/src/atoms/BaggageAllowance/BaggageAllowance.prompt.md) is the prompt to paste into an AI assistant.
+
+## States gallery
+
+### Included bags
+
+<Canvas of={Stories.Default} />
+<Canvas of={Stories.TwoCheckedPounds} />
+<Canvas of={Stories.CarryOnOnly} />
+<Canvas of={Stories.PerSegment} />
+<Canvas of={Stories.InfantAllowance} />
+
+### None included, and not specified
+
+"None included" and "not specified" are different sentences. Both are muted; the words carry the difference.
+
+<Canvas of={Stories.NothingIncluded} />
+<Canvas of={Stories.CheckedNotSpecified} />
+<Canvas of={Stories.NothingSpecified} />
+
+### Provider data the model should not contain
+
+A negative piece count is shown as "not specified". A zero weight is left out. A fractional weight is shown as sent.
+
+<Canvas of={Stories.NegativeQuantity} />
+<Canvas of={Stories.ZeroWeight} />
+<Canvas of={Stories.FractionalWeight} />
+
+### Right to left, long translated strings, Japanese, dark
+
+<Canvas of={Stories.RTL} />
+<Canvas of={Stories.LongTranslatedStrings} />
+<Canvas of={Stories.Japanese} />
+<Canvas of={Stories.Dark} />
+
+## Data contract
+
+`allowance` is one `BaggageAllowance` from `@travel-ui/core`: an element of `FlightOffer.baggage`, which is an array. A molecule maps over the array.
+
+```tsx
+{offer.baggage?.map((a, i) => <BaggageAllowance key={i} allowance={a} />)}
+```
+
+- `carryOn` and `checked` are `BagQuantity`: `quantity` pieces per traveler, with an optional `maxWeight` (`value` and `unit` `kg` or `lb`). `maxWeight` is read as the limit **per piece**.
+- An omitted `carryOn` or `checked` is "not specified", never "none". `quantity: 0` is "none included" and ignores any weight.
+- A `quantity` that is not a non-negative integer is treated as "not specified". A `maxWeight.value` that is not a finite number above 0 is left out.
+- `travelerIds` and `segmentIds` are not read. Naming the travelers or segments an entry covers needs data this atom does not get.
+- `{}` renders both rows as "not specified". The atom never renders nothing.
+
+## Accessibility
+
+- All text is visible text. The root is a `<ul role="list">` with two `<li>`, carry-on first. The `role` restores list semantics in Safari, which drops them when `list-style` is `none`.
+- "None included" and "not specified" are muted text, never colour alone: the words differ. Muted on the surface tokens is above 4.5:1 in both schemes (checked by axe and the contrast audit).
+- No interaction, no focus, no motion.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the plural category, the number format and the weight unit. An invalid tag falls back to `en`.
+- `messages` has six entries: `carryOn`, `carryOnWithWeight`, `checked`, `checkedWithWeight` (plural messages with `{count}`; the `WithWeight` ones also take `{weight}`; `'=0'` is the "none included" sentence) and `carryOnUnknown`, `checkedUnknown` (plain strings).
+- `{weight}` is already formatted with its unit by `Intl.NumberFormat` (`unitDisplay: 'short'`). Write a whole sentence per locale: word order differs (`ja`: "up to {weight}" comes first or last).
+- English defaults: `No carry-on bag` / `{count} carry-on bag` / `{count} carry-on bags`, `{count} carry-on bag, up to {weight}` / `{count} carry-on bags, up to {weight} each`, the same for checked bags, `Carry-on bag not specified`, `Checked bags not specified`.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `BaggageAllowance.messages.ts` (`baggageAllowanceLocales`). Arabic defines all six plural categories for each plural message.
+- Layout uses logical properties and the same DOM in `rtl`.
+
+## Customization
+
+Tokens read: `--tui-color-muted`, `--tui-space-1`, `--tui-space-3`. Pass `className` to add your own class to the root `<ul>`; every other `<ul>` attribute is forwarded. Each row has `data-kind` (`carryOn` or `checked`) and `data-included` (`true`, `false` or `unknown`) to style or test against.
+
+**Do:** pass one `BaggageAllowance` and map over `FlightOffer.baggage` yourself.
+**Don't:** convert kg to lb, round the weight, or show "unknown" as "no bag".
+
+## Limits
+
+- The weight concept (a total weight, any number of pieces) cannot be expressed: `BagQuantity.quantity` is required in the model. A provider that sends a weight only has to be mapped to a piece count first. Changing the model needs an ADR and a real provider that requires it.
+- `maxWeight` is read as per piece. A total weight shared by all pieces would read wrong with "each".
+- A personal item is not in the model, so it is not shown.
+- The traveler or segment an entry covers is not labelled (see Data contract).
+- No icons in v1: the text carries the meaning and the size budget stays low.
+- No fees: whether an extra bag costs money is not in the model.
+- Weights are shown as sent, with no kg to lb conversion and no rounding. 50.5 lb stays 50.5 lb.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and need native review before they are treated as final.
+
+## Conclusion
+
+Hypothesis accepted. Pieces, weights and the two "no data" cases render as locale-correct text from one `BaggageAllowance`, with no raw provider text and no unit conversion. Known limits: no weight concept, no personal item, no scope labels, translations pending native review.
