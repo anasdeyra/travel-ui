@@ -22,7 +22,7 @@ import * as Stories from './DateTime.stories';
 
 ## State of the art
 
-- [ADR 0002](https://github.com/anasdeyra/travel-ui/blob/main/docs/adr/0002-native-intl-money-strings-place-local-time.md): a travel time is a local ISO 8601 date-time plus the IANA zone of its place. It is displayed in that place's time and never converted.
+- [ADR 0002](https://github.com/anasdeyra/travel-ui/blob/main/docs/adr/0002-native-intl-no-date-or-money-library.md): a travel time is a local ISO 8601 date-time plus the IANA zone of its place. It is displayed in that place's time and never converted.
 - Airline and OTA sites show the arrival time with a superscript "+1". Google Flights and Kayak do this; the marker has no spoken name there.
 - `Intl.DateTimeFormat` with `timeZone: 'UTC'` is the wall-clock trick: the digits of the local string are read as if they were UTC, so the viewer's zone can never leak in. This is what `<DateTime>` does.
 - Temporal (`PlainDateTime`) models this exactly but is not yet available in all target browsers, and a polyfill costs about 50 kB (ADR 0002).
