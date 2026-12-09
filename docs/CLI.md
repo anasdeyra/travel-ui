@@ -84,13 +84,24 @@ The registry metadata is generated from each component's import graph (ADR 0004)
 - A modified file is never overwritten. The CLI prints the diff and exits non-zero, unless `--overwrite` is given.
 - `diff` prints unified diffs of upstream against local, and changes nothing.
 
-## 8. Supported frameworks
+## 8. Assets
+
+Some components need static files that imports cannot show. They are declared in the component's hand-written `registry.json` (ADR 0004). `CarrierLogo` is the first (ADR 0005); its `registry.json` lives beside `CarrierLogo.tsx`.
+
+- `add CarrierLogo` copies `CarrierLogo.tsx`, `CarrierLogo.css`, `carrierCodes.ts` and every file of `assets/carriers/` into `public/carriers/` (the default `baseUrl`): 343 SVGs plus `README.md`, `DISCLAIMER.md`, `LICENSE` and `manifest.json`. It prints the registry `notice`: airline logos are trademarks of their owners, not covered by the travel-ui MIT licence or by any licence from Soaring Symbols.
+- `--carriers AF,EK,NH`: comma-separated IATA codes, case-insensitive, deduplicated. For each code the CLI copies `<CODE>.svg` and, when the manifest says `"dark": "file"`, `<CODE>-dark.svg`. It writes a `manifest.json` filtered to those codes and regenerates `carrierCodes.ts` from it, so the three sets list exactly the copied codes with their dark class. The notices are always copied.
+- A requested code with no bundled mark (for example `UL`) is reported as "no logo, text fallback" and skipped. It is not an error (exit 0).
+- Re-running with a different `--carriers` list replaces the code lists. The CLI never deletes files in `public/carriers/`: files no longer listed are reported as unused.
+- Without the flag, everything is copied and `carrierCodes.ts` is the bundled one.
+- How assets take part in `diff` and `update` hashing is decided in Sprint 7.
+
+## 9. Supported frameworks
 
 - Vite.
 - Next.js App Router.
 - Next.js Pages Router works only after the consumer moves the CSS imports to `_app`. This is a documented limit.
 
-## 9. Exit codes and non-interactive use
+## 10. Exit codes and non-interactive use
 
 | Code | Meaning |
 |------|---------|
@@ -100,7 +111,7 @@ The registry metadata is generated from each component's import graph (ADR 0004)
 
 Without a TTY the CLI never prompts. If the install directory is not set by `--dir` or `travel-ui.json` and `--yes` is absent, the CLI exits with an error instead of asking.
 
-## 10. Acceptance
+## 11. Acceptance
 
 From the Sprint 7 exit criteria:
 
