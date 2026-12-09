@@ -189,7 +189,15 @@ try {
           const wide = await page.evaluate((w) =>
             [...document.querySelectorAll('body *')]
               .map((e) => ({ e, r: e.getBoundingClientRect() }))
-              .filter(({ r }) => r.right > w + 0.5)
+              .filter(({ e, r }) => {
+                if (r.right <= w + 0.5) return false;
+                // Skip elements clipped or scrolled inside an overflow container that itself fits: they do not widen the page.
+                for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+                  const ox = getComputedStyle(a).overflowX;
+                  if (ox !== 'visible' && a.getBoundingClientRect().right <= w + 0.5) return false;
+                }
+                return true;
+              })
               .sort((a, b) => b.r.right - a.r.right)
               .slice(0, 3)
               .map(({ e, r }) => `${e.tagName.toLowerCase()}${e.className ? '.' + String(e.className).trim().split(/\s+/).join('.') : ''} right=${Math.round(r.right)}`),
