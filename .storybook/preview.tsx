@@ -2,6 +2,7 @@ import { definePreview } from '@storybook/react-vite';
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
 import '../src/styles/tokens.css';
+import { DocsContainer } from './DocsContainer';
 import { findSpokenNameProblems } from './spokenNames';
 
 type Messages = Partial<Record<string, Record<string, unknown>>>;
@@ -11,6 +12,7 @@ export default definePreview({
   tags: ['autodocs'],
   parameters: {
     layout: 'fullscreen',
+    docs: { container: DocsContainer },
     // Any axe violation fails the test run (CONTRIBUTING.md step 6).
     a11y: { test: 'error' },
     controls: {
