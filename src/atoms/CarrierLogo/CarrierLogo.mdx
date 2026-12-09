@@ -1,0 +1,150 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+
+import * as Stories from './CarrierLogo.stories';
+
+<Meta of={Stories} />
+
+# CarrierLogo
+
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages · **Purpose:** show an airline's mark with one accessible name, in both colour schemes, with a text fallback and the operating carrier of a Codeshare.
+
+> **Disclaimer.** Airline logos are trademarks of their owners and are not covered by the MIT licence. Source: Soaring Symbols 0.6.4. Read `assets/carriers/DISCLAIMER.md` before use. See [ADR 0005](https://github.com/anasdeyra/travel-ui/blob/main/docs/adr/0005-carrier-logos-from-soaring-symbols.md).
+
+## Hypothesis
+
+`<CarrierLogo>` shows the mark of any Normalized `Carrier` with one accessible name, the airline's dark variant (or a light tile) in the dark scheme set by any ancestor, a text fallback when no mark exists, and the operating carrier of a Codeshare, with no provider-specific branch and no JS cost per logo.
+
+**Result: hypothesis accepted.** Every story passes its `play` test and axe with zero violations in Chromium. Each story asserts exactly one accessible name. `Dark`, `SchemeFromAncestor` and `NoDoubleFetch` were checked to fail when the style query or lazy loading is broken. Manual checks in Firefox ≥ 151 and Safari ≥ 18 (`Dark`, `SchemeFromAncestor`, `TileFallback`) and Chromium with "Emulate prefers-color-scheme: dark" (`SystemScheme`) are pending.
+
+## Problem
+
+- A logo URL built per provider breaks: a missing file shows the browser's broken-image icon.
+- An `<img alt="Air France">` next to the airline name is announced twice; a logo with no `alt` is not announced at all.
+- Many marks are dark navy or black and vanish on a dark background.
+- On a Codeshare, the carrier that operates the flight is left out.
+
+## State of the art
+
+- Google Flights and Kayak show a small square mark next to the flight, and a muted "Operated by …" line for Codeshares.
+- [Soaring Symbols](https://github.com/soaring-symbols/soaring-symbols) publishes airline marks as SVG, with a separate dark variant for most of them. The marks are trademarks with no licence (ADR 0005).
+- `<picture><source media="(prefers-color-scheme: dark)">` follows only the operating system, not a `color-scheme` set on an ancestor, so it breaks NFR-V2.
+- Roma Komarov, "Querying the Color Scheme" (kizu.dev): a custom property registered as `<color>` resolves `light-dark()` with the element's used colour scheme, and a container style query can read it. `<CarrierLogo>` uses this.
+
+## Playground
+
+<Canvas of={Stories.Default} />
+<Controls of={Stories.Default} />
+
+## Install
+
+```bash
+npx @travel-ui/cli add CarrierLogo
+```
+
+Files added: `CarrierLogo.tsx`, `CarrierLogo.css`, `carrierCodes.ts`, the logo files in `public/carriers/*.svg` (a carrier's `-dark.svg` file follows its code), and optionally `CarrierLogo.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). Pass `--carriers AF,EK` to copy only some carriers; the code lists are regenerated to match. See the [CLI spec](https://github.com/anasdeyra/travel-ui/blob/main/docs/CLI.md).
+
+> Airline logos are trademarks of their owners and are not covered by the MIT licence. Source: Soaring Symbols 0.6.4. Read `assets/carriers/DISCLAIMER.md` before use.
+
+## Copy prompt
+
+[CarrierLogo.prompt.md](https://github.com/anasdeyra/travel-ui/blob/main/src/atoms/CarrierLogo/CarrierLogo.prompt.md) is the prompt to paste into an AI assistant. A copy button comes in Sprint 4.
+
+## States
+
+### Light, dark, dark from an ancestor, system scheme
+
+<Canvas of={Stories.Default} />
+<Canvas of={Stories.Dark} />
+<Canvas of={Stories.SchemeFromAncestor} />
+<Canvas of={Stories.SystemScheme} />
+
+### No dark variant (tile), logo-only mark, dark-safe mark
+
+<Canvas of={Stories.TileFallback} />
+<Canvas of={Stories.LogoOnlyCarrier} />
+<Canvas of={Stories.DarkSafeMark} />
+
+### Hidden dark file is not fetched
+
+<Canvas of={Stories.NoDoubleFetch} />
+
+### Visible name
+
+<Canvas of={Stories.WithName} />
+
+### Unknown carrier: text fallback
+
+<Canvas of={Stories.UnknownCarrier} />
+<Canvas of={Stories.UnknownCarrierNoName} />
+<Canvas of={Stories.UnknownCarrierDark} />
+
+### Codeshare, right to left, long translated strings
+
+<Canvas of={Stories.Codeshare} />
+<Canvas of={Stories.RTL} />
+<Canvas of={Stories.LongTranslatedStrings} />
+
+## Data contract
+
+`carrier` and `operatingCarrier` are a `Carrier` from `@travel-ui/core`:
+
+```ts
+{ iataCode: 'AF', name: 'Air France' }
+```
+
+Only `iataCode` is required. It is trimmed and upper-cased. An empty code renders nothing and never throws. Pass a Segment's `marketingCarrier` as `carrier` and its `operatingCarrier` as `operatingCarrier`; the operated-by line is shown only when the two codes differ.
+
+## Dark scheme
+
+The mark follows the colour scheme the element is rendered in: the OS preference, `color-scheme` on any ancestor, or the Storybook toolbar. Each bundled code is in one of three classes:
+
+| Class | Codes | Dark scheme |
+|-------|-------|-------------|
+| Swap | 156 (e.g. `AF`, `EK`) | The airline's dark variant `<IATA>-dark.svg`, no tile. |
+| Dark-safe | 23 (e.g. `JL`, `UA`, `TK`) | The same mark: upstream's dark file is identical. No tile. |
+| Tile | 8: `AD BI CI G3 NH QH TR VY` | The light mark on the logo tile (`--tui-color-logo-surface`). |
+
+How it works: `CarrierLogo.css` registers `--tui-carrier-logo-scheme` as a `<color>` and sets it to `light-dark(#000, #fff)` on the root. A container style query `@container style(--tui-carrier-logo-scheme: #fff)` hides the light image, shows the dark one and removes the tile. The component never reads `prefers-color-scheme` and never sets `color-scheme` itself. To force a scheme, set `color-scheme: dark` (or `light`) on any ancestor.
+
+Browser support for style queries on custom properties: Chrome and Edge 111+, Safari 18+, Firefox 151+. Older browsers show the light mark on the tile, which stays legible.
+
+## Accessibility
+
+- Both `<img>` have `alt=""`. The carrier name lives in one visually hidden span, or in the visible name with `showName`. So there is exactly one accessible name in every state, even when the CSS fails to load.
+- A carrier with no `name` is spoken letter by letter ("T U").
+- The text fallback is `aria-hidden`; its colours (`--tui-color-muted` on `--tui-color-surface-raised`) are checked by axe in both schemes.
+- `translate="no"` on the root keeps page translators away from codes and names.
+- No interaction, no focus.
+
+## Localisation
+
+- `messages` has one key, `operatedBy` (`Operated by {carrier}`). `locale` (BCP 47, default `en`) is passed to the message formatter.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `CarrierLogo.messages.ts` (`carrierLogoLocales`).
+- Carrier names come from the data, in the provider's language.
+- Layout uses logical properties and flexbox, so `dir="rtl"` puts the mark at the inline start with no extra CSS.
+
+## Customization
+
+- `baseUrl` (default `/carriers/`, must end with `/`): where the logo files are served. Use a relative path when the app runs under a sub-path.
+- `--tui-color-logo-surface`: the tile behind marks with no dark variant (transparent in light, white in dark). Set it on an ancestor to change it, for example to a fixed white chip.
+- Size: the images are 24 × 24 pixels. Pass `className` and size `.tui-carrier-logo__img` from it. Every other `<span>` attribute is forwarded to the root.
+- Other tokens read: `--tui-space-1`, `--tui-space-2`, `--tui-radius-sm`, `--tui-color-text`, `--tui-color-muted`, `--tui-color-border`, `--tui-color-surface-raised`, `--tui-font-size-xs`, `--tui-font-size-sm`, `--tui-font-weight-medium`, `--tui-font-weight-semibold`.
+
+**Do:** pass the Segment's carriers unchanged; serve `public/carriers/` with the app.
+**Don't:** add an `alt` or `aria-label` with the carrier name; recolour or invert a mark (the upstream disclaimer forbids altering marks).
+
+## Limits
+
+- 187 carriers in Soaring Symbols 0.6.4. Carriers absent upstream get the text fallback. Marks go stale until the script is re-run.
+- 8 carriers (`AD BI CI G3 NH QH TR VY`) have no dark variant: they show on the tile in the dark scheme.
+- 23 marks use upstream's identical dark file as is; their contrast on dark is upstream's judgment.
+- The dark swap needs container style queries on custom properties (Chrome 111+, Safari 18+, Firefox 151+). Older browsers show the light mark on the tile.
+- With scripting disabled, lazy loading is off and both files of a swap code are fetched. With no CSS, both marks show (still one accessible name). A scheme change at runtime fetches the other file once.
+- One mark per carrier: the icon, else the logo, so 27 carriers show a square wordmark.
+- A file missing at `baseUrl` shows the browser's broken image. There is no runtime check.
+- No second logo for the operating carrier: the Codeshare line is text. Trademark risk per ADR 0005.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and need native review before they are treated as final.
+
+## Conclusion
+
+Hypothesis accepted in Chromium. Any Normalized `Carrier` renders its mark or a text fallback with one accessible name, the dark variant or tile follows `color-scheme` from any ancestor, and the hidden variant is not fetched. Pending: manual Firefox and Safari checks, Chromatic baselines, native review of translations.
