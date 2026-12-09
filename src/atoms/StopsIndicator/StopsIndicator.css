@@ -1,0 +1,23 @@
+@layer travel-ui {
+  .tui-stops-indicator {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--tui-space-2);
+  }
+
+  .tui-stops-indicator__label--nonstop {
+    font-weight: var(--tui-font-weight-semibold);
+    color: var(--tui-color-positive);
+  }
+
+  .tui-stops-indicator__overnight {
+    padding-block: calc(var(--tui-space-1) / 2);
+    padding-inline: var(--tui-space-2);
+    border: 1px solid currentColor;
+    border-radius: var(--tui-radius-full);
+    font-size: var(--tui-font-size-xs);
+    font-weight: var(--tui-font-weight-semibold);
+    color: var(--tui-color-warning);
+  }
+}
