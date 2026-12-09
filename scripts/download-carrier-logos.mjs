@@ -9,6 +9,11 @@ const BASE = `https://cdn.jsdelivr.net/npm/soaring-symbols@${VERSION}/`;
 const REPO_URL = 'https://github.com/soaring-symbols/soaring-symbols';
 // Codes shared by two live entries: the human choice. Any other ambiguity throws.
 const OVERRIDES = { AS: 'alaska-airlines', AV: 'avianca' };
+// Codes removed on an owner's request. Skipped at selection, so `npm run logos` never brings them back.
+const EXCLUDE = new Set([]);
+const CODE_RE = /^[A-Z0-9]{2}$/;
+const SLUG_RE = /^[a-z0-9-]+$/;
+const FETCH_TIMEOUT_MS = 30_000;
 const MAX_BYTES = 64 * 1024;
 const OUT = fileURLToPath(new URL('../assets/carriers/', import.meta.url));
 const CODES_FILE = fileURLToPath(new URL('../src/atoms/CarrierLogo/carrierCodes.ts', import.meta.url));
@@ -16,7 +21,7 @@ const CODES_FILE = fileURLToPath(new URL('../src/atoms/CarrierLogo/carrierCodes.
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
 
 async function get(path) {
-  const res = await fetch(BASE + path);
+  const res = await fetch(BASE + path, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`${res.status} ${BASE + path}`);
   return Buffer.from(await res.arrayBuffer());
 }
@@ -29,7 +34,8 @@ function problem(buf) {
   if (/<script/i.test(text)) return 'contains <script';
   if (/\son\w+\s*=/i.test(text)) return 'contains an on* attribute';
   if (/<foreignObject/i.test(text)) return 'contains <foreignObject';
-  if (/href\s*=\s*["']\s*https?:/i.test(text)) return 'contains an external href';
+  if (/(?:href\s*=|url\()\s*["']?\s*(?:https?:|\/\/)/i.test(text)) return 'contains an external reference';
+  if (/@import/i.test(text)) return 'contains @import';
   return null;
 }
 
@@ -54,6 +60,10 @@ const byCode = new Map();
 for (const a of airlines) {
   if (!a.iata || a.cargo || a.ceased || a.defunct || a.iata_duplicate) continue;
   const code = a.iata.toUpperCase();
+  if (EXCLUDE.has(code)) continue;
+  // Code and slug end up in file paths, URLs and generated TypeScript: nothing else gets through.
+  if (!CODE_RE.test(code)) throw new Error(`Invalid IATA code ${JSON.stringify(a.iata)} (slug ${JSON.stringify(a.slug)})`);
+  if (typeof a.slug !== 'string' || !SLUG_RE.test(a.slug)) throw new Error(`Invalid slug ${JSON.stringify(a.slug)} for ${code}`);
   byCode.set(code, [...(byCode.get(code) ?? []), a]);
 }
 const selected = [];
@@ -109,7 +119,7 @@ for (const r of kept) {
   }
   files[r.code] = entry;
 }
-const manifest = { source: 'soaring-symbols', version: VERSION, url: REPO_URL, retrievedAt: new Date().toISOString(), files };
+const manifest = { source: 'soaring-symbols', version: VERSION, url: REPO_URL, files };
 await writeFile(`${OUT}manifest.json`, `${JSON.stringify(manifest, null, 2)}\n`);
 await writeFile(`${OUT}LICENSE`, license);
 await writeFile(`${OUT}DISCLAIMER.md`, disclaimer);
@@ -134,7 +144,7 @@ Airline logos for the \`CarrierLogo\` component, downloaded from [Soaring Symbol
 
 ## Removal request from an owner
 
-Delete the code's SVG file(s), remove the code from \`src/atoms/CarrierLogo/carrierCodes.ts\` (and its entry in \`manifest.json\`), and publish. \`CarrierLogo\` then shows the text fallback for that carrier. A removal done by editing files is overwritten by the next \`npm run logos\`, so exclude the carrier in the script as well.
+Delete the code's SVG file(s), remove the code from \`src/atoms/CarrierLogo/carrierCodes.ts\` (and its entry in \`manifest.json\`), and publish. \`CarrierLogo\` then shows the text fallback for that carrier. The next \`npm run logos\` would bring the carrier back, so also add its IATA code to \`EXCLUDE\` in \`scripts/download-carrier-logos.mjs\` (skipped at selection).
 `,
 );
 

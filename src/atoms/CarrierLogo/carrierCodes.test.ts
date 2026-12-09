@@ -57,7 +57,7 @@ describe('carrier code lists', () => {
   it('no SVG carries script, event handlers, foreignObject or external links', () => {
     for (const f of svgs) {
       const text = read(f).toString('utf8');
-      expect(text, f).not.toMatch(/<script|\son\w+\s*=|<foreignObject|href\s*=\s*["']\s*https?:/i);
+      expect(text, f).not.toMatch(/<script|\son\w+\s*=|<foreignObject|@import|(?:href\s*=|url\()\s*["']?\s*(?:https?:|\/\/)/i);
     }
   });
 

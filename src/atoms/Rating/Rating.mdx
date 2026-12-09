@@ -81,7 +81,7 @@ Files added: `Rating.tsx`, `Rating.css`, and optionally `Rating.messages.ts` (re
 { value: 4, max: 5 }                 // official star category, no count
 ```
 
-`value` is on a 0..`max` scale. `count` is the number of reviews behind a score and is absent for an official star category. A `value` that is not finite, a `max` of 0 or less, a negative `value` and a `value` above `max` are invalid and render nothing. An invalid `count` (negative or not finite) is ignored.
+`value` is on a 0..`max` scale. `count` is the number of reviews behind a score and is absent for an official star category. A `value` that is not finite, a `max` of 0 or less, a negative `value` and a `value` above `max` are invalid and render nothing. An invalid `count` (negative, not finite or not a whole number) is ignored.
 
 ## Accessibility
 

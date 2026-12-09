@@ -27,6 +27,7 @@ const defaultMessages: CarrierLogoMessages = {
 };
 
 const codeOf = (carrier: Carrier) => carrier.iataCode.trim().toUpperCase();
+const nameOf = (carrier: Carrier) => carrier.name?.trim();
 
 /**
  * Airline mark from a Normalized Carrier, with one accessible name. The dark variant (or a light tile)
@@ -61,25 +62,32 @@ export function CarrierLogo({
     />
   );
   return (
-    <span {...rest} className={className ? `tui-carrier-logo ${className}` : 'tui-carrier-logo'} translate="no">
+    <span {...rest} className={className ? `tui-carrier-logo ${className}` : 'tui-carrier-logo'}>
       {carrierCodes.has(code) ? (
-        <span className={kind === 'same' ? 'tui-carrier-logo__mark' : `tui-carrier-logo__mark tui-carrier-logo__mark--${kind}`}>
+        <span
+          className={kind === 'same' ? 'tui-carrier-logo__mark' : `tui-carrier-logo__mark tui-carrier-logo__mark--${kind}`}
+          translate="no"
+        >
           {img('light')}
           {kind === 'swap' ? img('dark') : null}
         </span>
       ) : (
-        <span className="tui-carrier-logo__fallback" aria-hidden="true">
+        <span className="tui-carrier-logo__fallback" aria-hidden="true" translate="no">
           {code}
         </span>
       )}
       {showName ? (
-        <span className="tui-carrier-logo__name">{carrier.name ?? code}</span>
+        <span className="tui-carrier-logo__name" translate="no">
+          {nameOf(carrier) || code}
+        </span>
       ) : (
-        <span className="tui-visually-hidden">{carrier.name ?? Array.from(code).join(' ')}</span>
+        <span className="tui-visually-hidden" translate="no">
+          {nameOf(carrier) || Array.from(code).join(' ')}
+        </span>
       )}
       {operatingCarrier && operatingCode && operatingCode !== code ? (
         <span className="tui-carrier-logo__operated">
-          {formatMessage(m.operatedBy, { carrier: operatingCarrier.name ?? operatingCode }, locale)}
+          {formatMessage(m.operatedBy, { carrier: nameOf(operatingCarrier) || operatingCode }, locale)}
         </span>
       ) : null}
     </span>

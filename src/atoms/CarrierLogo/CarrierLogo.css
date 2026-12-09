@@ -14,7 +14,14 @@
     max-inline-size: 100%;
     color: var(--tui-color-text);
     /* Scheme probe: sentinel values, never painted (NFR-V1 exception, see ADR 0005). */
-    --tui-carrier-logo-scheme: light-dark(#000, #fff);
+    --tui-carrier-logo-scheme: #000;
+  }
+
+  /* Native light-dark() only inside @supports, like tokens.css: the minifier must not rewrite it to prefers-color-scheme vars. */
+  @supports (color: light-dark(#000, #fff)) {
+    .tui-carrier-logo {
+      --tui-carrier-logo-scheme: light-dark(#000, #fff);
+    }
   }
 
   .tui-carrier-logo__mark,

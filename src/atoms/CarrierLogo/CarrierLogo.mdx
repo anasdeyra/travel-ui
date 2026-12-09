@@ -8,7 +8,7 @@ import * as Stories from './CarrierLogo.stories';
 
 **Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages · **Purpose:** show an airline's mark with one accessible name, in both colour schemes, with a text fallback and the operating carrier of a Codeshare.
 
-> **Disclaimer.** Airline logos are trademarks of their owners and are not covered by the MIT licence. Source: Soaring Symbols 0.6.4. Read `assets/carriers/DISCLAIMER.md` before use. See [ADR 0005](https://github.com/anasdeyra/travel-ui/blob/main/docs/adr/0005-carrier-logos-from-soaring-symbols.md).
+> **Disclaimer.** Airline logos are trademarks of their owners. They are not covered by the travel-ui MIT licence or by any licence from Soaring Symbols. See assets/carriers/DISCLAIMER.md before using them. Source: Soaring Symbols 0.6.4. See [ADR 0005](https://github.com/anasdeyra/travel-ui/blob/main/docs/adr/0005-carrier-logos-from-soaring-symbols.md).
 
 ## Hypothesis
 
@@ -43,7 +43,7 @@ npx @travel-ui/cli add CarrierLogo
 
 Files added: `CarrierLogo.tsx`, `CarrierLogo.css`, `carrierCodes.ts`, the logo files in `public/carriers/*.svg` (a carrier's `-dark.svg` file follows its code), and optionally `CarrierLogo.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). Pass `--carriers AF,EK` to copy only some carriers; the code lists are regenerated to match. See the [CLI spec](https://github.com/anasdeyra/travel-ui/blob/main/docs/CLI.md).
 
-> Airline logos are trademarks of their owners and are not covered by the MIT licence. Source: Soaring Symbols 0.6.4. Read `assets/carriers/DISCLAIMER.md` before use.
+> Airline logos are trademarks of their owners. They are not covered by the travel-ui MIT licence or by any licence from Soaring Symbols. See assets/carriers/DISCLAIMER.md before using them. Source: Soaring Symbols 0.6.4.
 
 ## Copy prompt
 
@@ -113,7 +113,7 @@ Browser support for style queries on custom properties: Chrome and Edge 111+, Sa
 - Both `<img>` have `alt=""`. The carrier name lives in one visually hidden span, or in the visible name with `showName`. So there is exactly one accessible name in every state, even when the CSS fails to load.
 - A carrier with no `name` is spoken letter by letter ("T U").
 - The text fallback is `aria-hidden`; its colours (`--tui-color-muted` on `--tui-color-surface-raised`) are checked by axe in both schemes.
-- `translate="no"` on the root keeps page translators away from codes and names.
+- `translate="no"` on the mark, the fallback code and the carrier name keeps page translators away from codes and names; the "Operated by" line stays translatable.
 - No interaction, no focus.
 
 ## Localisation
@@ -125,7 +125,7 @@ Browser support for style queries on custom properties: Chrome and Edge 111+, Sa
 
 ## Customization
 
-- `baseUrl` (default `/carriers/`, must end with `/`): where the logo files are served. Use a relative path when the app runs under a sub-path.
+- `baseUrl` (default `/carriers/`, must end with `/`): where the logo files are served. A relative path such as `'carriers/'` only works in Storybook's single `iframe.html`. In an app with routes, use an absolute path that includes the base, for example `` `${import.meta.env.BASE_URL}carriers/` `` or `'/travel-ui/carriers/'`.
 - `--tui-color-logo-surface`: the tile behind marks with no dark variant (transparent in light, white in dark). Set it on an ancestor to change it, for example to a fixed white chip.
 - Size: the images are 24 × 24 pixels. Pass `className` and size `.tui-carrier-logo__img` from it. Every other `<span>` attribute is forwarded to the root.
 - Other tokens read: `--tui-space-1`, `--tui-space-2`, `--tui-radius-sm`, `--tui-color-text`, `--tui-color-muted`, `--tui-color-border`, `--tui-color-surface-raised`, `--tui-font-size-xs`, `--tui-font-size-sm`, `--tui-font-weight-medium`, `--tui-font-weight-semibold`.

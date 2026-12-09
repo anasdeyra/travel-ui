@@ -17,4 +17,4 @@ Airline logos for the `CarrierLogo` component, downloaded from [Soaring Symbols]
 
 ## Removal request from an owner
 
-Delete the code's SVG file(s), remove the code from `src/atoms/CarrierLogo/carrierCodes.ts` (and its entry in `manifest.json`), and publish. `CarrierLogo` then shows the text fallback for that carrier. A removal done by editing files is overwritten by the next `npm run logos`, so exclude the carrier in the script as well.
+Delete the code's SVG file(s), remove the code from `src/atoms/CarrierLogo/carrierCodes.ts` (and its entry in `manifest.json`), and publish. `CarrierLogo` then shows the text fallback for that carrier. The next `npm run logos` would bring the carrier back, so also add its IATA code to `EXCLUDE` in `scripts/download-carrier-logos.mjs` (skipped at selection).

@@ -23,7 +23,7 @@ This copies `Rating.tsx` and `Rating.css` into your project. You own the source.
 { value: 4, max: 5 }                 // official star category, no count
 ```
 
-`value` is on a 0..`max` scale. `count` is the number of reviews behind a score.
+`value` is on a 0..`max` scale. `count` is the whole number of reviews behind a score; a negative or non-integer `count` is ignored.
 
 ## Props
 

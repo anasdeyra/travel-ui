@@ -13,7 +13,7 @@ export function LocationCode({ location, className, ...rest }: LocationCodeProps
   const code = location.iataCode.trim().toUpperCase();
   if (!code) return null;
   // Spelled out so screen readers read a code letter by letter instead of as a word.
-  const spoken = location.name ?? location.cityName ?? Array.from(code).join(' ');
+  const spoken = location.name?.trim() || location.cityName?.trim() || Array.from(code).join(' ');
   return (
     <span {...rest} translate="no" className={className ? `tui-location-code ${className}` : 'tui-location-code'}>
       <span aria-hidden="true">{code}</span>

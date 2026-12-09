@@ -97,6 +97,15 @@ export const Invalid = meta.story({
   },
 });
 
+export const NonIntegerCount = meta.story({
+  args: { value: { ...ratings.stars3_5, count: 2.5 } },
+  play: async ({ canvasElement }) => {
+    // A count that is not a whole number is treated as absent: the rating shows, the count does not.
+    await expect(canvasElement.querySelector('.tui-rating')).not.toBeNull();
+    await expect(canvasElement.querySelector('.tui-rating__count')).toBeNull();
+  },
+});
+
 export const RTL = meta.story({
   args: { value: { ...ratings.stars3_5, count: 2 } },
   globals: { locale: 'ar', dir: 'rtl' },

@@ -48,7 +48,7 @@ function Star({ fill }: { fill: 0 | 0.5 | 1 }) {
 export function Rating({ value: rating, display, locale = DEFAULT_LOCALE, messages, className, ...rest }: RatingProps) {
   const { value, max } = rating;
   if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0 || value < 0 || value > max) return null;
-  const count = rating.count !== undefined && Number.isFinite(rating.count) && rating.count >= 0 ? rating.count : undefined;
+  const count = rating.count !== undefined && Number.isInteger(rating.count) && rating.count >= 0 ? rating.count : undefined;
   const m = mergeMessages(defaultMessages, messages);
   const root = className ? `tui-rating ${className}` : 'tui-rating';
   const reviews = count === undefined ? null : <span className="tui-rating__count">{formatPlural(m.reviews, count, locale)}</span>;
