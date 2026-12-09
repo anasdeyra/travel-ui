@@ -124,5 +124,41 @@
       "react-dom",
       "react/jsx-runtime"
     ]
+  },
+  {
+    "name": "Segment molecule alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ Segment }",
+    "limit": "5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "ConnectionInfo molecule alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ ConnectionInfo }",
+    "limit": "5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "LegSummary molecule alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ LegSummary }",
+    "limit": "5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
   }
 ]

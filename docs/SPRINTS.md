@@ -97,7 +97,7 @@ Built now, with 9 real components to test it on, so molecules and organisms land
 
 **Exit:** all 9 atom pages have FR-P1 to P11; site live on GitHub Pages.
 
-**Status (2026-12-09): built, pending merge and human steps.** Decisions are in [ADR 0006](./adr/0006-docs-site-blocks-and-status-tags.md). Local gate: `npm run checkpoint`, `npm run build-storybook`, `npm run audit:site` (35 of 35 checks: every docs page, the manager and its 375 px toolbar in light and dark, six search terms) and `npx vitest run --project unit` are green. The nine pages use the shared doc blocks and `consistency.test.ts` enforces FR-P1 to P11. `open-jaw` search finds nothing until the molecules exist (Sprint 5). The audit lists one Storybook-owned manager exclusion (`label-content-name-mismatch` on the mobile navigation button; no upstream issue is filed yet, see human step 6).
+**Status (2026-12-09): built, pending merge and human steps.** Decisions are in [ADR 0006](./adr/0006-docs-site-blocks-and-status-tags.md). Local gate: `npm run checkpoint`, `npm run build-storybook`, `npm run audit:site` (35 of 35 checks: every docs page, the manager and its 375 px toolbar in light and dark, six search terms) and `npx vitest run --project unit` are green. The nine pages use the shared doc blocks and `consistency.test.ts` enforces FR-P1 to P11. `open-jaw` search finds nothing until the molecules exist (Sprint 5, now done). The audit lists one Storybook-owned manager exclusion (`label-content-name-mismatch` on the mobile navigation button; no upstream issue is filed yet, see human step 6).
 
 **Exit checklist:**
 
@@ -128,6 +128,47 @@ Built now, with 9 real components to test it on, so molecules and organisms land
 `Segment`, `LegSummary`, `ConnectionInfo`. First compositions; proves that atoms compose without provider branches.
 
 **Exit:** multi-segment, open-jaw, codeshare, overnight and self-transfer fixtures pass; spring feedback on interactive parts (FR-M2, FR-M3).
+
+**Status (2026-12-09): built, pending merge and human steps.** Decisions are in [ADR 0007](./adr/0007-itinerary-molecules-connection-data.md). Local gate: `npm run checkpoint`, `npm run build-storybook`, `npm run audit:site` (42 of 42 checks: 14 docs pages in both schemes, the manager, eight search terms including `open-jaw` and `self-transfer`) and `npx vitest run --project unit` are green. The three molecule pages use the shared doc blocks and `consistency.test.ts` enforces FR-P1 to P11 on them.
+
+**Checkpoint (molecules):** Size = `npx size-limit --json`, one molecule alone with its composed atoms and core bundled, budget 5 kB.
+
+| Molecule | Size | Axe light | Axe dark | Contrast | Spoken names | Consistency | Chromatic baseline approved | Native review fr/de/ar/ja | Status |
+|----------|------|-----------|----------|----------|--------------|-------------|-----------------------------|---------------------------|--------|
+| Segment | 3274 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| ConnectionInfo | 2652 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| LegSummary | 4862 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+
+**Known limits:**
+
+- `Segment` reads "Operated by" before the flight number, so a screen reader hears the operating carrier first. Not reordered yet.
+- `LegSummary` has little headroom: 4862 of 5000 B. Any growth needs a size review first (a shared `safeIntl` in core would fold the duplicate in `StopsIndicator`).
+- `LegSummary` row has a long screen-reader name, and `open` is uncontrolled.
+- Translations are pending native review, as for the atoms.
+
+**Exit checklist:**
+
+- [x] Fixtures exist, are typed and every story using them passes: multi-segment (`twoStops`), open-jaw (`offers.openJaw`), codeshare, overnight, self-transfer.
+- [x] Fixture durations equal the elapsed time of their clocks.
+- [x] No provider branch in any molecule; data comes only from model types.
+- [x] `LegSummary` disclosure: keyboard toggle, state layer, focus ring and spring chevron/panel tested in `play`; reduced motion removes spatial motion (FR-M2, M3, M4). Spring feel needs a human look, see step 3.
+- [x] RTL, LongTranslatedStrings and Dark stories for all three.
+- [x] `fr`/`de`/`ar`/`ja` messages including the composed atoms' keys.
+- [x] `consistency.test.ts` covers the 3 molecules.
+- [x] `npm run checkpoint` green, molecule budgets met.
+- [x] `npm run build-storybook && npm run audit:site` green; `open-jaw` and `self-transfer` find their molecule.
+- [x] `llms.txt` lists a Molecules section.
+- [x] ADR 0007, glossary terms, SRD amendments.
+- [ ] All three pages flip to Accepted. Needs Chromatic baseline approval.
+- [ ] Spring feedback on interactive parts reviewed by a human (FR-M2, FR-M3).
+
+**Human steps (the agent cannot do these):**
+
+1. Merge the Sprint 5 PR to `main` and check the live site.
+2. Chromatic, as in Sprint 3: re-run `visual`, approve the new molecule baselines (light, dark, LTR, RTL), then flip each molecule's status as described under Sprint 3.
+3. Try the `LegSummary` disclosure by hand (mouse, keyboard, reduced motion) and judge the spring feel (FR-M2, FR-M3).
+4. Decide whether `Segment` should read the flight number before "Operated by".
+5. Optional: native review of the fr/de/ar/ja messages.
 
 ## Sprint 6: Commerce molecules (L)
 

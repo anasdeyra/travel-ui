@@ -26,6 +26,9 @@ const DOCS_OPT_OUTS = [];
 const REQUIRED_DOCS_IDS = [
   'introduction--docs',
   'foundations-tokens--docs',
+  'molecules-connectioninfo--docs',
+  'molecules-legsummary--docs',
+  'molecules-segment--docs',
   'atoms-availabilitybadge--docs',
   'atoms-baggageallowance--docs',
   'atoms-carrierlogo--docs',
@@ -50,12 +53,13 @@ const SEARCH_TERMS = [
   { term: 'expired', expect: /^ExpiredAtomsPrice$/ }, // Price story "Expired"
   { term: 'overnight', expect: /^Overnight ConnectionAtomsStopsIndicator$/ }, // StopsIndicator story "Overnight Connection"
   { term: 'codeshare', expect: /^CodeshareAtomsCarrierLogo$/ }, // CarrierLogo story "Codeshare"
+  { term: 'open-jaw', expect: /^Open JawMoleculesLegSummary$/ }, // LegSummary story "Open Jaw" (the docs heading "Open-jaw trip" also matches)
+  { term: 'self-transfer', expect: /^Self TransferMoleculesConnectionInfo$/ }, // ConnectionInfo story "Self Transfer"
 ];
 // Terms from FR-D5 whose target does not exist yet. Reported as pending on every run; the check fails as soon as the
-// term returns results, so the day the molecules ship this entry must move to SEARCH_TERMS with a real expectation.
-const PENDING_SEARCH_TERMS = [
-  { term: 'open-jaw', reason: 'no molecule or organism exists yet (Sprint 5)' },
-];
+// term returns results, so the day the target ships the entry must move to SEARCH_TERMS with a real expectation.
+// None pending today: `open-jaw` moved when LegSummary shipped (Sprint 5).
+const PENDING_SEARCH_TERMS = [];
 
 // The manager's canvas toolbar must not scroll sideways at 375 px: .storybook/manager.ts hides the tools the site
 // does not need and preview.tsx shortens the motion titles. A new global tool that pushes it past the viewport fails here.
