@@ -27,6 +27,13 @@ export default defineConfig({
           },
         },
       },
+      {
+        test: {
+          name: 'unit',
+          include: ['packages/*/src/**/*.test.ts', 'src/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
     ],
   },
 });

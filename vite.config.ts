@@ -6,7 +6,7 @@ import dts from 'vite-plugin-dts';
 export default defineConfig({
   plugins: [
     react(),
-    dts({ include: ['src'], exclude: ['src/**/*.stories.tsx', 'src/**/fixtures.ts'] }),
+    dts({ include: ['src'], exclude: ['src/**/*.stories.tsx', 'src/**/fixtures.ts', 'src/**/*.test.ts'] }),
   ],
   build: {
     lib: {

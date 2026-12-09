@@ -1,0 +1,114 @@
+/**
+ * Normalized data model: provider-agnostic shapes per CONTEXT.md, derived from real provider shapes
+ * (Duffel / NDC: decimal-string totals, place-local `departing_at` plus airport `time_zone`, marketing vs
+ * operating carrier, per-passenger per-segment baggage).
+ *
+ * Rule: later sprints may add optional fields only. Any non-additive change needs an ADR.
+ * Types only: this module has no runtime code.
+ */
+
+/** ISO 4217 currency code, e.g. "EUR", "JPY", "KWD". */
+export type CurrencyCode = string;
+/** Money exactly as the provider sent it. `amount` is a decimal string ("1234.50"), never a float (ADR 0002). */
+export interface Money {
+  readonly amount: string;
+  readonly currency: CurrencyCode;
+}
+
+/** Place-local time: ISO 8601 local date-time without offset + IANA zone of the place (ADR 0002). */
+export interface PlaceLocalTime {
+  readonly dateTime: string;
+  readonly timeZone: string;
+}
+/** ISO 8601 duration, e.g. "PT13H25M". */
+export type IsoDuration = string;
+
+export interface Location {
+  readonly iataCode: string;
+  readonly name?: string;
+  readonly cityName?: string;
+  readonly countryCode?: string;
+}
+export interface Carrier {
+  readonly iataCode: string;
+  readonly name?: string;
+}
+export interface SegmentEndpoint {
+  readonly location: Location;
+  readonly time: PlaceLocalTime;
+  readonly terminal?: string;
+}
+
+export type CabinClass = 'economy' | 'premiumEconomy' | 'business' | 'first';
+
+/** One flight with one flight number. Codeshare when operatingCarrier differs from marketingCarrier. */
+export interface Segment {
+  readonly id: string;
+  readonly departure: SegmentEndpoint;
+  readonly arrival: SegmentEndpoint;
+  readonly marketingCarrier: Carrier;
+  /** Without carrier code, e.g. "1234". */
+  readonly marketingFlightNumber: string;
+  readonly operatingCarrier?: Carrier;
+  readonly duration?: IsoDuration;
+  readonly cabin?: CabinClass;
+}
+/** One-way journey origin -> destination; Connections are the gaps between consecutive segments. */
+export interface Leg {
+  readonly id: string;
+  readonly segments: readonly [Segment, ...Segment[]];
+  readonly duration?: IsoDuration;
+}
+
+export type TravelerType = 'adult' | 'child' | 'infant';
+export interface Traveler {
+  readonly id: string;
+  readonly type: TravelerType;
+  readonly givenName?: string;
+  readonly familyName?: string;
+  readonly age?: number;
+}
+
+export type Availability =
+  | { readonly status: 'available' }
+  | { readonly status: 'limited'; readonly remaining: number }
+  | { readonly status: 'onRequest' }
+  | { readonly status: 'soldOut' };
+
+export interface BagQuantity {
+  readonly quantity: number;
+  readonly maxWeight?: { readonly value: number; readonly unit: 'kg' | 'lb' };
+}
+/** Bags included per traveler and per segment. Omitted scope = whole offer / all travelers. */
+export interface BaggageAllowance {
+  readonly carryOn?: BagQuantity;
+  readonly checked?: BagQuantity;
+  readonly travelerIds?: readonly string[];
+  readonly segmentIds?: readonly string[];
+}
+
+export type FareRule = 'included' | 'withFee' | 'notAllowed';
+export interface FareBrand {
+  readonly name: string;
+  readonly code?: string;
+  readonly change?: FareRule;
+  readonly refund?: FareRule;
+}
+
+/** One priced, bookable proposal. Base for flight and (Sprint 6) room offers. */
+export interface Offer {
+  readonly id: string;
+  /** Total, computed by the provider (ADR 0002: we never sum). */
+  readonly price: Money;
+  readonly availability: Availability;
+  /** ISO 8601 instant WITH offset or Z. */
+  readonly expiresAt?: string;
+  /** Present when the offer was repriced. */
+  readonly previousPrice?: Money;
+}
+export interface FlightOffer extends Offer {
+  readonly legs: readonly [Leg, ...Leg[]];
+  readonly travelers: readonly Traveler[];
+  readonly fareBrand?: FareBrand;
+  readonly baggage?: readonly BaggageAllowance[];
+}

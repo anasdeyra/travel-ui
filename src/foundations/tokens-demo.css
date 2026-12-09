@@ -1,0 +1,154 @@
+@layer travel-ui {
+  .tui-demo {
+    display: grid;
+    gap: var(--tui-space-6);
+    font-family: var(--tui-font-family);
+    font-size: var(--tui-font-size-md);
+    line-height: var(--tui-line-height-normal);
+  }
+
+  .tui-demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--tui-space-3);
+  }
+
+  .tui-demo-swatch {
+    padding: var(--tui-space-3);
+    border: thin solid var(--tui-color-border);
+    border-radius: var(--tui-radius-md);
+    background: var(--tui-color-surface-raised);
+    font-size: var(--tui-font-size-sm);
+  }
+
+  .tui-demo-swatch-chip {
+    display: block;
+    margin-block-end: var(--tui-space-2);
+    padding: var(--tui-space-2);
+    border-radius: var(--tui-radius-sm);
+    background: var(--tui-color-accent);
+    color: var(--tui-color-accent-contrast);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+
+  .tui-demo-text-muted {
+    color: var(--tui-color-muted);
+  }
+
+  .tui-demo-text-positive {
+    color: var(--tui-color-positive);
+  }
+
+  .tui-demo-text-negative {
+    color: var(--tui-color-negative);
+  }
+
+  .tui-demo-text-warning {
+    color: var(--tui-color-warning);
+  }
+
+  .tui-demo-box {
+    padding: var(--tui-space-4);
+    background: var(--tui-color-surface-raised);
+    border: thin solid var(--tui-color-border);
+    font-size: var(--tui-font-size-sm);
+  }
+
+  .tui-demo-radius-sm {
+    border-radius: var(--tui-radius-sm);
+  }
+
+  .tui-demo-radius-md {
+    border-radius: var(--tui-radius-md);
+  }
+
+  .tui-demo-radius-lg {
+    border-radius: var(--tui-radius-lg);
+  }
+
+  .tui-demo-radius-full {
+    border-radius: var(--tui-radius-full);
+  }
+
+  .tui-demo-elevation-1 {
+    box-shadow: var(--tui-elevation-1);
+  }
+
+  .tui-demo-elevation-2 {
+    box-shadow: var(--tui-elevation-2);
+  }
+
+  .tui-demo-elevation-3 {
+    box-shadow: var(--tui-elevation-3);
+  }
+
+  .tui-demo-space {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--tui-space-2);
+  }
+
+  .tui-demo-space-bar {
+    background: var(--tui-color-accent);
+    block-size: var(--tui-space-4);
+  }
+
+  .tui-demo-space-1 {
+    inline-size: var(--tui-space-1);
+  }
+
+  .tui-demo-space-2 {
+    inline-size: var(--tui-space-2);
+  }
+
+  .tui-demo-space-3 {
+    inline-size: var(--tui-space-3);
+  }
+
+  .tui-demo-space-4 {
+    inline-size: var(--tui-space-4);
+  }
+
+  .tui-demo-space-5 {
+    inline-size: var(--tui-space-5);
+  }
+
+  .tui-demo-space-6 {
+    inline-size: var(--tui-space-6);
+  }
+
+  .tui-demo-space-7 {
+    inline-size: var(--tui-space-7);
+  }
+
+  .tui-demo-space-8 {
+    inline-size: var(--tui-space-8);
+  }
+
+  .tui-demo-press {
+    min-inline-size: var(--tui-target-min);
+    min-block-size: var(--tui-target-min);
+    padding-block: var(--tui-space-2);
+    padding-inline: var(--tui-space-4);
+    border: 0;
+    border-radius: var(--tui-radius-md);
+    background: var(--tui-color-accent);
+    color: var(--tui-color-accent-contrast);
+    font: inherit;
+    font-weight: var(--tui-font-weight-medium);
+    cursor: pointer;
+    transition:
+      transform var(--tui-motion-spatial-fast),
+      background-color var(--tui-motion-effects-fast);
+  }
+
+  .tui-demo-press:active {
+    transform: scale(0.97);
+  }
+
+  .tui-demo-press:focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+}

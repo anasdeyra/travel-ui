@@ -9,13 +9,15 @@ Travel-specific UI for prices, dates, flight segments and itineraries — design
 Install a component directly into your project:
 
 ```bash
-npx travel-ui add price
+npx @travel-ui/cli add Price
 ```
+
+The package name is a working name, TBD before Sprint 7; see [ADR 0004](./docs/adr/0004-package-and-registry-layout.md). Not published yet.
 
 Import and use it like any other local React component:
 
 ```tsx
-import { Price } from "@/components/travel-ui/price";
+import { Price } from "@/components/travel-ui/atoms/Price/Price";
 
 <Price amount="1234.50" currency="EUR" locale="en-GB" />
 ```
@@ -26,9 +28,12 @@ Components are installed directly into your codebase. Customize their source, st
 
 | Category | Components |
 |---|---|
-| Atoms | `Price`, `DateTime`, `Duration`, `LocationCode` |
-| Molecules | `Segment`, `OfferCard` |
-| Organisms | `ResultsList`, `SearchForm` |
-| Complex | `SeatMap`, `OfferComparison` |
+| Atoms | `Price`, `DateTime`, `Duration`, `LocationCode`, `CarrierLogo`, `Rating`, `AvailabilityBadge`, `BaggageAllowance`, `StopsIndicator` |
+| Molecules | `Segment`, `LegSummary`, `ConnectionInfo`, `PriceBreakdown`, `OfferCard`, `TravelerRow`, `RoomOption` |
+| Organisms | `ResultsList`, `SearchForm`, `Itinerary`, `OfferComparison` |
 
-See the [component inventory](./docs/COMPONENTS.md) for available components.
+See the [component inventory](./docs/COMPONENTS.md) for status and the [SRD](./docs/SRD.md) for v1 requirements. `SeatMap` follows in v1.1.
+
+## Repository layout
+
+The repository uses npm workspaces. `packages/core` holds the shared Normalized data model types and helpers (`@travel-ui/core`), and `packages/cli` holds the registry CLI (`@travel-ui/cli`, a stub until Sprint 7). The repository root is the Storybook lab and the component source. See [ADR 0004](./docs/adr/0004-package-and-registry-layout.md) and the [CLI spec](./docs/CLI.md).
