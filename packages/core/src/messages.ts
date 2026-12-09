@@ -1,4 +1,6 @@
-export const DEFAULT_LOCALE = 'en';
+import { DEFAULT_LOCALE, safeIntl } from './intl';
+
+export { DEFAULT_LOCALE };
 
 /** Plural message keyed by Intl.PluralRules category; '=0' is an exact-match override ("Nonstop"). */
 export interface PluralMessage {
@@ -20,15 +22,6 @@ export interface LocaleProps<M extends { readonly [K in keyof M]: Message }> {
 }
 
 type Values = Readonly<Record<string, string | number>>;
-
-/** An invalid BCP 47 tag (e.g. 'en_US') makes Intl constructors throw; fall back to the default locale. */
-function safeIntl<T>(make: (locale: string) => T, locale: string): T {
-  try {
-    return make(locale);
-  } catch {
-    return make(DEFAULT_LOCALE);
-  }
-}
 
 const pluralRules = new Map<string, Intl.PluralRules>();
 function getPluralRules(locale: string): Intl.PluralRules {
