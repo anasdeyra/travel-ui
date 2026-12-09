@@ -1,0 +1,170 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './ConnectionInfo.prompt.md?raw';
+import * as Stories from './ConnectionInfo.stories';
+
+<Meta of={Stories} />
+
+# ConnectionInfo
+
+<StatusBadge of={Stories} />
+
+**Level:** Molecule · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** show the time, airport and warnings of one connection between two Segments.
+
+## Hypothesis
+
+`<ConnectionInfo>` renders the connection time, the connection airport and every warning that applies (self-transfer, airport change, terminal change, overnight, short connection) from two Normalized `Segment`s and the provider's `Connection` facts, in every reference locale. It has no provider-specific branch and no built-in threshold.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes.
+
+## Problem
+
+- Apps show "2 h 45 min layover" and nothing else. The traveler learns about an airport change, a terminal change or separate tickets at the gate.
+- A self-transfer (separately ticketed Segments) is shown as an ordinary connection, or hidden. The traveler does not know they may have to collect their bags and check in again.
+- A connection time computed by subtracting two wall-clock times is wrong on a night when the clocks change, and an overnight connection is the case most likely to cross it.
+- Warnings that rely on colour alone are invisible to some travelers.
+
+## State of the art
+
+- Google Flights shows "2 hr 5 min layover · DXB" with a separate line "Change of airports" and "Overnight layover" in the same row.
+- Skyscanner and Kayak flag a "Self transfer" (Kiwi.com calls it a virtual interlining connection) with a line about collecting bags and checking in again.
+- Minimum connection time (MCT) is per airport and per carrier pair: it is provider data, so a fixed "short" threshold would be wrong. This component marks a connection short only when its time is below the MCT the provider sent.
+
+We read the connection facts from `describeConnection` in `@travel-ui/core` (the connection time uses `Intl` zone offsets, so it is correct across zones and DST; see ADR 0007) and render the time with the `Duration` atom and the airport with `LocationCode`.
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="ConnectionInfo" />
+
+Files added: `ConnectionInfo.tsx`, `ConnectionInfo.css`, the atoms it composes, `Duration.tsx` and `LocationCode.tsx` (with their CSS, see ADR 0004), and optionally `ConnectionInfo.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). It needs nothing else: no carrier logo and no assets. The package name is a working name; see ADR 0004.
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `ConnectionInfo`.
+
+<CopyPrompt prompt={prompt} name="ConnectionInfo" />
+
+## States gallery
+
+### Plain connection
+
+No warning: the connection label, the connection time and the connection airport.
+
+<State of={Stories.Default} />
+
+### Overnight connection
+
+<State of={Stories.Overnight} />
+
+### Self-transfer
+
+Separately ticketed Segments. The text says "may": some self-transfers are protected, and the data does not say.
+
+<State of={Stories.SelfTransfer} />
+
+### Airport change
+
+<State of={Stories.AirportChange} />
+
+### Terminal change
+
+<State of={Stories.TerminalChange} />
+
+### Short connection
+
+The 45-minute connection is below the 1-hour minimum connection time the provider sent.
+
+<State of={Stories.ShortConnection} />
+
+### Several warnings at once
+
+<State of={Stories.SelfTransferAirportChange} />
+
+### Unknown connection time
+
+An unknown time zone leaves the connection time out. Nothing else changes.
+
+<State of={Stories.UnknownConnectionTime} />
+
+### Right to left, long translated strings, Japanese, dark
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Japanese} />
+<State of={Stories.Dark} />
+
+## Data contract
+
+`arriving` is the Segment that lands, `departing` the next one, and `connection` the provider's facts for this connection: `leg.connections?.[i]` for the connection between `leg.segments[i]` and `leg.segments[i + 1]`.
+
+<TypeDef names={['Connection', 'Segment']} />
+
+Example fixture, the `arriving` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="arriving" />
+
+```tsx
+<ConnectionInfo arriving={leg.segments[0]} departing={leg.segments[1]} connection={leg.connections?.[0]} />
+```
+
+- Connection time: from the two Place-local times, through `Intl` zone offsets. Left out when a time or zone is invalid or the departure is before the arrival.
+- Airport change: the two airport codes differ (case and spaces ignored). The same airport with two terminals is a terminal change instead.
+- Terminal change: both terminals are present and differ.
+- Overnight: the departure is on a later calendar day than the arrival, in Place-local time. Same rule as `StopsIndicator`.
+- Self-transfer: `connection.selfTransfer` is `true`.
+- Short: the connection time is below `connection.minimumConnectionTime`. Without a minimum nothing is short.
+
+## Accessibility
+
+### Keyboard
+
+No interactive parts: nothing to focus.
+
+### Screen readers
+
+- The summary reads "Connection", the duration spoken in full (`Duration`), then the airport name (`LocationCode`).
+- Each warning is plain text in a list, in a fixed order: self-transfer, airport change, terminal change, overnight, short connection. Overnight and the airport change therefore have an accessible name that is real text.
+- The airport change shows `CDG` and `ORY` with a CSS arrow, and both are `aria-hidden`. A hidden sibling carries the `airportChangeRoute` message ("from Paris Charles de Gaulle to Paris Orly").
+- A warning is never colour alone: each is text with a bold label, and the border is an extra cue. The colour is `--tui-color-warning`; axe checks the contrast in both schemes.
+- There is no live region: nothing changes asynchronously. There is no landmark and no heading: the context (OfferCard, Itinerary) owns them.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this molecule.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the duration text (`Intl.NumberFormat` through `Duration`). An invalid tag falls back to `en`.
+- `messages` has eight entries: `connection`, `airportChange`, `airportChangeRoute` (`{from}`, `{to}`), `terminalChange` (`{from}`, `{to}`), `overnight` (same text as `StopsIndicator`'s), `selfTransfer`, `selfTransferDetail` and `shortConnection`. Each sentence with variables is one template, so a translation can reorder it.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `ConnectionInfo.messages.ts` (`connectionInfoLocales`). No key is plural, so Arabic needs no extra categories.
+- Layout uses logical properties and the same DOM in `rtl`. The arrow between the airport codes is a CSS shape on the inline-end side, so it mirrors by itself. There is no `→` glyph.
+
+## Customization
+
+Tokens read: `--tui-color-text`, `--tui-color-muted`, `--tui-color-warning`, `--tui-font-size-sm`, `--tui-font-weight-semibold`, `--tui-space-1`, `--tui-space-2`. Pass `className` to add your own class to the root `<div>`; every other `<div>` attribute is forwarded.
+
+**Do:** pass the provider's `Connection` facts when you have them, and override `selfTransferDetail` if your product protects the traveler.
+**Don't:** compute the connection time yourself, or decide what "short" means in your own markup: send the provider's minimum connection time instead.
+
+## Limits
+
+- No minimum connection time means no short-connection warning. There is no built-in threshold, because minimum connection time depends on the airport and the carrier pair.
+- Technical stops are not in the data model, so they are not shown.
+- Bag recheck is not in the data model. The self-transfer text says "may" for that reason: it does not claim the bags are not checked through, nor that the traveler is protected.
+- An airport change across a border (BSL and MLH, for example) works: each place uses its own time zone.
+- The connection time is shown as a duration, never as a converted clock time.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. Check `selfTransferDetail` first: it is a claim to the traveler. This does not block Accepted; a native speaker corrects them by editing the messages file.
+
+## Conclusion
+
+Hypothesis accepted. The connection time, the connection airport and every warning come from two Segments and the provider's facts, with no provider branch and no threshold of our own. Known limits: no technical stops, no bag-recheck data, messages pending native review.
