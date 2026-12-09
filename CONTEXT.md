@@ -1,0 +1,18 @@
+# Glossary
+
+Terms used across travel-ui. One meaning per term.
+
+| Term | Meaning |
+|------|---------|
+| **Money** | An amount and its currency, as the provider sent it. The amount is exact; it is never rounded before display. |
+| **Place-local time** | A date and time as read on a clock at the place where it happens (the departure or arrival airport, the hotel). Never converted to the viewer's time zone. |
+| **Day offset** | The number of calendar days between departure and arrival in place-local time, shown as "+1", "+2" or "-1". |
+| **Offer** | One priced, bookable proposal from a provider. It can expire or be repriced. |
+| **Segment** | One flight with one flight number, from takeoff to landing. |
+| **Leg** | A one-way journey from origin to destination, made of one or more segments. A round trip has two legs. |
+| **Connection** | A change of segment within a leg. |
+| **Open-jaw** | A trip whose return leg starts or ends at a different place than the outbound leg. |
+| **Codeshare** | A segment sold under one carrier's flight number and operated by another carrier. |
+| **Traveler type** | Adult, child or infant, as defined by the provider's age rules. |
+| **Provider** | The source of travel data (an airline, GDS, aggregator or bed bank). |
+| **Normalized data model** | The provider-agnostic data shape that components consume. |

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+storybook-static/
+coverage/
+debug-storybook.log
+*.log
+.vitest-attachments/

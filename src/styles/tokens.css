@@ -1,0 +1,15 @@
+/* Design tokens. Override any --tui-* property in your app; un-layered rules win over this layer. */
+@layer travel-ui {
+  :root {
+    --tui-color-text: currentColor;
+    --tui-color-muted: color-mix(in srgb, currentColor 65%, transparent);
+    --tui-color-positive: #12733a;
+    --tui-color-negative: #b3261e;
+    --tui-color-accent: #6d28d9;
+    --tui-space-1: 0.25rem;
+    --tui-space-2: 0.5rem;
+    --tui-space-3: 0.75rem;
+    --tui-radius: 0.5rem;
+    --tui-font-family: inherit;
+  }
+}
