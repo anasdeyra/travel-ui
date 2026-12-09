@@ -1,0 +1,95 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as Stories from './Duration.stories';
+
+<Meta of={Stories} />
+
+# Duration
+
+**Level:** Atom · **Status:** Accepted · **Purpose:** show a flight or leg duration in one compact format per locale.
+
+## Hypothesis
+
+`<Duration>` renders any ISO 8601 flight duration (including 24 hours and more, and unnormalized minutes) in one compact format per locale with a full spoken name. Apps never format durations themselves.
+
+**Result: Accepted.** Every story below passes its `play` test and axe with zero violations.
+
+## Problem
+
+Each app invents its own duration text: "2h 05m", "125 min", "2:05". Providers send ISO 8601 (`PT125M`, `P1DT2H30M`) that is not always normalized. Abbreviations such as "h" and "m" have no accessible name for a screen reader.
+
+## State of the art
+
+- `Intl.DurationFormat` is the platform answer, but it is missing from Node 22 (our CI) and from older browsers. Supporting it would mean two code paths, and CI would test only the fallback.
+- `Intl.NumberFormat` with `style: 'unit'` already formats hours and minutes in every locale, with correct plural forms ("1 hour", "2 hours"; Arabic has six plural categories). `Intl.ListFormat` with `type: 'unit'` joins the parts ("6h 15m", "6 hours, 15 minutes"). Both are available everywhere we target, and give the same output in Node and Chromium.
+- Flight search products show hours only above a day, for example "25 hr 30 min" or "25h 30m", not "1d 1h". We do the same.
+- Providers send ISO 8601 durations. We parse them; we never ask the app to do it.
+
+We use unit `NumberFormat` plus `ListFormat` only. `Intl.DurationFormat` is not needed.
+
+## Playground
+
+<Canvas of={Stories.Default} />
+<Controls />
+
+## Install
+
+```bash
+npx @travel-ui/cli add Duration
+```
+
+Files added: `Duration.tsx` and `Duration.css`. There is no messages file. The package name is a working name (see ADR 0004).
+
+## Copy prompt
+
+[`Duration.prompt.md`](./Duration.prompt.md) is a ready-to-paste prompt for an AI coding agent.
+
+## States gallery
+
+- `MinutesOnly`: `PT45M` renders `45m`.
+- `HoursOnly`: `PT13H` renders `13h`.
+- `UnnormalizedMinutes`: `PT125M` renders `2h 5m`.
+- `LongerThanADay`: `PT26H30M` renders `26h 30m`.
+- `WithDays`: `P1DT2H30M` renders `26h 30m`.
+- `LegTotal`: a Leg total from the shared fixtures.
+- `RTL`, `LongTranslatedStrings`, `Japanese`, `Dark`: locale, direction and scheme.
+
+## Data contract
+
+`value` is an `IsoDuration` from `@travel-ui/core`: an ISO 8601 duration string with optional days, hours, minutes and seconds (`P1DT2H30M15S`). Days fold into hours. Seconds round to the nearest minute. Years, months, weeks, negative values and empty durations (`P`, `PT`) are invalid.
+
+```ts
+const leg = { id: 'leg-one-stop', duration: 'PT23H45M' /* ... */ };
+<Duration value={leg.duration} />
+```
+
+Invalid input renders nothing and never throws: a malformed string is a data bug, not a travel state.
+
+## Accessibility
+
+- The compact text ("6h 15m") is hidden from screen readers with `aria-hidden`, and a sibling with the full text ("6 hours, 15 minutes") uses `.tui-visually-hidden` from `tokens.css`. There is no `aria-label` on a `<span>`.
+- The visible text is wrapped in `<time datetime>` with the provider value.
+- There is no interaction. Contrast follows the inherited text color, in both color schemes.
+
+## Localisation
+
+There is no `messages` prop: every string comes from `Intl`, so the "reference messages" requirement (FR-L2) is satisfied by having none. The component takes `locale` only. Numbering systems and unit names follow the locale tag. Tests compute non-English text through `Intl` rather than hard-coding it, because CLDR output differs between Node versions and browsers.
+
+## Customization
+
+Reads `--tui-font-numeric` only. Add a `className` or any span attribute to style it. Own the source and change the CSS freely.
+
+- Do: pass the provider string unchanged.
+- Don't: build "Xh Ym" by hand, or parse the string yourself.
+
+## Limits
+
+- No roll-up to days: 26 hours stays `26h 30m`.
+- Seconds round to the nearest minute.
+- Years, months and weeks are not supported.
+- No "+1" marker here. A Day offset belongs to `DateTime`.
+- Invalid input renders nothing.
+
+## Conclusion
+
+Accepted. One path (unit `NumberFormat` plus `ListFormat`) gives a compact, localised, spoken-name duration for every provider shape we fixture.
