@@ -1,0 +1,14 @@
+[
+  {
+    "name": "Component library (JS, min+gzip, @travel-ui/core bundled)",
+    "path": "dist/index.js",
+    "limit": "30 kB",
+    "ignore": ["react", "react-dom", "react/jsx-runtime"]
+  },
+  {
+    "name": "@travel-ui/core messages helper",
+    "path": "packages/core/src/index.ts",
+    "import": "{ formatPlural, formatMessage, mergeMessages }",
+    "limit": "1 kB"
+  }
+]
