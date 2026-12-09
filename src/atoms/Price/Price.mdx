@@ -1,0 +1,162 @@
+import { Meta, Canvas, Controls } from '@storybook/addon-docs/blocks';
+import * as Stories from './Price.stories';
+
+<Meta of={Stories} />
+
+# Price
+
+**Status:** Accepted. **Level:** Atom. **Purpose:** show any Normalized `Money` correctly, with an optional previous price, an expired state and a missing-price state.
+
+## Hypothesis
+
+`<Price>` renders any Normalized `Money` (any ISO 4217 currency, any precision the provider sends), a previous price, an expired state and a missing price, in every reference locale and direction. Apps never format money themselves.
+
+**Result: Accepted.** Every story below passes its `play` assertions and axe in light and dark. Known limits are listed at the end.
+
+## Problem
+
+Hand-formatted money is the most common source of wrong prices in travel UIs:
+
+- Wrong decimals: JPY has 0, KWD has 3, most currencies have 2. `toFixed(2)` is wrong for two of those three.
+- Float rounding: `Number("12345678901234567.89")` is not that number.
+- Repriced and promotional offers need a previous price that screen readers can announce.
+- Expired offers and offers with no price yet are normal states, not errors.
+- Locale rules differ: symbol placement, grouping, digits (Arabic), bidirectional marks.
+
+## State of the art
+
+- **`Intl.NumberFormat` v3** accepts a decimal string and formats it exactly, so no float is involved. It knows each currency's minor unit and each locale's rules. This is what `Price` uses (ADR 0002).
+- **ISO 4217 minor units** define the currency's own digit count. `Price` pads to it and never cuts below it.
+- **Travel products** (Google Flights, Booking.com, Airbnb) show the previous price struck through next to the current one. The struck text alone is not announced by screen readers, so `Price` adds a visually hidden "Previous price" prefix.
+- **Design systems** (Shopify Polaris, Adobe Spectrum) format numbers and currency through `Intl`; none of them decides precision for the provider. `Price` follows the same base.
+- **Money libraries** (dinero.js and similar) are built for arithmetic. Travel UIs display provider totals and never add or convert them, so ADR 0002 rejects them.
+
+## Playground
+
+<Canvas of={Stories.Default} />
+<Controls of={Stories.Default} />
+
+## Install
+
+```bash
+npx @travel-ui/cli add Price
+```
+
+The package name is a working name (ADR 0004). Files added to your project: `Price.tsx`, `Price.css`, and optionally `Price.messages.ts` (fr, de, ar, ja reference messages). The shared formatter comes from `@travel-ui/core`.
+
+## Copy prompt
+
+[`Price.prompt.md`](./Price.prompt.md) gives an AI coding agent everything needed to install and use this component. A copy button arrives in Sprint 4.
+
+## States
+
+### Default
+
+<Canvas of={Stories.Default} />
+
+### JPY: no minor unit
+
+<Canvas of={Stories.JPY} />
+
+### JPY padded by the provider (`"12000.00"`)
+
+<Canvas of={Stories.JPYPaddedAmount} />
+
+### KWD: three decimals
+
+<Canvas of={Stories.KWD} />
+
+### Repriced or promotional: previous price
+
+<Canvas of={Stories.Repriced} />
+
+### Expired
+
+<Canvas of={Stories.Expired} />
+
+### No price yet
+
+<Canvas of={Stories.Unavailable} />
+
+### Refund (negative)
+
+<Canvas of={Stories.Refund} />
+
+### Zero
+
+<Canvas of={Stories.Zero} />
+
+### Large amount
+
+<Canvas of={Stories.LargeAmount} />
+
+### RTL (Arabic)
+
+<Canvas of={Stories.RTL} />
+
+### Long translated strings (German)
+
+<Canvas of={Stories.LongTranslatedStrings} />
+
+### Dark
+
+<Canvas of={Stories.Dark} />
+
+## Data contract
+
+`Price` consumes `Money` from `@travel-ui/core`, exactly as the provider sent it:
+
+```ts
+{ amount: '1234.50', currency: 'EUR' }
+```
+
+- `amount` is a plain decimal string matching `-?\d+(\.\d+)?`. It goes to `Intl` as a string, never as a number.
+- Precision rule: the amount is padded to the currency's minor unit, and extra significant decimals are kept. `JPY "12000.00"` renders `¥12,000`, `EUR "1234.5"` renders `€1,234.50`, `EUR "10.005"` renders `€10.005`. `Price` never rounds a digit the provider sent.
+- `value: undefined` means "no price yet". An invalid `amount` or `currency` renders the same "Price unavailable" text and never throws. An invalid `previous` is omitted.
+- A `previous` in another currency than `value` is rendered as sent. `Price` never converts (ADR 0002).
+- Zero renders as a normal price (`€0.00`). A "Free" or "Included" label depends on context (a seat, a bag) and belongs to the component that knows the context.
+
+## Accessibility
+
+`Price` has no interaction, so it has no keyboard behavior.
+
+- The previous price is a struck-through `<s>`, which screen readers do not announce. A visually hidden "Previous price" prefix gives it a name.
+- "Expired" is visible text, not color alone. Muted color is a second cue.
+- "Price unavailable" is plain text in the flow.
+- Contrast is checked by axe in light and dark (the `Dark` story).
+- Known limit: screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this atom.
+
+## Localisation
+
+`locale` (BCP 47, default `en`) drives `Intl.NumberFormat`. An invalid tag falls back to `en`.
+
+| Key | `en` default |
+|-----|--------------|
+| `unavailable` | Price unavailable |
+| `previous` | Previous price |
+| `expired` | Expired |
+
+Override any key with `messages={{ expired: 'Offer ended' }}`; the others keep their default. Reference sets for `fr`, `de`, `ar` and `ja` are in `Price.messages.ts` (opt-in, not part of the atom's size). **These four sets are machine-drafted and need review by a native speaker.**
+
+Arabic output contains bidirectional control characters. Compare strings by calling the same `Intl` function, never by typing the expected text.
+
+## Customization
+
+Tokens read: `--tui-color-text`, `--tui-color-muted`, `--tui-font-weight-semibold`, `--tui-font-size-sm`, `--tui-space-2`, `--tui-font-numeric`. Pass `className` or any `<span>` attribute to the root. Classes: `tui-price`, `tui-price__previous`, `tui-price__value`, `tui-price__expired`, `tui-price--unavailable`.
+
+**Do:** pass the provider's `Money` unchanged.
+
+**Don't:** call `Number(amount)` or `toFixed`, sum `Money` values in the UI, or build the string `"€" + amount`.
+
+## Limits
+
+- No tax or fee labels. A price breakdown belongs to `PriceBreakdown`, which owns taxes (Sprint 6).
+- No animation on repricing and no live-region announcement. The animated change is `OfferCard`'s job.
+- No currency conversion and no comparison between `value` and `previous`.
+- A `previous` price is shown for both promotions and repricing; the model has no separate promo concept.
+- Translations are machine-drafted and pending native review.
+- Visual regression baselines need human approval in Chromatic.
+
+## Conclusion
+
+Hypothesis **Accepted**. `Price` renders every `Money` variant in the fixtures (EUR, JPY, KWD, negative, zero, large, padded) plus previous, expired and missing states, in five locales and both directions, with zero axe violations and no provider-specific branch.
