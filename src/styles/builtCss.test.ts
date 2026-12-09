@@ -12,7 +12,7 @@ const tokens = readFileSync(fileURLToPath(new URL('./tokens.css', import.meta.ur
 // Tokens that declare light-dark() in source.
 const colorTokens = [...tokens.matchAll(/(--tui-color-[\w-]+):\s*light-dark\(/g)].map((m) => m[1]!);
 
-describe.skipIf(!existsSync(dist) && !process.env['CI'])('built CSS colour tokens', () => {
+describe.skipIf(!existsSync(dist) && !process.env['REQUIRE_DIST'])('built CSS colour tokens', () => {
   const css = existsSync(dist) ? readFileSync(dist, 'utf8') : '';
 
   it('has no lightningcss light-dark rewrite', () => {

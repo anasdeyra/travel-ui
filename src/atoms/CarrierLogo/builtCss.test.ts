@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 // dist/; in CI (CI set) a missing dist fails instead of skipping.
 const file = fileURLToPath(new URL('../../../dist/travel-ui.css', import.meta.url));
 
-describe.skipIf(!existsSync(file) && !process.env['CI'])('built CSS scheme probe', () => {
+describe.skipIf(!existsSync(file) && !process.env['REQUIRE_DIST'])('built CSS scheme probe', () => {
   const css = existsSync(file) ? readFileSync(file, 'utf8') : '';
 
   it('keeps native light-dark() for --tui-carrier-logo-scheme', () => {

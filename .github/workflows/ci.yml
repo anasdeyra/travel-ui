@@ -37,7 +37,8 @@ jobs:
       - run: npm run test:dark
       - run: npm run build
       # The built CSS must keep native light-dark() for every colour token and the CarrierLogo probe (ADR 0005).
-      - run: npx vitest run --project unit src/styles/builtCss.test.ts src/atoms/CarrierLogo/builtCss.test.ts
+      # REQUIRE_DIST=1: a missing dist fails these tests instead of skipping them.
+      - run: REQUIRE_DIST=1 npx vitest run --project unit src/styles/builtCss.test.ts src/atoms/CarrierLogo/builtCss.test.ts
       - run: npm run size
 
   deploy-storybook:
