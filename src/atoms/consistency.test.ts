@@ -23,6 +23,7 @@ const SECTIONS = [
   'State of the art',
   'Playground',
   'Install',
+  'Copy code',
   'Copy prompt',
   'States gallery',
   'Data contract',
@@ -85,6 +86,11 @@ const storyBlock = (stories: string, name: string) => {
 };
 
 const statusOf = (mdx: string) => STATUS_RE.exec(mdx)?.[1];
+const statusTag = (status: string) =>
+  status === 'Accepted' || status === 'Rejected' ? `status:${status.toLowerCase()}` : 'status:in-progress';
+const withoutFences = (mdx: string) => mdx.replace(/^```[\s\S]*?^```$/gm, '');
+/** Names of the model types and interfaces `<TypeDef>` can show. */
+const modelTypes = [...read('packages/core/src/model.ts').matchAll(/^export (?:interface|type) (\w+)/gm)].map((m) => m[1]!);
 const inventoryStatus = (status: string) =>
   status === 'Accepted' || status === 'Rejected' ? status : 'In progress';
 
@@ -184,6 +190,92 @@ describe.each(atoms)('%s', (atom) => {
         }
       }
     }
+  });
+
+  // FR-P1..P11 on the page (docs/SRD.md section 7.3). The MDX is the page, so these read it as text.
+  describe('docs page template', () => {
+    const stories = read(file('stories.tsx'));
+    const playgroundStory = /<Canvas of=\{Stories\.(\w+)\} sourceState="none" \/>/.exec(section(mdx, 'Playground'))?.[1];
+
+    it('FR-P1: header with name, status badge, canonical status line and a hypothesis result', () => {
+      expect(/^# (.+)$/m.exec(withoutFences(mdx))?.[1]).toBe(atom);
+      expect(mdx).toContain('<StatusBadge of={Stories} />');
+      expect(section(mdx, 'Hypothesis')).toContain('**Result:');
+      const metaTags = /preview\.meta\(\{[\s\S]*?\n  tags: \[([^\]]*)\]/.exec(stories)?.[1] ?? '';
+      const statuses = [...metaTags.matchAll(/'(status:[^']+)'/g)].map((m) => m[1]);
+      expect(statuses, 'stories meta needs exactly one status:* tag').toEqual([statusTag(statusOf(mdx) ?? '')]);
+    });
+
+    it('FR-P2: the playground renders a story with its controls, and without Storybook\'s own copy button', () => {
+      const playground = section(mdx, 'Playground');
+      expect(playgroundStory, '<Canvas of={Stories.X} sourceState="none" />').toBeDefined();
+      expect(playground).toContain('<Controls');
+    });
+
+    it('FR-P3: install block', () => {
+      expect(section(mdx, 'Install')).toContain(`<Install name="${atom}" />`);
+    });
+
+    it('FR-P4: copy code for the playground story', () => {
+      expect(section(mdx, 'Copy code')).toContain(`<CopyCode of={Stories.${playgroundStory}} />`);
+    });
+
+    it('FR-P5: copy prompt from the prompt file, and no Markdown link to it', () => {
+      expect(mdx).toContain(`import prompt from './${atom}.prompt.md?raw';`);
+      expect(section(mdx, 'Copy prompt')).toContain('<CopyPrompt');
+      expect(mdx).not.toMatch(/\.prompt\.md\)/);
+    });
+
+    it('FR-P6: every story is a live <State> in the gallery', () => {
+      const exports = [...stories.matchAll(/^export const (\w+) =/gm)].map((m) => m[1]!);
+      expect(exports.length).toBeGreaterThan(0);
+      const gallery = section(mdx, 'States gallery');
+      expect(exports.filter((name) => !gallery.includes(`<State of={Stories.${name}} />`))).toEqual([]);
+    });
+
+    it('FR-P7: data contract shows model types from source and an example fixture', () => {
+      const contract = section(mdx, 'Data contract');
+      const names = [...(/<TypeDef names=\{\[([^\]]*)\]\}/.exec(contract)?.[1] ?? '').matchAll(/'(\w+)'/g)].map((m) => m[1]!);
+      expect(names.length, '<TypeDef names={[...]} />').toBeGreaterThan(0);
+      expect(names.filter((name) => !modelTypes.includes(name))).toEqual([]);
+      expect(contract).toMatch(/<Fixture of=\{Stories\.\w+\}/);
+    });
+
+    it('FR-P8, FR-A5: accessibility has keyboard, screen readers and known limits, in that order', () => {
+      const subs = [...section(mdx, 'Accessibility').matchAll(/^### (.+)$/gm)].map((m) => m[1]);
+      expect(subs).toEqual(['Keyboard', 'Screen readers', 'Known limits']);
+    });
+
+    it('FR-P9: localisation says which values use Intl', () => {
+      expect(section(mdx, 'Localisation')).toMatch(/\bIntl\b/);
+    });
+
+    it('FR-P10: customization lists every token the CSS reads, with do and don\'t', () => {
+      const customization = section(mdx, 'Customization');
+      const tokens = [...new Set([...read(file('css')).matchAll(/var\((--tui-[\w-]+)/g)].map((m) => m[1]!))];
+      expect(tokens.filter((t) => !customization.includes(t)), 'tokens read by the CSS but not documented').toEqual([]);
+      expect(customization).toContain('Do:');
+      expect(customization).toContain("Don't:");
+    });
+
+    it('FR-P11: limits lists at least one limit', () => {
+      expect(section(mdx, 'Limits')).toMatch(/^- /m);
+    });
+
+    it('has no leftover "copy button comes in Sprint 4" text', () => {
+      expect(mdx).not.toMatch(/Sprint 4|copy button (comes|arrives)/i);
+    });
+
+    // MDX reads a bare `{x}` as a JavaScript expression: BaggageAllowance threw "weight is not defined" when the
+    // built docs page rendered. In prose, braces belong inside code spans.
+    it('has no bare braces in prose (MDX would evaluate them)', () => {
+      const prose = withoutFences(mdx)
+        .split('\n')
+        .filter((line) => !/^(<[A-Z]|import )/.test(line))
+        .join('\n')
+        .replace(/`[^`\n]*`/g, '');
+      expect(prose.match(/[{}]/g) ?? []).toEqual([]);
+    });
   });
 
   it.skipIf(!hasMessages)('documents every messages key in the prompt and the Localisation section', () => {

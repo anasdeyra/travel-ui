@@ -1,10 +1,14 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './LocationCode.prompt.md?raw';
 import * as Stories from './LocationCode.stories';
 
 <Meta of={Stories} />
 
 # LocationCode
+
+<StatusBadge of={Stories} />
 
 **Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show an IATA code with a spoken name.
 
@@ -28,34 +32,84 @@ We reuse that pattern: visible code `aria-hidden`, spoken name in `.tui-visually
 
 ## Playground
 
-<Canvas of={Stories.Default} />
-<Controls />
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
 
 ## Install
 
-```bash
-npx @travel-ui/cli add LocationCode
-```
+<Install name="LocationCode" />
 
 Files added: `LocationCode.tsx` and `LocationCode.css`. There is no messages file: airport names are data. The package name is a working name (see ADR 0004).
 
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
 ## Copy prompt
 
-[`LocationCode.prompt.md`](./LocationCode.prompt.md) is a ready-to-paste prompt for an AI coding agent.
+Paste this prompt into an AI coding agent to install and use `LocationCode`.
+
+<CopyPrompt prompt={prompt} name="LocationCode" />
 
 ## States gallery
 
-- `CityOnly`: no airport name, the city is spoken.
-- `CodeOnly`: neither, the code is spelled "C D G".
-- `LowercaseInput`: `' cdg '` shows `CDG`.
-- `CityCode`: `PAR` is a valid city code.
-- `LongLocationName`: a long airport name stays out of the layout (it is hidden text).
-- `InvalidRendersNothing`: a blank code renders nothing.
-- `RTL`, `Dark`: direction and scheme.
+### Default
+
+<State of={Stories.Default} />
+
+### City only
+
+No airport name: the city is spoken.
+
+<State of={Stories.CityOnly} />
+
+### Code only
+
+Neither a name nor a city: the code is spelled "C D G".
+
+<State of={Stories.CodeOnly} />
+
+### Lowercase input
+
+`' cdg '` shows `CDG`.
+
+<State of={Stories.LowercaseInput} />
+
+### City code
+
+`PAR` is a valid city code.
+
+<State of={Stories.CityCode} />
+
+### Long location name
+
+A long airport name stays out of the layout (it is hidden text).
+
+<State of={Stories.LongLocationName} />
+
+### Invalid renders nothing
+
+A blank code renders nothing.
+
+<State of={Stories.InvalidRendersNothing} />
+
+### Right to left, long translated strings, dark
+
+Direction and scheme. `LongTranslatedStrings` renders a long German airport name from the data.
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Dark} />
 
 ## Data contract
 
 `location` is a `Location` from `@travel-ui/core`. Only `iataCode` is required.
+
+<TypeDef names={['Location']} />
+
+Example fixture, the `location` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="location" />
 
 ```ts
 <LocationCode location={segment.departure.location} />
@@ -65,14 +119,23 @@ Spoken name: `name`, else `cityName`, else the code spelled letter by letter. Th
 
 ## Accessibility
 
+### Keyboard
+
+No interactive parts: nothing to focus. Contrast follows the inherited text colour in both colour schemes.
+
+### Screen readers
+
 - The visible code is `aria-hidden`. A sibling `.tui-visually-hidden` span carries the spoken name. There is no `aria-label` on a `<span>`.
 - The code is spelled letter by letter ("C D G") when no name exists; VoiceOver, NVDA and JAWS read that as letters.
 - `translate="no"` stops page translators from changing the code.
-- There is no interaction and no focus. Contrast follows the inherited text colour in both colour schemes.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this atom.
 
 ## Localisation
 
-There is no built-in text, so there are no `messages` and no `locale` prop. Names come from the data, in the provider's language. The FR-L6 requirement (RTL and long translated strings) applies in part: `RTL` ships, and `LongTranslatedStrings` renders a long German airport name from the data to prove the page does not overflow, because nothing is translated by the atom. The visible code is Latin, stays left-to-right by the bidi algorithm, and never wraps.
+No `Intl` formatting: there is no built-in text, so there are no `messages` and no `locale` prop. Names come from the data, in the provider's language. The FR-L6 requirement (RTL and long translated strings) applies in part: `RTL` ships, and `LongTranslatedStrings` renders a long German airport name from the data to prove the page does not overflow, because nothing is translated by the atom. The visible code is Latin, stays left-to-right by the bidi algorithm, and never wraps.
 
 ## Customization
 

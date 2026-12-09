@@ -9,6 +9,7 @@ import { badgeAvailability } from './fixtures';
 
 const meta = preview.meta({
   title: 'Atoms/AvailabilityBadge',
+  tags: ['status:in-progress'],
   component: AvailabilityBadge,
   args: { locale: 'en', availability: availability.limited3 },
   parameters: { messages: availabilityBadgeLocales },

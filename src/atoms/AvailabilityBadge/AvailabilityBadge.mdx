@@ -1,10 +1,14 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './AvailabilityBadge.prompt.md?raw';
 import * as Stories from './AvailabilityBadge.stories';
 
 <Meta of={Stories} />
 
 # AvailabilityBadge
+
+<StatusBadge of={Stories} />
 
 **Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show the availability of an offer or a room rate as a text label.
 
@@ -30,56 +34,73 @@ The nouns differ per product ("seats", "rooms", "left"), so the default wording 
 
 ## Playground
 
-<Canvas of={Stories.Limited} />
+<Canvas of={Stories.Limited} sourceState="none" />
 <Controls of={Stories.Limited} />
 
 ## Install
 
-```bash
-npx @travel-ui/cli add AvailabilityBadge
-```
+<Install name="AvailabilityBadge" />
 
 Files added: `AvailabilityBadge.tsx`, `AvailabilityBadge.css` and optionally `AvailabilityBadge.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). The package name is a working name; see ADR 0004.
 
+## Copy code
+
+<CopyCode of={Stories.Limited} />
+
 ## Copy prompt
 
-[AvailabilityBadge.prompt.md](https://github.com/anasdeyra/travel-ui/blob/main/src/atoms/AvailabilityBadge/AvailabilityBadge.prompt.md) is the prompt to paste into an AI assistant.
+Paste this prompt into an AI coding agent to install and use `AvailabilityBadge`.
+
+<CopyPrompt prompt={prompt} name="AvailabilityBadge" />
 
 ## States gallery
 
 ### Available, limited, on request, sold out
 
-<Canvas of={Stories.Available} />
-<Canvas of={Stories.Limited} />
-<Canvas of={Stories.LimitedOne} />
-<Canvas of={Stories.OnRequest} />
-<Canvas of={Stories.SoldOut} />
+<State of={Stories.Available} />
+<State of={Stories.Limited} />
+<State of={Stories.LimitedOne} />
+<State of={Stories.OnRequest} />
+<State of={Stories.SoldOut} />
 
 ### Count that cannot be shown
 
 A `limited` status with a count that is zero or not a whole number shows a label with no number.
 
-<Canvas of={Stories.LimitedZeroCount} />
-<Canvas of={Stories.LimitedFractionalCount} />
+<State of={Stories.LimitedZeroCount} />
+<State of={Stories.LimitedFractionalCount} />
+
+### Missing availability
+
+Missing data at runtime renders nothing and never throws.
+
+<State of={Stories.MissingAvailability} />
 
 ### Motion
 
-<Canvas of={Stories.ColourTransition} />
-<Canvas of={Stories.ReducedMotion} />
+<State of={Stories.ColourTransition} />
+<State of={Stories.ReducedMotion} />
 
 ### Right to left, long translated strings, French, Japanese, dark
 
-<Canvas of={Stories.RTL} />
-<Canvas of={Stories.RTLTwo} />
-<Canvas of={Stories.RTLMany} />
-<Canvas of={Stories.LongTranslatedStrings} />
-<Canvas of={Stories.French} />
-<Canvas of={Stories.Japanese} />
-<Canvas of={Stories.Dark} />
+<State of={Stories.RTL} />
+<State of={Stories.RTLTwo} />
+<State of={Stories.RTLMany} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.French} />
+<State of={Stories.Japanese} />
+<State of={Stories.JapaneseEleven} />
+<State of={Stories.Dark} />
 
 ## Data contract
 
 `availability` is an `Availability` from `@travel-ui/core`, exactly as it is on the Offer or room rate.
+
+<TypeDef names={['Availability']} />
+
+Example fixture, the `availability` prop of the `Limited` story:
+
+<Fixture of={Stories.Limited} arg="availability" />
 
 ```ts
 <AvailabilityBadge availability={offer.availability} />
@@ -91,14 +112,23 @@ A `limited` status with a count that is zero or not a whole number shows a label
 
 ## Accessibility
 
+### Keyboard
+
+No interactive parts: nothing to focus.
+
+### Screen readers
+
 - The label is visible text and is the accessible name: no `aria-label`, no role, no hidden text.
 - The status is never signalled by colour alone (WCAG 1.4.1). Colours are `--tui-color-positive`, `--tui-color-warning`, `--tui-color-negative` and `--tui-color-muted`; axe checks the contrast in both schemes.
+
+### Known limits
+
 - The badge is not a live region. An app that changes availability on the page announces it in its own polite region (FR-A3 belongs to the card or list that holds many badges).
-- No interaction, no focus.
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this atom.
 
 ## Localisation
 
-- `locale` (BCP 47, default `en`) drives the plural category of the remaining count. An invalid tag falls back to `en`.
+- `locale` (BCP 47, default `en`) drives the plural category of the remaining count (`Intl.PluralRules`, through `formatPlural`). An invalid tag falls back to `en`.
 - `messages` has five entries: `available`, `limited` (plural with `{count}`), `limitedUnknown`, `onRequest` and `soldOut`. Defaults (`en`): `Available`, `Only {count} left`, `Limited availability`, `On request`, `Sold out`.
 - Reference messages for `fr`, `de`, `ar` and `ja` are in `AvailabilityBadge.messages.ts` (`availabilityBadgeLocales`). Arabic defines all six plural categories; Japanese only `other`.
 - Layout uses logical properties and the same DOM in `rtl`.

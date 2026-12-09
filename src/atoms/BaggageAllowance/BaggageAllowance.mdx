@@ -1,10 +1,14 @@
 import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './BaggageAllowance.prompt.md?raw';
 import * as Stories from './BaggageAllowance.stories';
 
 <Meta of={Stories} />
 
 # BaggageAllowance
+
+<StatusBadge of={Stories} />
 
 **Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show the carry-on and checked bags of one baggage allowance, and say so when the provider sent no data.
 
@@ -32,57 +36,70 @@ We use `formatPlural` from `@travel-ui/core` for the count and `Intl.NumberForma
 
 ## Playground
 
-<Canvas of={Stories.Default} />
+<Canvas of={Stories.Default} sourceState="none" />
 <Controls of={Stories.Default} />
 
 ## Install
 
-```bash
-npx @travel-ui/cli add BaggageAllowance
-```
+<Install name="BaggageAllowance" />
 
 Files added: `BaggageAllowance.tsx`, `BaggageAllowance.css`, and optionally `BaggageAllowance.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). The package name is a working name; see ADR 0004.
 
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
 ## Copy prompt
 
-[BaggageAllowance.prompt.md](https://github.com/anasdeyra/travel-ui/blob/main/src/atoms/BaggageAllowance/BaggageAllowance.prompt.md) is the prompt to paste into an AI assistant.
+Paste this prompt into an AI coding agent to install and use `BaggageAllowance`.
+
+<CopyPrompt prompt={prompt} name="BaggageAllowance" />
 
 ## States gallery
 
 ### Included bags
 
-<Canvas of={Stories.Default} />
-<Canvas of={Stories.TwoCheckedPounds} />
-<Canvas of={Stories.CarryOnOnly} />
-<Canvas of={Stories.PerSegment} />
-<Canvas of={Stories.InfantAllowance} />
+<State of={Stories.Default} />
+<State of={Stories.TwoCheckedPounds} />
+<State of={Stories.CarryOnOnly} />
+<State of={Stories.PerSegment} />
+<State of={Stories.InfantAllowance} />
 
 ### None included, and not specified
 
 "None included" and "not specified" are different sentences. Both are muted; the words carry the difference.
 
-<Canvas of={Stories.NothingIncluded} />
-<Canvas of={Stories.CheckedNotSpecified} />
-<Canvas of={Stories.NothingSpecified} />
+<State of={Stories.NothingIncluded} />
+<State of={Stories.CheckedNotSpecified} />
+<State of={Stories.NothingSpecified} />
 
 ### Provider data the model should not contain
 
-A negative piece count is shown as "not specified". A zero weight is left out. A fractional weight is shown as sent.
+A negative piece count is shown as "not specified". A zero weight is left out. A fractional weight is shown as sent, with no rounding. A weight unit the model does not know leaves the weight out and the pieces still show. A missing allowance renders nothing.
 
-<Canvas of={Stories.NegativeQuantity} />
-<Canvas of={Stories.ZeroWeight} />
-<Canvas of={Stories.FractionalWeight} />
+<State of={Stories.NegativeQuantity} />
+<State of={Stories.ZeroWeight} />
+<State of={Stories.FractionalWeight} />
+<State of={Stories.PreciseWeight} />
+<State of={Stories.BadUnit} />
+<State of={Stories.MissingAllowance} />
 
 ### Right to left, long translated strings, Japanese, dark
 
-<Canvas of={Stories.RTL} />
-<Canvas of={Stories.LongTranslatedStrings} />
-<Canvas of={Stories.Japanese} />
-<Canvas of={Stories.Dark} />
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Japanese} />
+<State of={Stories.Dark} />
 
 ## Data contract
 
 `allowance` is one `BaggageAllowance` from `@travel-ui/core`: an element of `FlightOffer.baggage`, which is an array. A molecule maps over the array.
+
+<TypeDef names={['BaggageAllowance', 'BagQuantity']} />
+
+Example fixture, the `allowance` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="allowance" />
 
 ```tsx
 {offer.baggage?.map((a, i) => <BaggageAllowance key={i} allowance={a} />)}
@@ -96,15 +113,24 @@ A negative piece count is shown as "not specified". A zero weight is left out. A
 
 ## Accessibility
 
+### Keyboard
+
+No interactive parts: nothing to focus, and no motion.
+
+### Screen readers
+
 - All text is visible text. The root is a `<ul role="list">` with two `<li>`, carry-on first. The `role` restores list semantics in Safari, which drops them when `list-style` is `none`.
 - "None included" and "not specified" are muted text, never colour alone: the words differ. Muted on the surface tokens is above 4.5:1 in both schemes (checked by axe and the contrast audit).
-- No interaction, no focus, no motion.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this atom.
 
 ## Localisation
 
-- `locale` (BCP 47, default `en`) drives the plural category, the number format and the weight unit. An invalid tag falls back to `en`.
+- `locale` (BCP 47, default `en`) drives the plural category (`Intl.PluralRules`), the number format and the weight unit (`Intl.NumberFormat`). An invalid tag falls back to `en`.
 - `messages` has six entries: `carryOn`, `carryOnWithWeight`, `checked`, `checkedWithWeight` (plural messages with `{count}`; the `WithWeight` ones also take `{weight}`; `'=0'` is the "none included" sentence) and `carryOnUnknown`, `checkedUnknown` (plain strings).
-- `{weight}` is already formatted with its unit by `Intl.NumberFormat` (`unitDisplay: 'short'`). Write a whole sentence per locale: word order differs (`ja`: "up to {weight}" comes first or last).
+- `{weight}` is already formatted with its unit by `Intl.NumberFormat` (`unitDisplay: 'short'`). Write a whole sentence per locale: word order differs (`ja`: `up to {weight}` comes first or last).
 - English defaults: `No carry-on bag` / `{count} carry-on bag` / `{count} carry-on bags`, `{count} carry-on bag, up to {weight}` / `{count} carry-on bags, up to {weight} each`, the same for checked bags, `Carry-on bag not specified`, `Checked bags not specified`.
 - Reference messages for `fr`, `de`, `ar` and `ja` are in `BaggageAllowance.messages.ts` (`baggageAllowanceLocales`). Arabic defines all six plural categories for each plural message.
 - Layout uses logical properties and the same DOM in `rtl`.
