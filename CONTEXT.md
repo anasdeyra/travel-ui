@@ -18,4 +18,8 @@ Terms used across travel-ui. One meaning per term.
 | **Normalized data model** | The provider-agnostic data shape that components consume. |
 | **Fare brand** | A named fare package sold by a carrier (for example "Light", "Classic", "Flex") that bundles baggage, change and refund rules. |
 | **Baggage allowance** | The carry-on and checked bags included in an offer, per traveler and per segment or leg. |
+| **Registry** | The component source files plus their install metadata, installed into a consumer's project by the CLI. |
+| **Shared package** | `@travel-ui/core` (working name): types and helpers that consumers get through npm and that are not copied into their project. |
+| **Message set** | A component's typed `messages` keys with their English defaults. |
+| **Reference locale** | One of the locales every component ships messages for: `en`, `fr`, `de`, `ar`, `ja`. |
 | **Availability** | Whether an offer or room can be booked now: available, limited (a known number left), on request, or sold out. |

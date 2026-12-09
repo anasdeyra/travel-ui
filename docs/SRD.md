@@ -12,6 +12,8 @@ The PRD says what travel-ui is and why. This SRD says what v1 must do, in testab
 1. **The v1 component set:** 20 travel-specific components, each accessible, localizable and animated by default.
 2. **The documentation site:** an intuitive, interactive public site where every component has live demos, copyable code, a copyable AI prompt and complete docs.
 
+Repo layout: npm workspaces (`packages/core`, `packages/cli`) from Sprint 0; components stay in `src/` (ADR 0004).
+
 Out of scope for v1: everything in PRD §3 (non-goals), a translated docs site, and the dedicated docs web app (phase 2, §6.2).
 
 ### Requirement keywords
@@ -161,7 +163,7 @@ Every component page must contain, in this order:
 |----|---------|---------|
 | FR-P1 | Header | Name, one-line purpose, level, status badge, hypothesis with its Accepted/Rejected result. |
 | FR-P2 | Live playground | The `Default` story with controls for every prop. Controls change the demo instantly. |
-| FR-P3 | Install | The registry command (`npx travel-ui add <name>`) with a copy button, and the files it adds. |
+| FR-P3 | Install | The registry command (`npx @travel-ui/cli add <name>`, working name, see ADR 0004) with a copy button, and the files it adds. |
 | FR-P4 | Copy code | Usage source for the current story, updated from the controls, with a copy button. |
 | FR-P5 | Copy prompt | A ready prompt for an AI coding agent, with a copy button (§7.4). |
 | FR-P6 | States gallery | Every data-condition story (`Expired`, `SoldOut`, `RTL`, ...) rendered live, each with its own copy-code button. |
@@ -200,10 +202,10 @@ v1 ships when all of the following are true:
 3. Every component page has the sections FR-P1 to FR-P11.
 4. The site is live on GitHub Pages with the FR-D4 toolbar, `llms.txt` and `llms-full.txt`.
 5. Size budgets (NFR-1) are met in CI.
-6. The registry CLI and the shared npm packages (utilities, types, CLI) are published, and `npx travel-ui add <name>` installs a component into a clean Vite project and a clean Next.js project (PRD §5).
+6. The registry CLI and the shared npm packages (`@travel-ui/core`, `@travel-ui/cli`; working names, see [ADR 0004](./adr/0004-package-and-registry-layout.md)) are published, and `npx <cli> add <name>` installs a component into a clean Vite project and a clean Next.js project (PRD §5).
 
 ## 10. Open questions
 
-1. Registry CLI scope: PRD §6.1 defines responsibilities, but not the command set (`add`, `diff`, `update`) or how `npx travel-ui add` resolves the install directory. Needs its own spec before FR-P3 can be built.
+1. ~~Registry CLI scope.~~ Decided: see [CLI spec](./CLI.md) and [ADR 0004](./adr/0004-package-and-registry-layout.md).
 2. ~~Logo source for `CarrierLogo`.~~ Decided: Soaring Symbols SVGs, bundled, with its disclaimer shown on the component page. Trademark risk recorded in ADR 0005 (Sprint 2).
 3. Phase 2 framework (Vite SPA, Astro or Next.js): decide when phase 2 starts.

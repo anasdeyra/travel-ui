@@ -26,7 +26,7 @@ Nothing else can start cleanly until these exist.
 | Shared `messages` and `Intl.PluralRules` helper, so every component gets `locale` and `messages` the same way. | FR-L1, FR-L2, FR-L4 |
 | Storybook toolbar: locale, direction, color scheme, reduced motion. | FR-D4 |
 | CI additions: size-budget check and GitHub Pages deploy of Storybook from `main`, after the test gate. | NFR-1, FR-D7 |
-| ADR 0004: package and registry layout (CLI and shared packages are in v1). | PRD §6.1 |
+| ADR 0004: package and registry layout; npm workspaces with `packages/core` and a `packages/cli` stub from Sprint 0. | PRD §6.1 |
 | Spec for the registry CLI commands and install-directory resolution (see decision D2). Document only, no code. | SRD §10.1 |
 
 **Exit:** a story in light/dark, LTR/RTL, reduced motion renders from tokens; CI deploys a (nearly empty) site; ADR 0004 and the CLI spec are written.
@@ -81,9 +81,9 @@ Built now, with 9 real components to test it on, so molecules and organisms land
 
 ## Sprint 7: Registry CLI (L)
 
-Moved after the molecules so the component dependency graph is real. Implements the SRD §10.1 spec: `add`, `diff`, `update`, install-directory choice, per-component dependency metadata (FR-C4), no silent overwrite of consumer edits (PRD §6.1).
+Moved after the molecules so the component dependency graph is real. Implements the CLI in the existing `packages/cli` stub, following [CLI.md](./CLI.md): `add`, `diff`, `update`, install-directory choice, per-component dependency metadata (FR-C4), no silent overwrite of consumer edits (PRD §6.1).
 
-**Exit:** in a clean Vite and a clean Next.js project, `npx travel-ui add Price` renders a component in under 5 minutes with no config change (PRD §5); `add OfferCard` pulls in only what it composes.
+**Exit:** in a clean Vite and a clean Next.js project, `npx @travel-ui/cli add Price` (working name, see ADR 0004) renders a component in under 5 minutes with no config change (PRD §5); `add OfferCard` pulls in only what it composes.
 
 ## Sprint 8: ResultsList (L)
 
@@ -113,6 +113,7 @@ Origin and destination, date grid, Traveler counts, round-trip and Open-jaw. Lar
 | Browser fallbacks checked (`linear()`, `light-dark()`) in last-two-versions Chrome, Edge, Firefox, Safari, iOS Safari. | NFR-4 |
 | LCP < 2.5 s on first component page. | NFR-3 |
 | Publish the npm packages (shared utilities, types, CLI), tag v1.0.0, update README. | PRD §6.1 |
+| Publish `@travel-ui/core` and the CLI under the decided names. | PRD §6.1, D5 |
 
 **Exit:** every SRD §9 criterion is true. v1 ships. `SeatMap` is the first item of v1.1.
 
@@ -123,9 +124,10 @@ These block or reshape sprints. A recommendation is given for each.
 | ID | Decision | Blocks | Recommendation |
 |----|----------|--------|----------------|
 | D1 | ~~Registry CLI and shared npm package in v1?~~ **Decided: yes.** Added to SRD §9 criterion 6. | | Done |
-| D2 | Registry CLI command set and install-directory resolution. | Sprint 7 | Spec in Sprint 0; `add`, `diff` and `update`, with the directory in a small config file written on first `add`. |
+| D2 | Registry CLI command set and install-directory resolution. **Decided:** `add`, `diff` and `update`, with the directory in `travel-ui.json` written on first `add`. See [CLI.md](./CLI.md). | Sprint 7 | Done |
 | D3 | `CarrierLogo` source. **Decided:** bundle SVGs downloaded from [Soaring Symbols](https://github.com/anhthang/soaring-symbols) into the repo. Keep its disclaimer (logos belong to the airlines, not covered by the MIT licence) in the docs page and the registry entry. | Sprint 2 | Done. Record the trademark risk in ADR 0005. |
 | D4 | Phase 2 docs app framework. | After v1 | Defer, per SRD §10.3. |
+| D5 | npm package names (`@travel-ui/*` are working names; unscoped `travel-ui` is taken). | Sprint 7 | Decide before Sprint 7; check `@travel-ui` org availability on npm. |
 
 ## Risks
 

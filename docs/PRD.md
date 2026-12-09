@@ -117,4 +117,93 @@ This separation preserves the central value of the library: reusable travel-spec
 
 Every current bundler and Node ≥ 20.19 (`require(esm)`) loads ESM. Dual builds cause the dual-package hazard (two copies of React context).
 
-`sideEffects
+`sideEffects` is `false` in `@travel-ui/core`, so bundlers drop unused helpers. Installed component source has no side effects beyond its own CSS import.
+
+### 6.3 Styling (ADR [0001](./adr/0001-plain-css-with-custom-properties.md))
+
+CSS distribution is amended by [ADR 0004](./adr/0004-package-and-registry-layout.md): each component's CSS is copied with the component, and `tokens.css` is copied once. There is no prebuilt stylesheet.
+
+| Option | Lightweight | No friction | Verdict |
+|--------|-------------|-------------|---------|
+| **Plain CSS + custom properties (chosen)** | Zero runtime | One CSS file per component, imported by it; works with any stack | Chosen |
+| Tailwind classes | Zero runtime | Consumer must configure Tailwind to scan our files; clashes with their config; impossible for non-Tailwind apps | Rejected |
+| CSS-in-JS (Emotion, styled-components) | Runtime cost | SSR/RSC setup, extra peer deps | Rejected |
+| Headless (unstyled) | Lightest | Every adopter writes all CSS | Rejected for v1; states would still be re-invented per app |
+| CSS Modules | Zero runtime | Consumer bundler must handle CSS Modules; hashed class names hurt overrides | Rejected; plain prefixed classes are easier to override |
+
+Rules that make plain CSS frictionless:
+
+- All rules live in `@layer travel-ui`, so any un-layered consumer style wins without specificity fights.
+- Class names are prefixed `tui-`. No global element selectors, no CSS reset.
+- Colors, spacing, radii and fonts are `--tui-*` custom properties with fallbacks. Fonts inherit from the host app by default.
+- Logical properties only (`margin-inline-start`, not `margin-left`) so RTL works without a separate stylesheet.
+
+### 6.4 Dates, time zones and money (ADR [0002](./adr/0002-native-intl-no-date-or-money-library.md))
+
+| Option | Size | Correctness | Verdict |
+|--------|------|-------------|---------|
+| **Native `Intl` only (chosen)** | 0 kB | Good for display; locale data from the browser | Chosen |
+| Temporal polyfill | ~50 kB gz | Best for zone math | Rejected until Temporal ships in all target browsers; revisit then |
+| date-fns + date-fns-tz | ~5–15 kB gz used | Good | Rejected: runtime dependency, adds nothing `Intl` lacks for display |
+| dinero.js / currency.js | ~3–10 kB | Good for arithmetic | Rejected: we display money, we do not calculate totals |
+
+Data-contract consequences (derived from real provider shapes, which send local times and decimal strings):
+
+- **Money** is `{ amount: string, currency: string }`. `amount` is a decimal string exactly as providers send it (`"1234.50"`), never a JS float. Formatting uses `Intl.NumberFormat`, which accepts decimal strings without precision loss.
+- **Times are place-local.** A departure is an ISO 8601 local date-time without offset (`"2026-12-24T23:45:00"`) plus the IANA time zone of the place (`"Asia/Dubai"`). We display the place-local time and never convert it to the viewer's zone.
+- **Durations** are ISO 8601 durations (`"PT13H25M"`) or minutes, rendered with `Intl.DurationFormat` where available and a small fallback otherwise.
+
+### 6.5 Build tool
+
+The repository root is the lab: Storybook plus the component source. Its `npm run build` (Vite library mode + vite-plugin-dts) is not published. It exists to type-check the whole library and to measure size budgets.
+
+| Option | Verdict |
+|--------|---------|
+| **Vite library mode + vite-plugin-dts (chosen)** | Same Vite config Storybook uses; gives the bundle that size budgets measure. |
+| tsup | Good `.d.ts`, weak CSS handling. |
+| `tsc` only | Perfect tree-shaking, but CSS needs a copy script. |
+
+### 6.6 Workbench, tests and CI
+
+| Need | Choice | Why |
+|------|--------|-----|
+| Workbench and docs | Storybook 11 (`@storybook/react-vite`) + autodocs + MDX | The lab in the research-driven workflow; MDX holds problem, hypothesis and conclusion. |
+| Interaction tests | `play` functions run by `@storybook/addon-vitest` (Vitest browser mode, Playwright Chromium) | Same stories are docs and tests. |
+| Accessibility | `@storybook/addon-a11y` with `a11y.test: 'error'` | Any axe violation fails the test run. |
+| Visual regression | Chromatic | Built by the Storybook team; diffs reviewed and approved in a UI. Free tier is 5,000 snapshots per month. |
+| Network mocks | MSW (added with the first organism that fetches) | Stories never call real services. |
+| Type safety | TypeScript strict; fixtures typed with component types | A data-model change must break fixtures at compile time. |
+
+### 6.7 React compatibility
+
+- Peer range `^18 || ^19`.
+- Atoms and molecules are pure render functions with no hooks where possible, so they work as React Server Components. Interactive organisms carry `"use client"`.
+- Every component forwards `className` and native HTML attributes to its root element.
+
+### 6.8 Localization
+
+- Every component with built-in text or formatted values takes an optional `locale` prop (BCP 47). The default is `'en'`, so output is deterministic on the server and in the browser. There is no provider, no context and no browser default; consumers pass `locale` explicitly.
+- No i18n library. User-visible fixed strings ("Sold out", "Non-stop") come from an overridable `messages` prop, with English defaults.
+- Plurals go through `Intl.PluralRules` (`formatPlural` in `@travel-ui/core`), never string concatenation.
+- RTL is supported through logical CSS properties and `dir` inheritance. Every component has an `RTL` story.
+
+## 7. Scope and roadmap
+
+The roadmap, with exit criteria per sprint, lives in [docs/SPRINTS.md](./SPRINTS.md). It follows the build order in [CONTRIBUTING.md](../CONTRIBUTING.md): atoms that cause the most bugs first.
+
+## 8. Risks
+
+| Risk | Mitigation |
+|------|------------|
+| Normalized data model does not fit some provider | Hypothesis is rejected and the limit recorded (workflow step 7), not hidden behind a provider branch. |
+| `Intl.DurationFormat` or Temporal not in all target browsers | Small internal fallback for durations; no zone arithmetic needed because times are place-local. |
+| Chromatic free tier exceeded as stories grow | Run Chromatic only on changed stories (TurboSnap); fall back to Playwright screenshots if cost matters. |
+| Consumer CSS resets clash with components | Cascade layer + prefixed classes; a story renders each component under a hostile global reset. |
+| Bundle grows past budget | Mitigated in Sprint 0 (CI size budgets). |
+
+## 9. Open questions
+
+1. Browser support target: decided, see [SRD](./SRD.md) NFR-4 (last two versions of Chrome, Edge, Firefox and Safari, with graceful fallbacks).
+2. Should provider adapters (e.g. Amadeus NDC → normalized model) live in this repo as separate packages later? Still open.
+3. Package name and npm scope for publishing: open. `@travel-ui/core` and `@travel-ui/cli` are working names; decide before Sprint 7 (see [ADR 0004](./adr/0004-package-and-registry-layout.md)).
+4. License: MIT.

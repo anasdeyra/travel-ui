@@ -1,6 +1,6 @@
 # 1. Plain CSS with custom properties, in a cascade layer
 
-- **Status:** Accepted (2026-12-09)
+- **Status:** Accepted (2026-12-09); CSS distribution amended by [ADR 0004](./0004-package-and-registry-layout.md)
 
 ## Context
 
