@@ -1,6 +1,6 @@
 // Lab-only fixtures base for stories and tests. Not part of @travel-ui/core, not emitted in dts.
 // Anonymized: public airport and carrier data only, no personal data. `satisfies` makes a model change break compilation.
-import type { Availability, Carrier, FlightOffer, Leg, Location, Money, RatingValue, Segment, Traveler } from '@travel-ui/core';
+import type { Availability, BaggageAllowance, Carrier, FlightOffer, Leg, Location, Money, RatingValue, Segment, Traveler } from '@travel-ui/core';
 
 export const money = {
   eur: { amount: '1234.50', currency: 'EUR' },
@@ -155,10 +155,32 @@ export const travelers = {
 
 export const availability = {
   available: { status: 'available' },
+  // One per CLDR plural category: en/fr `one`, ar `two`, `few`, `many`.
+  limited1: { status: 'limited', remaining: 1 },
+  limited2: { status: 'limited', remaining: 2 },
   limited3: { status: 'limited', remaining: 3 },
+  limited11: { status: 'limited', remaining: 11 },
   onRequest: { status: 'onRequest' },
   soldOut: { status: 'soldOut' },
 } satisfies Record<string, Availability>;
+
+export const baggage = {
+  standard: { carryOn: { quantity: 1 }, checked: { quantity: 1, maxWeight: { value: 23, unit: 'kg' } } },
+  twoCheckedPounds: { carryOn: { quantity: 1 }, checked: { quantity: 2, maxWeight: { value: 50, unit: 'lb' } } },
+  // Light fare: small cabin bag, no hold bag.
+  carryOnOnly: { carryOn: { quantity: 1, maxWeight: { value: 8, unit: 'kg' } }, checked: { quantity: 0 } },
+  // Basic fare: nothing included.
+  nothingIncluded: { carryOn: { quantity: 0 }, checked: { quantity: 0 } },
+  // Provider sent carry-on data only: checked is unknown, not zero.
+  checkedNotSpecified: { carryOn: { quantity: 1 } },
+  notSpecified: {},
+  infant: { travelerIds: ['trv-3'], carryOn: { quantity: 0 }, checked: { quantity: 1, maxWeight: { value: 10, unit: 'kg' } } },
+  perSegment: {
+    segmentIds: ['seg-cdg-dxb'],
+    carryOn: { quantity: 1, maxWeight: { value: 7, unit: 'kg' } },
+    checked: { quantity: 1, maxWeight: { value: 23, unit: 'kg' } },
+  },
+} satisfies Record<string, BaggageAllowance>;
 
 export const offers = {
   basic: {
@@ -168,7 +190,7 @@ export const offers = {
     legs: [legs.oneStop],
     travelers: travelers.mixed,
     fareBrand: { name: 'Standard', change: 'withFee', refund: 'notAllowed' },
-    baggage: [{ carryOn: { quantity: 1 }, checked: { quantity: 1, maxWeight: { value: 23, unit: 'kg' } } }],
+    baggage: [baggage.standard],
     expiresAt: '2026-12-09T12:00:00Z',
   },
   repriced: {
