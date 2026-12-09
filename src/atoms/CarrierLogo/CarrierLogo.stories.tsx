@@ -2,6 +2,7 @@ import { formatMessage } from '@travel-ui/core';
 import { expect, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
+import { findSpokenNameProblems } from '../../../.storybook/spokenNames';
 import { carriers, segments } from '../../fixtures';
 import { CarrierLogo } from './CarrierLogo';
 import { carrierLogoLocales } from './CarrierLogo.messages';
@@ -174,6 +175,23 @@ export const UnknownCarrierNoName = meta.story({
     await expect(within(canvasElement).getByText('TU')).toHaveAttribute('aria-hidden', 'true');
     await expect(within(canvasElement).getByText('T U')).toHaveClass('tui-visually-hidden');
     await expectOneName(canvasElement, 'T U');
+  },
+});
+
+export const UnknownCarrierWithName = meta.story({
+  args: { carrier: carriers.ul, showName: true },
+  play: async ({ canvasElement }) => {
+    // The visible name is the one spoken name; the code fallback beside it is aria-hidden, like the image alt="".
+    await expect(within(canvasElement).getByText('UL')).toHaveAttribute('aria-hidden', 'true');
+    await expect(within(canvasElement).getByText('SriLankan Airlines')).toHaveClass('tui-carrier-logo__name');
+    await expect(canvasElement.querySelector('.tui-visually-hidden')).toBeNull();
+    await expectOneName(canvasElement, 'SriLankan Airlines');
+    // The accessible-name guard accepts the visible name because the atom declares it (data-tui-name)...
+    await expect(findSpokenNameProblems(root(canvasElement))).toEqual([]);
+    // ...and still rejects visible text that does not declare itself the spoken equivalent.
+    const plain = root(canvasElement).cloneNode(true) as HTMLElement;
+    plain.querySelector('[data-tui-name]')!.removeAttribute('data-tui-name');
+    await expect(findSpokenNameProblems(plain)).toHaveLength(1);
   },
 });
 

@@ -1,6 +1,9 @@
 // Accessible-name guard (FR-A2). Visible text hidden from assistive tech must have a spoken equivalent, and a
 // visually hidden name must not be empty. Runs after every story, in both schemes (see preview.tsx).
 const HIDDEN = '.tui-visually-hidden';
+// A visible name that is also the spoken name of its aria-hidden sibling (CarrierLogo's name next to its code fallback).
+// Opt-in, so unrelated visible text next to an aria-hidden part never counts as its spoken equivalent.
+const SPOKEN = `${HIDDEN}, [data-tui-name]`;
 
 /** Returns one message per problem found under `root`; empty means every visible-only text has a spoken name. */
 export function findSpokenNameProblems(root: Element): string[] {
@@ -15,7 +18,7 @@ export function findSpokenNameProblems(root: Element): string[] {
     if (!el.textContent?.trim()) continue; // decorative (icons, svg)
     if (el.parentElement?.closest('[aria-hidden="true"]')) continue; // covered by its aria-hidden ancestor
     const spoken = Array.from(el.parentElement?.children ?? []).some(
-      (s) => s !== el && s.matches(HIDDEN) && s.textContent?.trim(),
+      (s) => s !== el && s.matches(SPOKEN) && s.getAttribute('aria-hidden') !== 'true' && s.textContent?.trim(),
     );
     const labelled = el.parentElement?.closest('[aria-label], [aria-labelledby]');
     if (!spoken && !labelled) {
