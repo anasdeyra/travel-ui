@@ -1,0 +1,16 @@
+@layer travel-ui {
+  .tui-baggage-allowance {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--tui-space-3);
+    row-gap: var(--tui-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* "None included" and "not specified" are both muted: the words carry the difference. */
+  .tui-baggage-allowance__item:is([data-included='false'], [data-included='unknown']) {
+    color: var(--tui-color-muted);
+  }
+}

@@ -5,7 +5,7 @@ import * as Stories from './Price.stories';
 
 # Price
 
-**Level:** Atom. **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages. **Purpose:** show any Normalized `Money` correctly, with an optional previous price, an expired state and a missing-price state.
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show any Normalized `Money` correctly, with an optional previous price, an expired state and a missing-price state.
 
 ## Hypothesis
 
@@ -48,7 +48,7 @@ The package name is a working name (ADR 0004). Files added to your project: `Pri
 
 [`Price.prompt.md`](./Price.prompt.md) gives an AI coding agent everything needed to install and use this component. A copy button arrives in Sprint 4.
 
-## States
+## States gallery
 
 ### Default
 
@@ -138,7 +138,7 @@ Currency codes are passed through to `Intl` as sent: lowercase codes (`eur`) are
 | `previous` | Previous price |
 | `expired` | Expired |
 
-Override any key with `messages={{ expired: 'Offer ended' }}`; the others keep their default. Reference sets for `fr`, `de`, `ar` and `ja` are in `Price.messages.ts` (opt-in, not part of the atom's size). **These four sets are machine-drafted and need review by a native speaker.**
+Override any key with `messages={{ expired: 'Offer ended' }}`; the others keep their default. Reference sets for `fr`, `de`, `ar` and `ja` are in `Price.messages.ts` (opt-in, not part of the atom's size). **These four sets are drafted by an agent and need review by a native speaker.**
 
 Arabic output contains bidirectional control characters. Compare strings by calling the same `Intl` function, never by typing the expected text.
 
@@ -156,7 +156,7 @@ Tokens read: `--tui-color-text`, `--tui-color-muted`, `--tui-font-weight-semibol
 - No animation on repricing and no live-region announcement. The animated change is `OfferCard`'s job.
 - No currency conversion and no comparison between `value` and `previous`.
 - A `previous` price is shown for both promotions and repricing; the model has no separate promo concept.
-- Translations are machine-drafted and pending native review.
+- Translations are drafted by an agent and have not had native review. This does not block Accepted.
 - Visual regression baselines need human approval in Chromatic.
 
 ## Conclusion

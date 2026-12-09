@@ -42,7 +42,7 @@ interface Money { amount: string; currency: string } // { amount: '1234.50', cur
 
 ## Messages
 
-Keys and English defaults: `unavailable` ("Price unavailable"), `previous` ("Previous price"), `expired` ("Expired"). Reference sets for `fr`, `de`, `ar`, `ja` are in `Price.messages.ts` (machine-drafted, pending native review).
+Keys and English defaults: `unavailable` ("Price unavailable"), `previous` ("Previous price"), `expired` ("Expired"). Reference sets for `fr`, `de`, `ar`, `ja` are in `Price.messages.ts` (drafted by an agent, pending native review).
 
 ## Tokens
 

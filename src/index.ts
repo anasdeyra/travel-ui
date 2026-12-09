@@ -14,3 +14,7 @@ export { Rating } from './atoms/Rating/Rating';
 export type { RatingMessages, RatingProps } from './atoms/Rating/Rating';
 export { CarrierLogo } from './atoms/CarrierLogo/CarrierLogo';
 export type { CarrierLogoMessages, CarrierLogoProps } from './atoms/CarrierLogo/CarrierLogo';
+export { AvailabilityBadge } from './atoms/AvailabilityBadge/AvailabilityBadge';
+export type { AvailabilityBadgeMessages, AvailabilityBadgeProps } from './atoms/AvailabilityBadge/AvailabilityBadge';
+export { BaggageAllowance } from './atoms/BaggageAllowance/BaggageAllowance';
+export type { BaggageAllowanceMessages, BaggageAllowanceProps } from './atoms/BaggageAllowance/BaggageAllowance';

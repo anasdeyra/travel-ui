@@ -35,7 +35,7 @@ Nothing else can start cleanly until these exist.
 
 `Price`, `DateTime`, `Duration`. These cause the most bugs (PRD §1), so they come first and validate the helper, the fixtures and the page template.
 
-**Exit:** 3 components Accepted; `en`, `fr`, `de`, `ar`, `ja` reference messages exist for them; a JPY, KWD and Day offset fixture passes; atom size < 2 kB. Status flips to Accepted only after human approval of the Chromatic baselines and native review of the fr/de/ar/ja messages.
+**Exit:** 3 components Accepted; `en`, `fr`, `de`, `ar`, `ja` reference messages exist for them; a JPY, KWD and Day offset fixture passes; atom size < 2 kB. Status flips to Accepted when the checkpoint is green and the Chromatic baselines are approved. Native review of the fr/de/ar/ja messages does not block it; unreviewed locales are recorded in the component's Limits.
 
 ## Sprint 2: Identity atoms (M)
 
@@ -43,13 +43,43 @@ Nothing else can start cleanly until these exist.
 
 `CarrierLogo` is blocked by decision D3: the single public source must be named and its licence checked first. Work: a download script that fetches the logos once into `assets/carriers/` (SVG where possible), a registry entry so `add CarrierLogo` copies only the files used, a text fallback for unknown carriers, and a record of source and licence (ADR 0005). Logos are not part of the JS size budget.
 
-**Exit:** 4 components Accepted; IATA, Day offset and stops have accessible names (FR-A2). Status flips to Accepted only after human approval of the Chromatic baselines and native review of the fr/de/ar/ja messages.
+**Exit:** 4 components Accepted; IATA, Day offset and stops have accessible names (FR-A2). Status flips to Accepted when the checkpoint is green and the Chromatic baselines are approved. Native review of the fr/de/ar/ja messages does not block it; unreviewed locales are recorded in the component's Limits.
 
 ## Sprint 3: State atoms and atom checkpoint (M)
 
-`AvailabilityBadge`, `BaggageAllowance`, then a checkpoint over all 9 atoms: size budget, axe, contrast in both schemes, visual baseline approved in Chromatic.
+`AvailabilityBadge`, `BaggageAllowance`, then a checkpoint over all 9 atoms: size budget, axe in both schemes, contrast in both schemes, visual baseline approved in Chromatic.
+
+Decisions: `available` renders a badge; weight-only baggage allowances are a documented limit of `BaggageAllowance` (the model requires a piece count); a failing checkpoint fails CI; native review does not block Accepted.
 
 **Exit:** 9 of 9 atoms Accepted or Rejected with limits. Fix shared problems in the atom, not in consumers (CONTRIBUTING §6).
+
+### Sprint 3 atom checkpoint
+
+Run `npm run checkpoint` (typecheck, `npm test`, `npm run test:dark`, build, built-CSS checks, `npm run size`). Last run: all green, 2026-12-09. Sizes are min+gzip bytes with core bundled (limit 2000 B).
+
+| Atom | Size | Axe light | Axe dark | Contrast | Spoken names | Consistency | Chromatic baseline approved | Native review fr/de/ar/ja | Status |
+|------|------|-----------|----------|----------|--------------|-------------|-----------------------------|---------------------------|--------|
+| Price | 1200 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| DateTime | 1608 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| Duration | 1110 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| LocationCode | 753 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| StopsIndicator | 1754 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| Rating | 1587 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| CarrierLogo | 1350 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| AvailabilityBadge | 1212 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| BaggageAllowance | 1491 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+
+Columns: Size = `npx size-limit --json`. Axe light/dark = `npm test` and `npm run test:dark`. Contrast = `src/styles/contrast.test.ts`. Spoken names = preview `afterEach` guard (aria-hidden text needs a hidden sibling or a labelled ancestor; a hidden name is never empty), plus `play` assertions where the atom has a hidden name. Not a screen-reader audit: manual VoiceOver and NVDA checks are pending. Consistency = `src/atoms/consistency.test.ts`. ✅ = green in the last checkpoint run, ☐ = not done. Native review is recorded as a limit in each component's `*.mdx` and is never a gate.
+
+**What flips an atom to Accepted:** all of (1) the checkpoint is green in CI, and (2) its Chromatic baselines are approved. Then, in one commit: change the `*.mdx` status line to `**Status:** Accepted`, change the `COMPONENTS.md` row to `Accepted` and drop "pending Chromatic baseline approval" from its text, and tick the Chromatic column above. The consistency test enforces that the `*.mdx` status and the inventory row agree.
+
+**Human steps (the agent cannot do these):**
+
+1. Create a Chromatic project for the repository and copy its project token.
+2. Add the token as the repository secret `CHROMATIC_PROJECT_TOKEN` (GitHub, Settings, Secrets and variables, Actions).
+3. Re-run the `visual` job in CI. The first run records every story as a new baseline.
+4. Review and approve the baselines in the Chromatic UI, light and dark, LTR and RTL.
+5. Flip the status of each approved atom as described above.
 
 ## Sprint 4: Docs site, phase 1 (L)
 

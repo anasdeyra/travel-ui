@@ -40,7 +40,9 @@ async function expectLoaded(img: HTMLImageElement, file: string) {
   await expect(img.naturalWidth).toBeGreaterThan(0);
 }
 
+// Plays that assert the light scheme pin it, so `npm run test:dark` still runs them.
 export const Default = meta.story({
+  globals: { scheme: 'light' },
   play: async ({ canvasElement }) => {
     await expectLoaded(light(canvasElement), 'AF.svg');
     await expect(dark(canvasElement)).toBeInTheDocument();
@@ -76,6 +78,7 @@ export const TileFallback = meta.story({
 
 export const LogoOnlyCarrier = meta.story({
   args: { carrier: carriers.nh },
+  globals: { scheme: 'light' },
   play: async ({ canvasElement }) => {
     await expectLoaded(light(canvasElement), 'NH.svg');
     await expect(background(mark(canvasElement))).toBe(TRANSPARENT);
@@ -131,6 +134,7 @@ export const SystemScheme = meta.story({
 // EK is reserved for this story: no other story may render it in the dark scheme, or the file would be cached.
 export const NoDoubleFetch = meta.story({
   args: { carrier: carriers.ek },
+  globals: { scheme: 'light' },
   play: async ({ canvasElement }) => {
     await expectLoaded(light(canvasElement), 'EK.svg');
     await new Promise((resolve) => requestAnimationFrame(resolve));

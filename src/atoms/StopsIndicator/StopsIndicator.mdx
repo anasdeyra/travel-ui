@@ -6,7 +6,7 @@ import * as Stories from './StopsIndicator.stories';
 
 # StopsIndicator
 
-**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages · **Purpose:** show the stop count, the via airports and overnight connections of a Leg.
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show the stop count, the via airports and overnight connections of a Leg.
 
 ## Hypothesis
 
@@ -45,7 +45,7 @@ Files added: `StopsIndicator.tsx`, `StopsIndicator.css`, `LocationCode.tsx` and 
 
 [StopsIndicator.prompt.md](https://github.com/anasdeyra/travel-ui/blob/main/src/atoms/StopsIndicator/StopsIndicator.prompt.md) is the prompt to paste into an AI assistant.
 
-## States
+## States gallery
 
 ### Nonstop, one stop, two stops
 
@@ -108,7 +108,7 @@ Tokens read: `--tui-color-positive`, `--tui-color-warning`, `--tui-font-weight-s
 - The overnight test compares calendar days of the two local clocks. It does not measure the length of the wait.
 - The list joiner is whatever `Intl.ListFormat` gives for the locale: in `ja` it is a space.
 - There is no decorative track in v1.
-- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and need native review before they are treated as final.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
 
 ## Conclusion
 

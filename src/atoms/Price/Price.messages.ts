@@ -1,5 +1,5 @@
-// Reference messages for Price (FR-L2). Opt-in module: not exported from the package entry (NFR-1).
-// Machine-drafted: a native speaker must review fr, de, ar and ja before these are called final.
+// Reference messages for Price. Drafted by an agent: native review pending (see Price.mdx, Limits).
+// Opt-in module: not exported from src/index.ts (NFR-1). `satisfies` makes a missing key fail typecheck.
 import type { PriceMessages } from './Price';
 
 export const priceLocales = {

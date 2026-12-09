@@ -27,6 +27,8 @@
     "build": "vite build",
     "test": "vitest run --passWithNoTests",
     "typecheck": "tsc --noEmit",
+    "test:dark": "VITE_TUI_SCHEME=dark vitest run --project storybook",
+    "checkpoint": "npm run typecheck && npm test && npm run test:dark && npm run build && REQUIRE_DIST=1 vitest run --project unit src/styles/builtCss.test.ts src/atoms/CarrierLogo/builtCss.test.ts && npm run size",
     "size": "size-limit",
     "logos": "node scripts/download-carrier-logos.mjs"
   },

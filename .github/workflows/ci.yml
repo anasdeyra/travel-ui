@@ -30,11 +30,15 @@ jobs:
           # Rule 4: nothing in src or core imports the CLI.
           if grep -rnE "['\"]@travel-ui/cli" src packages/core; then exit 1; fi
       - run: npm run typecheck
-      # Stories as tests: play functions and zero accessibility violations.
+      # The steps below are `npm run checkpoint` (the atom checkpoint), split so a failure names its step.
+      # Stories as tests, light scheme, plus unit tests: contrast, cross-atom consistency, spoken names.
       - run: npm test
+      # The same stories again in the dark scheme: zero accessibility violations there too.
+      - run: npm run test:dark
       - run: npm run build
-      # The built CSS must keep native light-dark() for the CarrierLogo scheme probe (ADR 0005).
-      - run: npx vitest run --project unit src/atoms/CarrierLogo/builtCss.test.ts
+      # The built CSS must keep native light-dark() for every colour token and the CarrierLogo probe (ADR 0005).
+      # REQUIRE_DIST=1: a missing dist fails these tests instead of skipping them.
+      - run: REQUIRE_DIST=1 npx vitest run --project unit src/styles/builtCss.test.ts src/atoms/CarrierLogo/builtCss.test.ts
       - run: npm run size
 
   deploy-storybook:

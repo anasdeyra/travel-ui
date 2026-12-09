@@ -3,11 +3,11 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-// Guards the scheme probe against minifier rewrites (ADR 0005). Runs only once `npm run build` has produced dist/;
-// CI runs it right after the build step.
+// Guards the scheme probe against minifier rewrites (ADR 0005). Skipped locally until `npm run build` has produced
+// dist/; in CI (CI set) a missing dist fails instead of skipping.
 const file = fileURLToPath(new URL('../../../dist/travel-ui.css', import.meta.url));
 
-describe.skipIf(!existsSync(file))('built CSS scheme probe', () => {
+describe.skipIf(!existsSync(file) && !process.env['REQUIRE_DIST'])('built CSS scheme probe', () => {
   const css = existsSync(file) ? readFileSync(file, 'utf8') : '';
 
   it('keeps native light-dark() for --tui-carrier-logo-scheme', () => {

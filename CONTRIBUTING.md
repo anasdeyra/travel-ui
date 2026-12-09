@@ -48,6 +48,8 @@ Rules from ADR 0004:
 | `npm test` | Run every story as a test: `play` functions and accessibility |
 | `npm run typecheck` | TypeScript strict check (fixtures included) |
 | `npm run build` | Build `dist/` for size and type checks (not published) |
+| `npm run test:dark` | Run every story as a test in the dark scheme (`VITE_TUI_SCHEME=dark`) |
+| `npm run checkpoint` | Atom checkpoint: typecheck, tests (consistency, contrast), dark axe pass, build, built-CSS checks, size budgets. A failure fails CI |
 | `npm run build-storybook` | Build the static Storybook site |
 | `npm run size` | Check the size budgets (NFR-1) |
 | `npm run logos` | Download the airline logos into `assets/carriers/` |
@@ -66,7 +68,7 @@ Rules from ADR 0004:
 ## 2. State of the art
 - Check the [component inventory](docs/COMPONENTS.md) first. Never create a component that duplicates an existing one; extend or compose instead.
 - Respect the atomic hierarchy (examples):
-  - **Atoms:** `Price`, `DateTime`, `Duration`, `LocationCode`, `CarrierLogo`, `Rating`
+  - **Atoms:** `Price`, `DateTime`, `Duration`, `LocationCode`, `CarrierLogo`, `Rating`, `AvailabilityBadge`, `BaggageAllowance`, `StopsIndicator`
   - **Molecules:** `Segment`, `TravelerRow`, `OfferCard`, `RoomOption`
   - **Organisms:** `SearchForm`, `ResultsList`, `Itinerary`, `OfferComparison`
 - Study how established design systems and leading travel products handle the same pattern before designing it.
@@ -97,15 +99,17 @@ Rules from ADR 0004:
 ## 6. Analysis (CI gate)
 The Storybook test run is a required CI gate. A component is not done until all of these pass:
 - Interaction tests (`play` functions) pass.
-- Zero accessibility violations. No rule is disabled without a comment explaining why.
+- Zero accessibility violations, in the light and the dark scheme (`npm run test:dark`). No rule is disabled without a comment explaining why.
 - Visual regression diffs are reviewed and approved (Chromatic).
 - Size budgets pass (`npm run size`).
+- The checkpoint passes (`npm run checkpoint`): cross-atom consistency (sections, status line, prompt, index export, size entry, inventory row), contrast of the declared token pairs in both schemes, and the built CSS keeping native `light-dark()`. A failing checkpoint fails CI.
 - Import rules pass (ADR 0004).
 - List organisms render a large fixture (e.g. 200 items) without noticeable lag.
 
 When several failures share a cause (e.g. most diffs come from money formatting), fix the shared atom rather than each consumer.
 
 ## 7. Conclusion
+- A component flips to **Accepted** when the checkpoint is green and its Chromatic baselines are approved. Native-speaker review of the reference messages does not block it: record the unreviewed locales in the component's Limits instead. Until then the status line reads `Hypothesis accepted · pending Chromatic baseline approval` and the inventory says `In progress`.
 - In the component's `*.mdx`, mark the hypothesis **Accepted** or **Rejected** and list known limits (e.g. "seat layouts with more than two decks are not supported").
 - Significant design decisions get a short ADR in `docs/adr/`.
 
@@ -123,6 +127,7 @@ When several failures share a cause (e.g. most diffs come from money formatting)
 - [ ] Problem and hypothesis written in the `*.mdx`
 - [ ] Stories cover every relevant travel state from step 1
 - [ ] Fixtures typed and free of personal data
-- [ ] `play` tests, accessibility and visual regression green in CI
-- [ ] Hypothesis marked Accepted/Rejected with limits
+- [ ] `play` tests, accessibility (light and dark), checkpoint and visual regression green in CI
+- [ ] Chromatic baselines approved
+- [ ] Hypothesis marked Accepted/Rejected with limits. Unreviewed translations (fr, de, ar, ja) are recorded in Limits and do not block Accepted
 - [ ] Component inventory updated

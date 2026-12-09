@@ -1,7 +1,7 @@
-import { formatPlural } from '@travel-ui/core';
+import { formatPlural, type BaggageAllowance } from '@travel-ui/core';
 import { describe, expect, it } from 'vitest';
 
-import { legs, money, offers, ratings, segments, zones } from './fixtures';
+import { availability, baggage, legs, money, offers, ratings, segments, travelers, zones } from './fixtures';
 
 const amounts = [...Object.values(money), ...Object.values(offers).flatMap((o) => [o.price, ...('previousPrice' in o ? [o.previousPrice] : [])])];
 const digits = (currency: string) => new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 0;
@@ -129,6 +129,47 @@ describe('rating fixtures', () => {
         expect(Number.isInteger(r.count)).toBe(true);
         expect(r.count).toBeGreaterThanOrEqual(0);
       }
+    }
+  });
+});
+
+describe('availability fixtures', () => {
+  it('limited remaining counts are positive integers', () => {
+    for (const a of Object.values(availability)) {
+      if ('remaining' in a) {
+        expect(Number.isInteger(a.remaining)).toBe(true);
+        expect(a.remaining).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe('baggage fixtures', () => {
+  const allowances: BaggageAllowance[] = Object.values(baggage);
+  const bags = allowances.flatMap((a) => [a.carryOn, a.checked]).filter((b) => b !== undefined);
+
+  it('quantities are integers >= 0', () => {
+    for (const b of bags) {
+      expect(Number.isInteger(b.quantity)).toBe(true);
+      expect(b.quantity).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('weights are positive with unit kg or lb', () => {
+    for (const b of bags) {
+      if (b.maxWeight) {
+        expect(b.maxWeight.value).toBeGreaterThan(0);
+        expect(['kg', 'lb']).toContain(b.maxWeight.unit);
+      }
+    }
+  });
+
+  it('scope ids exist in the shared travelers and segments', () => {
+    const travelerIds = travelers.mixed.map((t) => t.id);
+    const segmentIds = Object.values(segments).map((s) => s.id);
+    for (const a of allowances) {
+      for (const id of a.travelerIds ?? []) expect(travelerIds).toContain(id);
+      for (const id of a.segmentIds ?? []) expect(segmentIds).toContain(id);
     }
   });
 });
