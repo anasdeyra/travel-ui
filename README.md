@@ -4,6 +4,8 @@ Lightweight, customizable React components built for travel applications.
 
 Travel-specific UI for prices, dates, flight segments and itineraries — designed to work with your data and existing design system.
 
+**Storybook:** [anasdeyra.github.io/travel-ui](https://anasdeyra.github.io/travel-ui/)
+
 ## Get started
 
 Install a component directly into your project:
@@ -19,7 +21,7 @@ Import and use it like any other local React component:
 ```tsx
 import { Price } from "@/components/travel-ui/atoms/Price/Price";
 
-<Price amount="1234.50" currency="EUR" locale="en-GB" />
+<Price value={{ amount: "1234.50", currency: "EUR" }} locale="en-GB" />
 ```
 
 Components are installed directly into your codebase. Customize their source, styles and behavior freely. You own the implementation.
