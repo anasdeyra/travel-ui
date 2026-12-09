@@ -1,7 +1,7 @@
 import { formatPlural } from '@travel-ui/core';
 import { describe, expect, it } from 'vitest';
 
-import { legs, money, offers, segments, zones } from './fixtures';
+import { legs, money, offers, ratings, segments, zones } from './fixtures';
 
 const amounts = [...Object.values(money), ...Object.values(offers).flatMap((o) => [o.price, ...('previousPrice' in o ? [o.previousPrice] : [])])];
 const digits = (currency: string) => new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 0;
@@ -73,5 +73,62 @@ describe('segments and legs', () => {
     const plural = { '=0': 'Nonstop', one: '{count} stop', other: '{count} stops' };
     expect(formatPlural(plural, legs.oneStop.segments.length - 1)).toBe('1 stop');
     expect(formatPlural(plural, legs.nonstop.segments.length - 1)).toBe('Nonstop');
+  });
+});
+
+describe('connections', () => {
+  // Offsets in December: Paris +01:00, Doha +03:00, Dubai +04:00, New York -05:00.
+  const instant = (t: { dateTime: string }, offset: string) => Date.parse(`${t.dateTime}${offset}`);
+
+  it('two-stop leg has 3 segments and each connection departs after the previous arrival', () => {
+    const [a, b, c] = legs.twoStops.segments;
+    expect(legs.twoStops.segments).toHaveLength(3);
+    // a arrives DOH 03:30+03:00 = 00:30Z, b departs 05:10+03:00 = 02:10Z.
+    expect(instant(b.departure.time, '+03:00')).toBeGreaterThan(instant(a.arrival.time, '+03:00'));
+    // b arrives DXB 07:25+04:00 = 03:25Z, c departs 09:30+04:00 = 05:30Z.
+    expect(instant(c.departure.time, '+04:00')).toBeGreaterThan(instant(b.arrival.time, '+04:00'));
+    expect(a.arrival.location.iataCode).toBe(b.departure.location.iataCode);
+    expect(b.arrival.location.iataCode).toBe(c.departure.location.iataCode);
+  });
+
+  it('two-stop connections stay on one calendar day', () => {
+    const segs = legs.twoStops.segments;
+    for (let i = 0; i < segs.length - 1; i++) {
+      expect(segs[i]!.arrival.time.dateTime.slice(0, 10)).toBe(segs[i + 1]!.departure.time.dateTime.slice(0, 10));
+    }
+  });
+
+  it('overnight connection crosses a calendar day at the same airport', () => {
+    const [a, b] = legs.overnightConnection.segments;
+    expect(a.arrival.location.iataCode).toBe(b.departure.location.iataCode);
+    expect(a.arrival.time.timeZone).toBe(b.departure.time.timeZone);
+    expect(a.arrival.time.dateTime.slice(0, 10)).toBe('2026-12-24');
+    expect(b.departure.time.dateTime.slice(0, 10)).toBe('2026-12-25');
+    // a arrives 23:40+01:00 = 22:40Z, b departs 08:15+01:00 = 07:15Z next day.
+    expect(instant(b.departure.time, '+01:00')).toBeGreaterThan(instant(a.arrival.time, '+01:00'));
+  });
+
+  it('JFK departure resolves to the stated duration', () => {
+    const { departure, arrival } = segments.jfkCdgLate;
+    // 10:25-05:00 = 15:25Z, 23:40+01:00 = 22:40Z.
+    expect((instant(arrival.time, '+01:00') - instant(departure.time, '-05:00')) / 60_000).toBe(7 * 60 + 15);
+  });
+});
+
+describe('rating fixtures', () => {
+  it('values are within 0..max', () => {
+    for (const r of Object.values(ratings)) {
+      expect(r.value).toBeGreaterThanOrEqual(0);
+      expect(r.value).toBeLessThanOrEqual(r.max);
+    }
+  });
+
+  it('count is a non-negative integer when present', () => {
+    for (const r of Object.values(ratings)) {
+      if ('count' in r) {
+        expect(Number.isInteger(r.count)).toBe(true);
+        expect(r.count).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
 });

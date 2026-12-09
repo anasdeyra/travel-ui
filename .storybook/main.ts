@@ -8,6 +8,7 @@ export default defineMain({
     '@storybook/addon-a11y',
     '@storybook/addon-docs',
   ],
+  staticDirs: [{ from: '../assets/carriers', to: '/carriers' }],
   framework: '@storybook/react-vite',
   core: { disableTelemetry: true },
 });

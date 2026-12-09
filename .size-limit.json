@@ -52,5 +52,53 @@
       "react-dom",
       "react/jsx-runtime"
     ]
+  },
+  {
+    "name": "LocationCode atom alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ LocationCode }",
+    "limit": "2 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "StopsIndicator atom alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ StopsIndicator }",
+    "limit": "2 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "Rating atom alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ Rating }",
+    "limit": "2 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "CarrierLogo atom alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ CarrierLogo }",
+    "limit": "2 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
   }
 ]

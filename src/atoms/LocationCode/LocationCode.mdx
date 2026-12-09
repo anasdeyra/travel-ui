@@ -1,0 +1,93 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import * as Stories from './LocationCode.stories';
+
+<Meta of={Stories} />
+
+# LocationCode
+
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show an IATA code with a spoken name.
+
+## Hypothesis
+
+`<LocationCode>` renders any Normalized `Location` as its IATA code with a spoken name from the data (airport name, else city, else the code spelled letter by letter), in every reference locale and direction. Apps never write their own `aria-label` for airport codes.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations.
+
+## Problem
+
+An IATA code ("CDG") is not a word. A screen reader may read it as one, spell it, or skip it. Apps add `aria-label` or `title` by hand, or nothing. When the data has no airport name there is no fallback at all.
+
+## State of the art
+
+- Google Flights and Kayak show bare codes next to or instead of city names, with no spoken alternative on the code itself.
+- `<abbr title>` is not announced reliably by screen readers and is not reachable on touch screens.
+- The ARIA Authoring Practices Guide recommends a text alternative for content a screen reader would misread. A visually hidden text sibling is the most reliable way, and it is the pattern `DateTime` and `Duration` already use here.
+
+We reuse that pattern: visible code `aria-hidden`, spoken name in `.tui-visually-hidden`.
+
+## Playground
+
+<Canvas of={Stories.Default} />
+<Controls />
+
+## Install
+
+```bash
+npx @travel-ui/cli add LocationCode
+```
+
+Files added: `LocationCode.tsx` and `LocationCode.css`. There is no messages file: airport names are data. The package name is a working name (see ADR 0004).
+
+## Copy prompt
+
+[`LocationCode.prompt.md`](./LocationCode.prompt.md) is a ready-to-paste prompt for an AI coding agent.
+
+## States gallery
+
+- `CityOnly`: no airport name, the city is spoken.
+- `CodeOnly`: neither, the code is spelled "C D G".
+- `LowercaseInput`: `' cdg '` shows `CDG`.
+- `CityCode`: `PAR` is a valid city code.
+- `LongLocationName`: a long airport name stays out of the layout (it is hidden text).
+- `InvalidRendersNothing`: a blank code renders nothing.
+- `RTL`, `Dark`: direction and scheme.
+
+## Data contract
+
+`location` is a `Location` from `@travel-ui/core`. Only `iataCode` is required.
+
+```ts
+<LocationCode location={segment.departure.location} />
+```
+
+Spoken name: `name`, else `cityName`, else the code spelled letter by letter. There is no strict three-letter check: city codes and rail or bus station codes are valid. A blank code renders nothing and never throws.
+
+## Accessibility
+
+- The visible code is `aria-hidden`. A sibling `.tui-visually-hidden` span carries the spoken name. There is no `aria-label` on a `<span>`.
+- The code is spelled letter by letter ("C D G") when no name exists; VoiceOver, NVDA and JAWS read that as letters.
+- `translate="no"` stops page translators from changing the code.
+- There is no interaction and no focus. Contrast follows the inherited text colour in both colour schemes.
+
+## Localisation
+
+There is no built-in text, so there are no `messages` and no `locale` prop. Names come from the data, in the provider's language. The FR-L6 requirement (RTL and long translated strings) therefore applies in part: `RTL` ships, and there is no `LongTranslatedStrings` story because nothing is translated. The visible code is Latin, stays left-to-right by the bidi algorithm, and never wraps.
+
+## Customization
+
+Reads `--tui-font-weight-semibold`. Add a `className` or any span attribute to style it. Own the source and change the CSS freely.
+
+- Do: pass the whole `Location`.
+- Don't: add `aria-label` or `title` by hand.
+
+## Limits
+
+- The spoken name is in the provider's language, not the page language.
+- No visible city text in v1: molecules compose that.
+- Copying the text of the root also copies the hidden name (same as `DateTime`).
+- A blank `iataCode` renders nothing.
+
+## Conclusion
+
+Hypothesis accepted. One component gives every airport or city code a spoken name from the data, with a letter-by-letter fallback, and needs no locale handling.

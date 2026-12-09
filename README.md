@@ -39,3 +39,7 @@ See the [component inventory](./docs/COMPONENTS.md) for status and the [SRD](./d
 ## Repository layout
 
 The repository uses npm workspaces. `packages/core` holds the shared Normalized data model types and helpers (`@travel-ui/core`), and `packages/cli` holds the registry CLI (`@travel-ui/cli`, a stub until Sprint 7). The repository root is the Storybook lab and the component source. See [ADR 0004](./docs/adr/0004-package-and-registry-layout.md) and the [CLI spec](./docs/CLI.md).
+
+## Licence
+
+The code is MIT licensed. The airline marks in `assets/carriers/` are trademarks of their owners and are not covered by the MIT licence; see [ADR 0005](./docs/adr/0005-carrier-logos-from-soaring-symbols.md) and the [disclaimer](./assets/carriers/DISCLAIMER.md) before use.

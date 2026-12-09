@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,12 +33,14 @@ jobs:
       # Stories as tests: play functions and zero accessibility violations.
       - run: npm test
       - run: npm run build
+      # The built CSS must keep native light-dark() for the CarrierLogo scheme probe (ADR 0005).
+      - run: npx vitest run --project unit src/atoms/CarrierLogo/builtCss.test.ts
       - run: npm run size
 
   deploy-storybook:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       pages: write
@@ -65,7 +67,7 @@ jobs:
         uses: actions/deploy-pages@v4
 
   visual:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:

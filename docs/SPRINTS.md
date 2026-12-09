@@ -43,7 +43,7 @@ Nothing else can start cleanly until these exist.
 
 `CarrierLogo` is blocked by decision D3: the single public source must be named and its licence checked first. Work: a download script that fetches the logos once into `assets/carriers/` (SVG where possible), a registry entry so `add CarrierLogo` copies only the files used, a text fallback for unknown carriers, and a record of source and licence (ADR 0005). Logos are not part of the JS size budget.
 
-**Exit:** 4 components Accepted; IATA, Day offset and stops have accessible names (FR-A2).
+**Exit:** 4 components Accepted; IATA, Day offset and stops have accessible names (FR-A2). Status flips to Accepted only after human approval of the Chromatic baselines and native review of the fr/de/ar/ja messages.
 
 ## Sprint 3: State atoms and atom checkpoint (M)
 
@@ -125,7 +125,7 @@ These block or reshape sprints. A recommendation is given for each.
 |----|----------|--------|----------------|
 | D1 | ~~Registry CLI and shared npm package in v1?~~ **Decided: yes.** Added to SRD §9 criterion 6. | | Done |
 | D2 | Registry CLI command set and install-directory resolution. **Decided:** `add`, `diff` and `update`, with the directory in `travel-ui.json` written on first `add`. See [CLI.md](./CLI.md). | Sprint 7 | Done |
-| D3 | `CarrierLogo` source. **Decided:** bundle SVGs downloaded from [Soaring Symbols](https://github.com/anhthang/soaring-symbols) into the repo. Keep its disclaimer (logos belong to the airlines, not covered by the MIT licence) in the docs page and the registry entry. | Sprint 2 | Done. Record the trademark risk in ADR 0005. |
+| D3 | `CarrierLogo` source. **Decided:** bundle SVGs downloaded from [Soaring Symbols](https://github.com/soaring-symbols/soaring-symbols) into the repo. Keep its disclaimer (logos belong to the airlines, not covered by the MIT licence) in the docs page and the registry entry. | Sprint 2 | Done. Trademark risk recorded in [ADR 0005](./adr/0005-carrier-logos-from-soaring-symbols.md). |
 | D4 | Phase 2 docs app framework. | After v1 | Defer, per SRD §10.3. |
 | D5 | npm package names (`@travel-ui/*` are working names; unscoped `travel-ui` is taken). | Sprint 7 | Decide before Sprint 7; check `@travel-ui` org availability on npm. |
 

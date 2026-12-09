@@ -1,0 +1,89 @@
+/* Registered so light-dark() resolves on .tui-carrier-logo with its used colour scheme (ADR 0005). */
+@property --tui-carrier-logo-scheme {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+
+@layer travel-ui {
+  .tui-carrier-logo {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tui-space-1) var(--tui-space-2);
+    max-inline-size: 100%;
+    color: var(--tui-color-text);
+    /* Scheme probe: sentinel values, never painted (NFR-V1 exception, see ADR 0005). */
+    --tui-carrier-logo-scheme: #000;
+  }
+
+  /* Native light-dark() only inside @supports, like tokens.css: the minifier must not rewrite it to prefers-color-scheme vars. */
+  @supports (color: light-dark(#000, #fff)) {
+    .tui-carrier-logo {
+      --tui-carrier-logo-scheme: light-dark(#000, #fff);
+    }
+  }
+
+  .tui-carrier-logo__mark,
+  .tui-carrier-logo__fallback {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    /* Constant in both schemes: the tile never shifts the layout. */
+    padding: calc(var(--tui-space-1) / 2);
+    border-radius: var(--tui-radius-sm);
+  }
+
+  .tui-carrier-logo__img {
+    grid-area: 1 / 1;
+  }
+
+  .tui-carrier-logo__img--dark {
+    display: none;
+  }
+
+  /* Base: light mark on the tile. Also what browsers without style queries show for swap codes. */
+  .tui-carrier-logo__mark--tile,
+  .tui-carrier-logo__mark--swap {
+    background: var(--tui-color-logo-surface);
+    /* Keep the light tile under forced colours. */
+    forced-color-adjust: none;
+  }
+
+  /* Every element is a style container: the mark queries the root, the images query the mark. */
+  @container style(--tui-carrier-logo-scheme: #fff) {
+    .tui-carrier-logo__mark--swap {
+      background: transparent;
+    }
+
+    .tui-carrier-logo__mark--swap > .tui-carrier-logo__img--light {
+      display: none;
+    }
+
+    .tui-carrier-logo__mark--swap > .tui-carrier-logo__img--dark {
+      display: block;
+    }
+  }
+
+  .tui-carrier-logo__fallback {
+    box-sizing: border-box;
+    min-inline-size: calc(24px + var(--tui-space-1));
+    min-block-size: calc(24px + var(--tui-space-1));
+    border: 1px solid var(--tui-color-border);
+    background: var(--tui-color-surface-raised);
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
+    font-weight: var(--tui-font-weight-semibold);
+    line-height: 1;
+  }
+
+  .tui-carrier-logo__name {
+    font-weight: var(--tui-font-weight-medium);
+  }
+
+  .tui-carrier-logo__operated {
+    min-inline-size: 0;
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-sm);
+  }
+}

@@ -1,0 +1,1628 @@
+{
+  "source": "soaring-symbols",
+  "version": "0.6.4",
+  "url": "https://github.com/soaring-symbols/soaring-symbols",
+  "files": {
+    "2K": {
+      "slug": "avianca-ecuador",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 494,
+      "sha256": "2ad6cf9c6c8bddf138483990a1b7b38cfb9905e37e2a1ba622b126cd627f384d",
+      "darkBytes": 494,
+      "darkSha256": "622709535da5d7ad0fbd842e942739626085b734ccdf062478a33817a85a25a0"
+    },
+    "2T": {
+      "slug": "bermudair",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 268,
+      "sha256": "48aaf2deaebec8c8dddde70ebd43104d0653800e67046fc53a2577d5a571ec00",
+      "darkBytes": 268,
+      "darkSha256": "038cd9aa0db8ca4a84eaae587c7db0ea3752806e4dd1e3afdfdf6e2faa90c8ce"
+    },
+    "3L": {
+      "slug": "air-arabia-abu-dhabi",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1075,
+      "sha256": "9ef686192bb999c54caa864c86365b986bb1167be8344d97f1b322bd7d875e72",
+      "darkBytes": 1075,
+      "darkSha256": "f17e254d3935c6e5ed456640ed26b53fc45f83774822ade85dd9e31bacbca654"
+    },
+    "3O": {
+      "slug": "air-arabia-maroc",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1071,
+      "sha256": "635c78ec8fda8d02791e6a598ff18c85c0398fcfe9bc0a2451d2f4e240ab2ccf",
+      "darkBytes": 1071,
+      "darkSha256": "24931624ca3ab1085e37a366d992f67c4dbcbc3b5c10c3fb3b34a8f48819d192"
+    },
+    "3U": {
+      "slug": "sichuan-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2420,
+      "sha256": "799362b517df74a4e4bc95b0b6d620e4b7d104cf1cf5a75d25edafd7794f69ac",
+      "darkBytes": 2420,
+      "darkSha256": "88bab96950ed0e1a61a5a8493b04f5afe486d5ab23d6c1c0fa2fcd89850087bf"
+    },
+    "4C": {
+      "slug": "latam-airlines-colombia",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1213,
+      "sha256": "5d74ebe25a0b72de01a0d6c0b0be2527fe8635482f8a0f29d2a646c0d42edabc",
+      "darkBytes": 1213,
+      "darkSha256": "cb9b4fcc5f9e32c61e9c62cf484cda943a2ec673ab0e82c241a39f8665abc3eb"
+    },
+    "5J": {
+      "slug": "cebu-pacific",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2181,
+      "sha256": "2a1397d45ea0348bbda407d9da4646f08aad765ad34eb1c81eec1acf753bfe93",
+      "darkBytes": 2155,
+      "darkSha256": "5fd7454baf005b0a12f23f2fd26746ec1060adb4708484c8d44eb443cb8e6438"
+    },
+    "6B": {
+      "slug": "tui-fly-nordic",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 550,
+      "sha256": "0f71eee2a70968da5836f70678e23f06350e77fce3f5b29e4bc404cbecb9f6e9",
+      "darkBytes": 550,
+      "darkSha256": "1fbdcba85b32c833879fee5b6aedfcd95d152233031546ea4cc6ca3bf0511e42"
+    },
+    "6E": {
+      "slug": "indigo",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1886,
+      "sha256": "87a1576ac6565e1fa7f14dd1b8224156d864841c54c7c53cd73ec1a248c33676",
+      "darkBytes": 1886,
+      "darkSha256": "030196593d7135e060ce36b8e421ad53b9aade689578d7a9bee07a8860524495"
+    },
+    "8U": {
+      "slug": "afriqiyah-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 491,
+      "sha256": "92244c470c8b69dafeae25693fe6391e689bf10b546e4c91fb50bcac17b1ff1c",
+      "darkBytes": 491,
+      "darkSha256": "107ef6339aba18ac9bb2d1971bf75d6917bfbdccc13136833c25288d12a66586"
+    },
+    "9G": {
+      "slug": "sun-phuquoc-airways",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 4629,
+      "sha256": "8f29e66a5536c215ca0e1d8bb3d6c1f6e69b24e6e2eee88ff9867fa9f24e0d21"
+    },
+    "A3": {
+      "slug": "aegean-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 953,
+      "sha256": "ff7beb1cf8339ad23aa82e3cea7d09417c71578b552b77a9fecbd181630cd22f",
+      "darkBytes": 953,
+      "darkSha256": "b36e6a9909f37c27762b306d1bee73ff4657ef3122e92bbe96dba92561ec2afa"
+    },
+    "AA": {
+      "slug": "american-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 775,
+      "sha256": "ad1523fa2a12b768b6ae3beede80e32903dad345b6797cf953bc3b20059c1874",
+      "darkBytes": 531,
+      "darkSha256": "923204b71dc5e4a8fa4ea8b0c56f51e001d18c01a33e3c50e9b2c9fddf398569"
+    },
+    "AC": {
+      "slug": "air-canada",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 1428,
+      "sha256": "1dceb02a8d69f09f5c5bf6613eebadd660ea018a7a16b484d83b0f6e6b12dbc0"
+    },
+    "AD": {
+      "slug": "azul-brazilian-airlines",
+      "mark": "icon",
+      "dark": "none",
+      "bytes": 2035,
+      "sha256": "1a50a2019122b0a682491ef62811408566654da901f926bd58cf9ce4f75910f6"
+    },
+    "AF": {
+      "slug": "air-france",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 249,
+      "sha256": "628828e9848a256611fbdeaba8287368490758c3adcaf4f1086ad2aaf0987064",
+      "darkBytes": 249,
+      "darkSha256": "a6523725c02570029dc7f81e9f6e1eda67114f65997f2b1573f47c3659a5e67d"
+    },
+    "AH": {
+      "slug": "air-algerie",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 925,
+      "sha256": "12d039493f1d8ced277dce04dd2666680dbc2572d42b24cd0ca20a7f9cbe2a17",
+      "darkBytes": 925,
+      "darkSha256": "ba88d85fd4bfd4f113ea2ae336ed30094f21753c7ccabe8ea698a4c3332d8139"
+    },
+    "AI": {
+      "slug": "air-india",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 1478,
+      "sha256": "230e352a40383568d962bbac37ce0580cc0f826a0dea4bc7a1f125ff3e8ab416"
+    },
+    "AK": {
+      "slug": "airasia",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 4480,
+      "sha256": "29083cdea9c48178e974cbadb010a8e511000fe6d9fd9feaab300f90a002498a",
+      "darkBytes": 4480,
+      "darkSha256": "d5a4508ba2098c8e8d46dd2a8324c84f2bcb8137b9ab33870fdcf92c9d762d1c"
+    },
+    "AM": {
+      "slug": "aeromexico",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1658,
+      "sha256": "87a1d7647dbef158a647c033448b33a2552c4b687cce6ea8b9be0262b2c7ec10",
+      "darkBytes": 1658,
+      "darkSha256": "3f5c4068a07952ea60316f12484a6fb21ce6bded6a4c1fe4fb65b060f8a23687"
+    },
+    "AR": {
+      "slug": "aerolineas-argentinas",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 520,
+      "sha256": "f9e3675d312fc7292f2572984779eac1272fbd0c5de4bb02f5971f757ff2f291",
+      "darkBytes": 520,
+      "darkSha256": "fc14f0a1326e52bdd7fc1732cf1fecd13edfe94d7ed5ec99261b627232136e37"
+    },
+    "AS": {
+      "slug": "alaska-airlines",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 3204,
+      "sha256": "83f23713f6045449d4224b889363136946a254b2a8f2c7f220404117acb27c0c",
+      "darkBytes": 3204,
+      "darkSha256": "0a3ca727f02b8bbaf7ce595d5a088758a08f5764ab16a2903e6d826d0db98aae"
+    },
+    "AT": {
+      "slug": "royal-air-maroc",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 3835,
+      "sha256": "4912dc58c89a08928c058bcd6da408f12f9d330065c31a4fa9be2c322fb42a9a",
+      "darkBytes": 3835,
+      "darkSha256": "8857407f707726b64b473ebbcad9f28f95475602f64ca38dc49877b48028233c"
+    },
+    "AV": {
+      "slug": "avianca",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 486,
+      "sha256": "9c8f5906d5416376b81aa501237e2a43805783d465b373efde1fefe02ae18fc2",
+      "darkBytes": 486,
+      "darkSha256": "e5782fd8c1c67be99c6b83665ccf0610a59d71398c3f8b1b64f4340e57837d01"
+    },
+    "AY": {
+      "slug": "finnair",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 812,
+      "sha256": "b80d2f00a267966743075650b20126be72e7493f249b84b878b3d286fc9d481e",
+      "darkBytes": 812,
+      "darkSha256": "eaba7fae6ec79376c140d0c1463bac19962f7d4358cac91eed28d230f573e27e"
+    },
+    "AZ": {
+      "slug": "ita-airways",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 1575,
+      "sha256": "26bf43d13ec0286d8f0595dc2d9c969b40a1f71b37cb1a7aa521f9de4bed08d1",
+      "darkBytes": 1751,
+      "darkSha256": "2890193c19912200247855f7ba2f15d5bac7e42868f2f45646dc1152ec4afce8"
+    },
+    "B2": {
+      "slug": "belavia",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 4247,
+      "sha256": "6b47eb86456c9090bfc95330f9d5cb2914b5dd3b26b0e17425c7fbd4b60406c7",
+      "darkBytes": 4247,
+      "darkSha256": "b435187944dc7d04adccdf0f0c8ab7b95c35e0f34af7335c6a2ac0f1458931fe"
+    },
+    "B6": {
+      "slug": "jetblue-airways",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 1403,
+      "sha256": "b48d169c3d7f1f61259b39bcb4848b1065dc483e22b0afda23084106d72f31dc",
+      "darkBytes": 1403,
+      "darkSha256": "79fe271f1f10796a08d8325084d6d363000134f7f21280c55d0209e79c62f1ed"
+    },
+    "BA": {
+      "slug": "british-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1589,
+      "sha256": "4f3b041f97708583d2b215e10f0d8786fe1af2f3cddd765817c87b5ca42be002",
+      "darkBytes": 1579,
+      "darkSha256": "08f9248faf0cfd082c028a46bc474c114cfb61520f08cd17133feb5e3f2c6784"
+    },
+    "BG": {
+      "slug": "biman-bangladesh-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1473,
+      "sha256": "69a4586b7324975a9ac811ddfa4d1698bd061136d50d4e82e08c8ef2c94f7177",
+      "darkBytes": 1473,
+      "darkSha256": "4939110818f1c416172ef6a84963e9c81152e6668c543e783d3edb3aa6ae11f3"
+    },
+    "BI": {
+      "slug": "royal-brunei-airlines",
+      "mark": "logo",
+      "dark": "none",
+      "bytes": 17044,
+      "sha256": "780240eda26a4f613db2ff52e33f82778a2e29303bbe5f95b27e076524f95408"
+    },
+    "BL": {
+      "slug": "pacific-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 538,
+      "sha256": "1ee0298b5d40538b4722c902b3e5b954a3c0d6392c09a633432339f3aefaf9c1",
+      "darkBytes": 511,
+      "darkSha256": "c241684ed61f3fbc48ed9ee7761d85165d2a24689b3e539f141120922e79ebaa"
+    },
+    "BP": {
+      "slug": "air-botswana",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1086,
+      "sha256": "8a3e4d670a5f867335287ea6574e7dae3567f23062fdf364363ea36fc9d031e2",
+      "darkBytes": 1083,
+      "darkSha256": "69b5e44ebef8c94570fdbbb978150d96848a7059bc5b9fd3f93f48c07c3d3bb9"
+    },
+    "BR": {
+      "slug": "eva-air",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 6049,
+      "sha256": "53c91ebc21920c710a0aede297daff6098b4a6ef24fca445ec1186e0f3163e00"
+    },
+    "BT": {
+      "slug": "airbaltic",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 2111,
+      "sha256": "5467be0c69dba1a48bfcf411fe00689fa342fc6cf2648dd9766c5810e0f26d76",
+      "darkBytes": 2111,
+      "darkSha256": "2a00cc5b4127eacc640b34937f494437a27b617478515ba68a86abf2f9728584"
+    },
+    "BX": {
+      "slug": "air-busan",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 5444,
+      "sha256": "4b86eb9e01f916578be1f9ed011f0429532a0c0ab8babec3e1d713e1729abd58",
+      "darkBytes": 5444,
+      "darkSha256": "48382082e865d37d658019d449a3562137ce8d43e79354ff1f24037ead59c34e"
+    },
+    "BY": {
+      "slug": "tui-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 547,
+      "sha256": "9eb6cedfc56fb0188b85deb7c98130d0fab64f5727a5344fdebb21385a0d7c8b",
+      "darkBytes": 547,
+      "darkSha256": "dec58ddeb593a918d1c12539af79516aa0f06391142132493c23d3588dc20620"
+    },
+    "CA": {
+      "slug": "air-china",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1276,
+      "sha256": "7d5b76a0abb460eac3f536c3ef96cf09edf5760c32e1b4dc281ffa63534af51d",
+      "darkBytes": 1276,
+      "darkSha256": "ccced28bf8f90f70783ccca2a6ccdd5b595db6201fdbb0b97402d5b3c0203cf5"
+    },
+    "CI": {
+      "slug": "china-airlines",
+      "mark": "icon",
+      "dark": "none",
+      "bytes": 34074,
+      "sha256": "7cbff67081a011f83f7dc7d38f9df9daa95a8f944c6111186b3d563148c4950f"
+    },
+    "CM": {
+      "slug": "copa-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1790,
+      "sha256": "8c973cbb5ae96677b8275626f31947b9afb7f65ea46a8671eaae2596d5fdc6af",
+      "darkBytes": 1790,
+      "darkSha256": "22794a4c8eea784fbd896dcf49d5b7f9899bf2ce2c9f9b165b049afe0493c0d8"
+    },
+    "CU": {
+      "slug": "cubana-de-aviacion",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 355,
+      "sha256": "afb8d8ca5a86a6178a3ab899703f8825010636d22196ecb03bab80689bf22f3e",
+      "darkBytes": 305,
+      "darkSha256": "3c79da85d32cfdc89b29e30ae8204e7040a9583e830a2a5618220f69e2bdbf48"
+    },
+    "CX": {
+      "slug": "cathay-pacific",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 25336,
+      "sha256": "35d36b44293b1bfe3794cff4d0f7ba4d569a1d332eb0d4634022b2cab965dc15",
+      "darkBytes": 25336,
+      "darkSha256": "eb946e5962e7c40c991f07e49e326df0a2ee714e34371b449a4a14ea4283d04e"
+    },
+    "CY": {
+      "slug": "cyprus-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1819,
+      "sha256": "7542d06052610a7eb1b1477efb168c5c8b8a734aa93db8c1f4b9b766f39c0e39",
+      "darkBytes": 1819,
+      "darkSha256": "31fe589ffecd0ceef78deb300cdb88733eea1dbebf2b0caf8ba8696ce85f6ec9"
+    },
+    "CZ": {
+      "slug": "china-southern-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2188,
+      "sha256": "c3a99a9340353723ea253317dd7be11b050bd341c37b5bb588b3da55233a9b3e",
+      "darkBytes": 2240,
+      "darkSha256": "4fa77a3015e267f6c4be7f5da527667250114b415c17b34d61d026fbcf463d2d"
+    },
+    "D8": {
+      "slug": "norwegian-air-sweden",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 863,
+      "sha256": "d8645e45bec261c9b495a22c3a602f96329bf5700adff545a93681d88fb9e023",
+      "darkBytes": 863,
+      "darkSha256": "6a057c16eb670981eaf5e2f4e754539131413919f53413c71eccf7efcff80b98"
+    },
+    "DE": {
+      "slug": "condor",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 574,
+      "sha256": "c21250002ecc5d3103f23a2c4f00f99cf3681e13eb6ad6dea27279b858c26a35",
+      "darkBytes": 574,
+      "darkSha256": "6b277cd7b5a59f91411d6ecdc221199cf8bbfd8d78a94ee60cb1daa9bdb65251"
+    },
+    "DL": {
+      "slug": "delta-air-lines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 264,
+      "sha256": "272a9c1e201c95bdbb85f85a8cb475e875d1f68be589e57dcef25c2351116a3f",
+      "darkBytes": 237,
+      "darkSha256": "f79cec7f8eadbae0f9b33e27588cdab2eea9bee74cbc23832160fd23c65d13fc"
+    },
+    "DT": {
+      "slug": "taag-angola-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1082,
+      "sha256": "f7704907610b56bc616a708d441f98842c9824a23eeea5fad4398d418606d64f",
+      "darkBytes": 1082,
+      "darkSha256": "e291552a627a62f0eecb9d8366e848b06c39caf8c45ab70d4770ea0f52fcc4af"
+    },
+    "DY": {
+      "slug": "norwegian-air-shuttle",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 864,
+      "sha256": "6b51f50b8a2cc1285fdcd108ccc3cb597c45a661f051288cd23d8b9eeb5ed45a",
+      "darkBytes": 864,
+      "darkSha256": "c621a981e0c38960497c860cd6978311674f26bed779654959678d7a74799201"
+    },
+    "E5": {
+      "slug": "air-arabia-egypt",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1071,
+      "sha256": "fb22357845fd64a380330fb032254a51eca1ca6acb3da8a719568005ea1263a2",
+      "darkBytes": 1071,
+      "darkSha256": "15aa5099516f45142f8a1de279451e3db9e1b02237ad59b67432509fbfac3e15"
+    },
+    "EI": {
+      "slug": "aer-lingus",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 1856,
+      "sha256": "b6ab1f48bc3ead3512880aa8a9dfac5a083fffb3d2f31f1e60e515f6573acc5b"
+    },
+    "EK": {
+      "slug": "emirates",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2432,
+      "sha256": "82d8ac9420db28a6b85cc8dae5c82f1b3a50cfd4f1c2603c5b25b29658d6dd2c",
+      "darkBytes": 2432,
+      "darkSha256": "58926907f8d529a091eb42134009273820fc896facba5eedb9e5f8bb4f53b163"
+    },
+    "EN": {
+      "slug": "air-dolomiti",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 247,
+      "sha256": "72cefb2e5f415e3df2308a71c66b4f360134268a39f52a18959f862d83f421d4",
+      "darkBytes": 247,
+      "darkSha256": "483f3c306970354f62aeb8dccaf4b6e9c27555b80af904d7e1b6a601558e7c34"
+    },
+    "ET": {
+      "slug": "ethiopian-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 713,
+      "sha256": "37d6ff50b9b6231391128df5ec0796d6494c651d04e23eeafde839bcef5978e7",
+      "darkBytes": 740,
+      "darkSha256": "51ef804f4904efe6860e2d29cee29e4c8d4a109ae543fc5515ecac85316c7258"
+    },
+    "EW": {
+      "slug": "eurowings",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 577,
+      "sha256": "3da6322a5bacb3816d81e13f7d1b517cc90ff300547908d6e879c45526f70297",
+      "darkBytes": 646,
+      "darkSha256": "01d8a4420f740e4b7810a7e098718acc69d25d1aa0eec42ae62a484ded19baa3"
+    },
+    "EY": {
+      "slug": "etihad-airways",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 4798,
+      "sha256": "52ae2e8db128116dcd6d50a659dfd7a625cf301723af26dd4170b0e4eea2c6ed",
+      "darkBytes": 4798,
+      "darkSha256": "772a05f827e02f5593a912684cf74a881a77c17d05378bb33daa960fe27bf2d3"
+    },
+    "F9": {
+      "slug": "frontier-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 670,
+      "sha256": "1af16f558b0bd9633988f995296485016cccb2d9631f06dfbac8b4dbfd31cba0",
+      "darkBytes": 670,
+      "darkSha256": "8917009e55ccd2b4731e2e00d12252950724c9aea9ca00e554f1606eaca338a4"
+    },
+    "FB": {
+      "slug": "bulgaria-air",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 2726,
+      "sha256": "30f1a66f6f2f6c028c1df0e409ed4e9a83286022e429ccb670e91411b9e04ba9"
+    },
+    "FD": {
+      "slug": "thai-airasia",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 4485,
+      "sha256": "73f81e4988ebca7a058733610156c4dcd0f3faefcf220ee107bb8add071466d7",
+      "darkBytes": 4485,
+      "darkSha256": "5019baf51786ed9a4339a9559c9b78017171fe64add04c5da9e7e0213871b210"
+    },
+    "FG": {
+      "slug": "ariana-afghan-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2648,
+      "sha256": "d21d11b58690d674d3ffc0937b063897d0eab2940c71e45d157f36c934cf81d0",
+      "darkBytes": 2648,
+      "darkSha256": "3a72a77ed41a28c92175bbf1730ed671e5782b4db6e950d89ec5494da8d259a2"
+    },
+    "FI": {
+      "slug": "icelandair",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1026,
+      "sha256": "574973ab6de36315edf8c7100591888c2020d2d4ff59ad6f72a84e678d4c94c9",
+      "darkBytes": 1026,
+      "darkSha256": "e6a4cc30b374be171c19d37c84372abfd9058aea6fdf958fc6ce4a5982dc97e7"
+    },
+    "FJ": {
+      "slug": "fiji-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 15553,
+      "sha256": "feb1fa97701d6e2a3b4f3d0d136a5bb5ddb5c10444e29ae03f968b1351557697",
+      "darkBytes": 15553,
+      "darkSha256": "5fcf830b69310831f7ae6836a45e38b0fb87e7716806371845533653bc0a7893"
+    },
+    "FR": {
+      "slug": "ryanair",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 2243,
+      "sha256": "249c874b493614d38b9b3932c857d56397ca9ef452811c89f88a9ee4e3c5b7b7"
+    },
+    "FY": {
+      "slug": "firefly",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1298,
+      "sha256": "39b8bd54e5233b9c93ed54888b5e5b8640171c72e1af6a93c3d46d29bbed7e63",
+      "darkBytes": 1207,
+      "darkSha256": "5d2a27d0ead0e33b466d48430da084551f84b60599b4bc47ef4b718aca0d57f8"
+    },
+    "FZ": {
+      "slug": "flydubai",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 2354,
+      "sha256": "1c5b508bb1dd39d3059200275b6f7d8032e0b96671acabb364463279915957d6",
+      "darkBytes": 2354,
+      "darkSha256": "62a1b1ed18baf15b68b46c81429c09e1edc904c3ad66a005c12881ccc98ccca5"
+    },
+    "G3": {
+      "slug": "gol-linhas-aereas",
+      "mark": "icon",
+      "dark": "none",
+      "bytes": 804,
+      "sha256": "4646c00dd0f73fbc90044a967b85234e03d42f74a67c47d575ad379fc2bf6563"
+    },
+    "G4": {
+      "slug": "allegiant-air",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 2938,
+      "sha256": "26cf35f9c31d93c94ed1e1020eb8cd9a85286a2b143cf14f586cbe8c0389e628"
+    },
+    "G9": {
+      "slug": "air-arabia",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1065,
+      "sha256": "5c851451e3b4aa865d78d04cb4bdaf0b41ad1e04a5142e2437b69c67fd4754c1",
+      "darkBytes": 1065,
+      "darkSha256": "4013f7a31fb4061506ad0dfe6a126a3188c6df95beacba0c845a608602901ddf"
+    },
+    "GA": {
+      "slug": "garuda-indonesia",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1804,
+      "sha256": "d78b6d585bebde533c9efba0097acfdaae95a34be9be5f70b8dfefafb7a6a536",
+      "darkBytes": 1776,
+      "darkSha256": "d53f012a1df28fda4f2e9defe80d263d1e4973182b5b20ddeab72a3e7265c31b"
+    },
+    "GF": {
+      "slug": "gulf-air",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 4372,
+      "sha256": "1274c55bd66673b33bf357c76d6607627a02cfff269aa5d2ee59993ab1cbf617"
+    },
+    "GK": {
+      "slug": "jetstar-japan",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 236,
+      "sha256": "dbff8e247483a7ef1fe072a785d1588c3fedd48ec14100478066543772f5d44d"
+    },
+    "HO": {
+      "slug": "juneyao-air",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 11643,
+      "sha256": "67909348d0a8b14f16aa554599d1f5de66825636caa75d9b07529653d5870af6",
+      "darkBytes": 11643,
+      "darkSha256": "82e9483d81da74ae8b49bd433fc13618b12ab461674b02bfe31d794ce7452d20"
+    },
+    "HU": {
+      "slug": "hainan-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 3977,
+      "sha256": "7427d377749b2803df3e1e25f10a7caefae813e5c843f84dcbb74bc2c4a33baa",
+      "darkBytes": 3977,
+      "darkSha256": "af4191d78c39bdd118780eb77e1c4dd96f814e54ccdfdbd78cb043d4f022cdfc"
+    },
+    "HV": {
+      "slug": "transavia",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1249,
+      "sha256": "10c1cb7376c505235eac1e66183c228c2baa4e03940d3e9f53f281857698dd7d",
+      "darkBytes": 1249,
+      "darkSha256": "618168e311fd300c9d0ea084375af7e5ede86c5bcf713450a40014e535d333bb"
+    },
+    "HY": {
+      "slug": "uzbekistan-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1556,
+      "sha256": "fd6cac7a7ecabbcac7b60270e22d47d63a08862f5bba41d65f4a103b93a6fb21",
+      "darkBytes": 1300,
+      "darkSha256": "af3b11a4992f25f5f9ace7c07715a3e1a640485556d9617afb43d073253dbbc2"
+    },
+    "IB": {
+      "slug": "iberia",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1010,
+      "sha256": "52f595288ed1c80ede33f064b0ef7bdf1533820a03f5adc299ca2d5508acac7e",
+      "darkBytes": 330,
+      "darkSha256": "f2c0e6569afa94d2086db223a3e72106118e1c659cb81a5856c46cdc2285bfc3"
+    },
+    "IE": {
+      "slug": "solomon-airlines",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 2377,
+      "sha256": "bd5f8c2f8ab0ce71dfa6b5c8e192a25b9d43828ea3a9ef1d9162c9b7cea476c1"
+    },
+    "J2": {
+      "slug": "azerbaijan-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1000,
+      "sha256": "1c42230c8b9b19a7f9a14384e5c99bedd3c0f6144f83e703beadde3dcdd33bf6",
+      "darkBytes": 1132,
+      "darkSha256": "a6cfbbf9fb11d9d8f5c463431602840eca6c91739a67d0c68c8a748a3500383f"
+    },
+    "J9": {
+      "slug": "jazeera-airways",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 5564,
+      "sha256": "3149a46b27284d51a7329746f9449711d3251c858738814a293af10fc424f7b0",
+      "darkBytes": 5434,
+      "darkSha256": "0b15dbd9f856d4f88cdfdeb5d7c72ae10b295236fd4d5d3547ec09fb45f6aa71"
+    },
+    "JJ": {
+      "slug": "latam-airlines-brasil",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1211,
+      "sha256": "83f2e7ff5a06d0933a54001169130999d407ed99aeeb43c4040411f10611037f",
+      "darkBytes": 1211,
+      "darkSha256": "626f751aeab929ebb7af20476f9ba446cb4e03dbfab741bf7e87129a4c8e63e8"
+    },
+    "JL": {
+      "slug": "japan-airlines",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 1955,
+      "sha256": "cf95cdc44c07f184853ed594e966b0fe676025a00d9accdbe178fd61748ca9c7"
+    },
+    "JQ": {
+      "slug": "jetstar",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 230,
+      "sha256": "6a3311129904d255d7d4b701df2aa3a06a2deecd0422dae7ac796b4f64ae5110"
+    },
+    "JT": {
+      "slug": "lion-air",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 5571,
+      "sha256": "54b6b1a4dc3c5dc55112a561b68dc9195c018283ce0e3152af686f2bf4ecbfeb",
+      "darkBytes": 5571,
+      "darkSha256": "0ce259ad2c95e80bc8dfabbda0f6cc7bf6f8575ad322fd8ccf11f521df6c1cf1"
+    },
+    "JU": {
+      "slug": "air-serbia",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 3108,
+      "sha256": "170f07f114014dd9596560bb5ee8656af380c425735ea481c81f9c12acf4a383",
+      "darkBytes": 3108,
+      "darkSha256": "f2f443eaab2e21084ad7ff5142c665327424c571292489f08df401c85f5fbb88"
+    },
+    "JX": {
+      "slug": "starlux-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1036,
+      "sha256": "0d03ae4fc75fa765a379d2563538c8dcb6ca144f6155cb1c218927fb0178f97f",
+      "darkBytes": 1023,
+      "darkSha256": "72495af76289edd7672af2d858ae7af6af9e815ec1c2cea0ccaf6a963d0a88f5"
+    },
+    "KC": {
+      "slug": "air-astana",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1253,
+      "sha256": "ab0eb8ec419d21b6d1d45385972c1df09444ae032712b0eb2338b2923e2e00f1",
+      "darkBytes": 1253,
+      "darkSha256": "d87e18fb3ad6f2cd128bb8a323ff125e68c4628c1f59c90c58019e7ebb8f562e"
+    },
+    "KE": {
+      "slug": "korean-air",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 821,
+      "sha256": "002e3d8d15d2c15f50b595015cbab669628ef916484e53f96f7e9a0e7d58ecab",
+      "darkBytes": 821,
+      "darkSha256": "2f288f331823abff88e4a8468ef444105080be96d170b8f164bd9f5182c1b6d6"
+    },
+    "KL": {
+      "slug": "klm",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 919,
+      "sha256": "49a3293e129e796f9c4eab78fe4879ec50407fe851c1fd9b50ff2efe2c75076f",
+      "darkBytes": 919,
+      "darkSha256": "9c02da6e7009a7fec086caaa5145195f58cdf7d032e5539af1f67f92d8b119dd"
+    },
+    "KM": {
+      "slug": "km-malta-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 484,
+      "sha256": "274fec53b1f6531e9595308f7f5a438fe48d374186a03ed6a0390d586e986dfe",
+      "darkBytes": 484,
+      "darkSha256": "308eedb3d5b6d5412c1a75987e35e57e0a2b1f506ffd9b8687b039235de303de"
+    },
+    "KQ": {
+      "slug": "kenya-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1038,
+      "sha256": "c3a7ac6bcf6c97adaccf96d3c2a5a5f350f7a99d924270f0dbe3b006d0b912bc",
+      "darkBytes": 1038,
+      "darkSha256": "93889b9789f6e3d3dee6c8cf2b71d1e6c8b91d29c2bc4c111103e665095ebfcc"
+    },
+    "KT": {
+      "slug": "airasia-cambodia",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 4489,
+      "sha256": "f06f20de334b23d28c7b96edb0ca8914919883360f28751dc61b2393569e1a1b",
+      "darkBytes": 4489,
+      "darkSha256": "e708893a4efce5a9a963e4a8dc423856a3178368c82872bdefab83f4a8314752"
+    },
+    "KU": {
+      "slug": "kuwait-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 578,
+      "sha256": "12361fe4c416e344a4e9cf5a1a85ca31b5a4228fa6721732ff34d4bf42083e1c",
+      "darkBytes": 578,
+      "darkSha256": "93e382196dc952dc176a8b092e4b20eab239e3300ef5f772cefa0afc418f3ca6"
+    },
+    "LA": {
+      "slug": "latam-airlines-chile",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1210,
+      "sha256": "99e692643b766076987d287bf69a2f07fba45c2dfaa94986b3f37ed97826e59f",
+      "darkBytes": 1210,
+      "darkSha256": "12bd19461a783ff7a317d512e4ff55f373ea0c8168aa63b55b80df5979395464"
+    },
+    "LG": {
+      "slug": "luxair",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 679,
+      "sha256": "18e7fd0902daa90359e03b181e6fb6d50f680cd7a0381ce4d2aa0e66ecf68369",
+      "darkBytes": 679,
+      "darkSha256": "fb8c8aee58d3ae65da94e9d86456a8241a00203eeec4c7844e01c46fb22f3d32"
+    },
+    "LH": {
+      "slug": "lufthansa",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1068,
+      "sha256": "f2d43c9d57f3b6b27a4ccf91e8ab0d8bb7ac8f326d727ef6326534b0d6512b5c",
+      "darkBytes": 1068,
+      "darkSha256": "d2305ca8670bf1dc740a2860471b8249e9b6e7495ec9e610f22601e9d35f846f"
+    },
+    "LJ": {
+      "slug": "jin-air",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2184,
+      "sha256": "94ffda4d956da69d3f26df23e7c5150b80d44f8c6b121b2e4006a5534316f189",
+      "darkBytes": 2184,
+      "darkSha256": "c6f79c67f57878ee6bb791669743ddc523d61fb4f73f645663a78b73e1932ebe"
+    },
+    "LL": {
+      "slug": "level",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 178,
+      "sha256": "59037e3c3c4f33af8d2277cfddc9072fcb7b5c263247561b8abb213f15551991"
+    },
+    "LO": {
+      "slug": "lot-polish-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 710,
+      "sha256": "0ccce1c14e1b4df37d4b197f3968a89586b18579ecc915036eec1e6dfb7c2f40",
+      "darkBytes": 710,
+      "darkSha256": "e1cd65abe595f3d2ca063ee84070ec182f056926f1510bcd956adb1ac35de026"
+    },
+    "LP": {
+      "slug": "latam-airlines-peru",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1210,
+      "sha256": "48bb67dea3fa2f6265f18a1913fac207967cde04576824bb326443fa84349294",
+      "darkBytes": 1210,
+      "darkSha256": "5c3cd764a361c3dbfc7eb77f18f7e04611d8b742e04a22bf44c9cdfd52beea34"
+    },
+    "LR": {
+      "slug": "avianca-costa-rica",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 497,
+      "sha256": "72eb25f56cbae48874f70b3c4049ec2c1e7848c0dc40651f091c28033cee386d",
+      "darkBytes": 497,
+      "darkSha256": "52fc87db3162c290aa85b59742a011c61374e3a970a54752cc9a749063e427ef"
+    },
+    "LS": {
+      "slug": "jet2com",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 983,
+      "sha256": "a136e321b26ca52556efd6fd9871abdb47abba9fa0427a8a47b16c7df39fe063",
+      "darkBytes": 983,
+      "darkSha256": "e446ab7f313c160e6dd9fb052cf096285a99e5c6238485395bb496f74b5ad173"
+    },
+    "LX": {
+      "slug": "swiss-international-air-lines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 265,
+      "sha256": "fab600f18c1bd39ac098758a1258e3d935671852073683c607cdb65f34532e65",
+      "darkBytes": 265,
+      "darkSha256": "b6d8d737baead82da3aa79b4ec88796e63075e6d0028306ab36f88c78d1fd435"
+    },
+    "LY": {
+      "slug": "el-al",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 680,
+      "sha256": "b74785a5d6f17c0c035cbf7b7dec6aaaf2253e552f39036c2b4e28a696fcc93c",
+      "darkBytes": 680,
+      "darkSha256": "3475d9fcb7be87e1020638a396ea11e451f195c2a9ed76c489e6a7c0f298a469"
+    },
+    "MD": {
+      "slug": "air-madagascar",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2271,
+      "sha256": "666a93af804eda162cd16fcf53e204a486c547214af07c615d2e7715aab0917a",
+      "darkBytes": 2271,
+      "darkSha256": "13373d102920b14962188e51524254a71b24d09bae705e2f1a89eb36c1e12a10"
+    },
+    "ME": {
+      "slug": "middle-east-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 31126,
+      "sha256": "74c113d7e113970db626a5eec236357014e4a4fe91d42b90eae5126ac2ba2f1c",
+      "darkBytes": 31126,
+      "darkSha256": "179572fb65b2e71764d989e9294ad14ef19ba758ba6d436152123a16755ebdf7"
+    },
+    "MF": {
+      "slug": "xiamenair",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 526,
+      "sha256": "15fa244fcd8f170fa3bcb72475d5e8e251ae71a5596db1212a0ded364081008c",
+      "darkBytes": 526,
+      "darkSha256": "80337a5b340dfbcb96b38dd4742b416b0dc33e818f92f5d73a07e24157e3d6d4"
+    },
+    "MH": {
+      "slug": "malaysia-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1428,
+      "sha256": "de726f20cf485d2274a8d1b8ea05c21e41087f45fa34b4b690a40db75bbd399d",
+      "darkBytes": 1428,
+      "darkSha256": "5de29222d72d5c57b204372067466c8adbe10cd10514b8c95ff3d9b5e35f2e01"
+    },
+    "MK": {
+      "slug": "air-mauritius",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 644,
+      "sha256": "dd0df8d3c3c8ee7ba181c38bc6c51ffad9bf887a66544b0d80f04dffe75bc99b",
+      "darkBytes": 644,
+      "darkSha256": "6cf9c70913767577c015cfa706f9c1d47aedafe39e141d22195bdcfb4653e167"
+    },
+    "MM": {
+      "slug": "peach-aviation",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 1975,
+      "sha256": "80d1af7729468d63d428a4090c5655cdf4dcb88ae3f1309ba350ac1bd5a31e68",
+      "darkBytes": 1975,
+      "darkSha256": "1b2fef6734e8892ef93f0172f3fc580dea782e9780fd7fe7e03e47bc4410847c"
+    },
+    "MS": {
+      "slug": "egyptair",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1271,
+      "sha256": "e42711619bab2b5ed1b22ce6485dc4977b399e57bdf55d5efcfdef033cc9ccea",
+      "darkBytes": 1271,
+      "darkSha256": "3f8095e90ba670ae5b17348442431cd4f976b609b7c84141d070e61472f3cb21"
+    },
+    "MU": {
+      "slug": "china-eastern-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 817,
+      "sha256": "54bb7b64d42702e5978824776d8e3f69f5af6f8a1b1bc2d9233d8931d28627e0",
+      "darkBytes": 1219,
+      "darkSha256": "c3d73ff67f818b8907d20d9f2114af43ec023ac358e88e1a7511f0bbc5907737"
+    },
+    "MX": {
+      "slug": "breeze-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 372,
+      "sha256": "852329963ff87de4ec406a45f5a0f3b2c96e89628342c3aefdf74b6a0371098b",
+      "darkBytes": 372,
+      "darkSha256": "5a6bf6142226eb9f5d2554c3a88282110615189a47d5e4bd56e3e78940a6a9a8"
+    },
+    "N3": {
+      "slug": "volaris-el-salvador",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 879,
+      "sha256": "460b0ace17ef9146725b5e7091f8ab3a8bba52a4cd04e6fa2cab357102f0bf28",
+      "darkBytes": 879,
+      "darkSha256": "7130cca98106c3fbd29c970ecd5952f2dc9aafb10a7b4024407c247da4090664"
+    },
+    "N4": {
+      "slug": "nordwind-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 352,
+      "sha256": "00206c690eb9e03e89a9b05ab22863304aba83933464583717d92db660cee8ba",
+      "darkBytes": 352,
+      "darkSha256": "c6d497c5e481877d7baa756f3c076358e95cee2369df99f374ec55e69c415400"
+    },
+    "NH": {
+      "slug": "all-nippon-airways",
+      "mark": "logo",
+      "dark": "none",
+      "bytes": 863,
+      "sha256": "b4f6424f7c04f4157cba79cd90f9c1d0d6066a714f2e8eb8572bf66abea3c69a"
+    },
+    "NT": {
+      "slug": "binter-canarias",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 3732,
+      "sha256": "2c08d46594a1a453a857cac3af9243547635911159d85a775c67e88cc4763e11",
+      "darkBytes": 3732,
+      "darkSha256": "d8caedbd799fe531debbe26684f1ace33b2c43740851af59b32325d2d8266ad3"
+    },
+    "NZ": {
+      "slug": "air-new-zealand",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 860,
+      "sha256": "4ebd3462b1ef4b3e785a32036b570972dad72f467bfb3834151b9862d4eb3b32",
+      "darkBytes": 860,
+      "darkSha256": "0bced6432dd0bb55eef2bc2aac96266952809728b93a5e6d1e975ce934bc4bbd"
+    },
+    "OA": {
+      "slug": "olympic-air",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 4097,
+      "sha256": "c660a8d4e758173919237dfffbf62767c7fde8d61fc733b1b67f4b2e20b5e76f",
+      "darkBytes": 4097,
+      "darkSha256": "5539e44c6bf7dcc7fb222fb064c9fc2d848507fc41f4268eab801cb2f0225960"
+    },
+    "OR": {
+      "slug": "tui-fly-netherlands",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 555,
+      "sha256": "e96653067d2acc4a121f49e149f367185256521863c04f62224eb41530b88745",
+      "darkBytes": 555,
+      "darkSha256": "1a607b1c7bc983831c087c0dac45d6666b11b0a255d7981776e0715dc7d82e46"
+    },
+    "OS": {
+      "slug": "austrian-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 708,
+      "sha256": "535f2f768fa5f7398693a4fafb0153b06efcba7beb9fe900fc3731b3b70f0db8",
+      "darkBytes": 1934,
+      "darkSha256": "2ce44f9b74c302896f6f77c98a36ce01a4017e31c8b5ce613414ca600b89e3e9"
+    },
+    "OZ": {
+      "slug": "asiana-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 548,
+      "sha256": "d7afa88dded761ed2c0b12ced5c060cc749ec8e483a16bc7df8a1574cd65ab99",
+      "darkBytes": 548,
+      "darkSha256": "198ab1dede7e7f5481e9382ebd06be379f55b8c8bd982db6146d47abad412e3b"
+    },
+    "PC": {
+      "slug": "pegasus-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 818,
+      "sha256": "e9d675f3f3644cce79aa8a06eecd64e69879a1fd7da4ac798254dc89602a4691",
+      "darkBytes": 818,
+      "darkSha256": "d95f133a8819f30219bf1323b0319a9f4603b86a2a07a77d34d3e3d6e2fb892f"
+    },
+    "PG": {
+      "slug": "bangkok-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2824,
+      "sha256": "e8e731c2d2880e99e877f41d204f5b96266e722ffaf0c65d191f085d2c29d415",
+      "darkBytes": 2808,
+      "darkSha256": "0ae2480f711fbb6de91c314f8935428f3d942e4a65c7dafd28e8014596ace67a"
+    },
+    "PK": {
+      "slug": "pakistan-international-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 4603,
+      "sha256": "0c77abb9411d2155cb17468023598df686bc84cc80a572419662073d6a813f7a",
+      "darkBytes": 4603,
+      "darkSha256": "ca5981e565b7727cbabaa8dafcd41aced2f5a56b967667140833e22648427e9b"
+    },
+    "PR": {
+      "slug": "philippine-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1206,
+      "sha256": "d419836de7875d44c498acbc1d22b13b7dcab7b6669c23962bb8f30e37ae73f8",
+      "darkBytes": 1286,
+      "darkSha256": "ee050f318b9fff5c7fa890212f547841c818c8987315fccfd62a16d0b0afbc40"
+    },
+    "PX": {
+      "slug": "air-niugini",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 5166,
+      "sha256": "1142446384c09d3e1aa11474f70397c35a5702ab0804230ca1c74cefdc9033e9",
+      "darkBytes": 3699,
+      "darkSha256": "f3a8dfd5b70475090a4440e9e3b74355ff3c52530b89812368ac42725b7fd507"
+    },
+    "PY": {
+      "slug": "surinam-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 473,
+      "sha256": "8e0810d616a7d47f12752fdb59841e4e0dd903583475df80e4baa21c7f0a3d35",
+      "darkBytes": 473,
+      "darkSha256": "27c3401cadee23c75e05a03812d1fc64791b01ca2c3c1d0ca0da7df0f4f02251"
+    },
+    "PZ": {
+      "slug": "latam-airlines-paraguay",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1213,
+      "sha256": "2382246d9caca669bb0917abec0fc4dfc546df9325d72cc5c6a36e5056ea3ca0",
+      "darkBytes": 1213,
+      "darkSha256": "190acc30398dfe344db0839a7c1542c223061023c1d3702adc0d23c6ea0c8c21"
+    },
+    "Q6": {
+      "slug": "volaris-costa-rica",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 878,
+      "sha256": "64bdd99ff098fb553cdbfda809bd893a691ec4770bd17201dafadbff067e35f3",
+      "darkBytes": 878,
+      "darkSha256": "944f614e8eb37d36a215462d058e3ab093c3a389c2d9199282671b10f1f266f8"
+    },
+    "QF": {
+      "slug": "qantas",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 615,
+      "sha256": "9d6c83dccb486d119d39f41c6cf54afa13eb383bf8b6be67392e69828dbef85c",
+      "darkBytes": 589,
+      "darkSha256": "505efab3e1a11df183b90dcbf6c1e609deddfa0a7dcf4a10560d71f7a104a802"
+    },
+    "QH": {
+      "slug": "bamboo-airways",
+      "mark": "icon",
+      "dark": "none",
+      "bytes": 2117,
+      "sha256": "fe41709cb3b3192d74ea3be65e8f381ae597ad40e41057f1142efce7e7dfe1ee"
+    },
+    "QP": {
+      "slug": "akasa-air",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 674,
+      "sha256": "d0252407e1a6af8bd559507bc7ef4b2db9fe62a89c6d892beba2796f6bc68cfe",
+      "darkBytes": 674,
+      "darkSha256": "3b28107ba297beeaf87161a0d84fa125460aaec8a7503ff6c522fd931eb60ebe"
+    },
+    "QR": {
+      "slug": "qatar-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 4615,
+      "sha256": "94ace167b39313ce2ffb7255731b30812ff649ceb6fc64843a9c5b9aa45bb357",
+      "darkBytes": 3765,
+      "darkSha256": "0af39cbb186164f5aa652542e902f318b1cf637ed5229fe2c924fd01e73e9701"
+    },
+    "QZ": {
+      "slug": "indonesia-airasia",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 4490,
+      "sha256": "efc6ea415353534d81e4564040cb62ad5cc60c3c912ca5da725d8fbaecdc676c",
+      "darkBytes": 4490,
+      "darkSha256": "1b3c7b73dc587635e5ffe2fad60391e65bb2863077b0739fcead563e0a471e31"
+    },
+    "RB": {
+      "slug": "syrian-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1578,
+      "sha256": "12e3eca3b97346a172fc000ec83049d08d982bf73f4c05a93f81616cd85ccdd0",
+      "darkBytes": 1578,
+      "darkSha256": "fc7026ec3242c437018385a1fd3900cc0cd801f524fa021b21fe956bbc1367ca"
+    },
+    "RC": {
+      "slug": "atlantic-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 719,
+      "sha256": "9f01c14d97a4141433f88b85021a4a4421a3f4d93962fe8f9248ffea64c07dcd",
+      "darkBytes": 694,
+      "darkSha256": "8e1f48b308bedf3d6e199f4fd1ba0fd874c818478c45131b75a115372661af06"
+    },
+    "RO": {
+      "slug": "tarom",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 706,
+      "sha256": "be92ad62dc172b92638ab018b2e9428c60848af03a4d3304ee6f35f52c89c430",
+      "darkBytes": 706,
+      "darkSha256": "b5c03b7148b9433684afedb5fd6d1e299435d563d9776e00cfe7244b3443413c"
+    },
+    "RS": {
+      "slug": "air-seoul",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 570,
+      "sha256": "1e093b7c9c105f8d1f59bfb21377993ebcf8ce78913126c21bdc3748c869b9b2"
+    },
+    "RX": {
+      "slug": "riyadh-air",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1592,
+      "sha256": "6048aff1360d34d2625bb5b5b7422b5acc2568058971270c041179481b46521a",
+      "darkBytes": 1592,
+      "darkSha256": "d55313f1833d1c8cb5c6ba93db541c104b3413e375bacca0b35bceac8640ebaf"
+    },
+    "S7": {
+      "slug": "s7-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1034,
+      "sha256": "aaf6b3f6e5b8f6cf7265c43ee0ea5ac63c52b7051296d5593cc98091475caf15",
+      "darkBytes": 877,
+      "darkSha256": "2d30d452d31e902a6849a541cc84c8b9592178b0d4b65951a087c621d8ea22e7"
+    },
+    "SC": {
+      "slug": "shandong-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2033,
+      "sha256": "2c515d7368bf2f892dfae8291605c12e1eefe8d831a4e2cae9ff54456ddd9ab0",
+      "darkBytes": 2033,
+      "darkSha256": "251bf2c6756f5a4bb443f4240d98ed99857b1222e6b78ecff46aadaca929b40b"
+    },
+    "SG": {
+      "slug": "spicejet",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 2795,
+      "sha256": "aa32acc7796b236c690c8afef71a2de5ce0976e54693fef305c8d9b5e22261c1"
+    },
+    "SK": {
+      "slug": "scandinavian-airlines",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 1428,
+      "sha256": "dfd65573839e67dedd29a03b9e9a40e7f47d56a54b728dc5a37566a212a1dad5",
+      "darkBytes": 1428,
+      "darkSha256": "4d0f5f0b38dde6f744bcf16f330b8ca7467c7d28cd4c5191e684c68b34e9ee71"
+    },
+    "SL": {
+      "slug": "thai-lion-air",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 3739,
+      "sha256": "8dfe8d2d04dc0753cade6a1f145ab1e2f6d07f3a78156d715b7a90bdae09c8d3",
+      "darkBytes": 3739,
+      "darkSha256": "fd94898d70276ae876c13bc621100f5d6e1c65a3e1ce7e3f8df9c0e5bd0eceaf"
+    },
+    "SN": {
+      "slug": "brussels-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1466,
+      "sha256": "dd8e2435f788ba31af403775a09eee4df643b5e56f22ac39e396ba5f8944d2cc",
+      "darkBytes": 1466,
+      "darkSha256": "d056f5fade86a6fd26825ad31dd051c449408ca1f45896f4e4236e68a7790b38"
+    },
+    "SQ": {
+      "slug": "singapore-airlines",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 824,
+      "sha256": "259e51e317f12322f949c5ebff03d0e127b4128563b2301edb452bec335eeea5"
+    },
+    "SV": {
+      "slug": "saudia",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2685,
+      "sha256": "a75142b65a25a65a8eabefe0d37c5d4ac77f0c4268e8f68494774ef358889a57",
+      "darkBytes": 2685,
+      "darkSha256": "85f2ab51cac9f351c5d9f0a5017b34b135977bc87ee9ed0698473fe0f28c6b91"
+    },
+    "TB": {
+      "slug": "tui-fly-belgium",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 551,
+      "sha256": "83cf0dc485df2a5bdd996efc0032096a11e031852de6cfc8b22524c28f19f243",
+      "darkBytes": 551,
+      "darkSha256": "14435bd74829bf657e22ac29641a8d6516a4e7ddb2cc07fd1d30de9bc53661a8"
+    },
+    "TC": {
+      "slug": "air-tanzania",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1755,
+      "sha256": "d2dee97bb424b50089f2ce28c3af7370f96cafa6c405463f6eb6ac66e9bb359a",
+      "darkBytes": 1755,
+      "darkSha256": "13fb0bd984e693abdf40aef866a7ce30c6632ecf3d404cc202ff7dce635f72b5"
+    },
+    "TG": {
+      "slug": "thai-airways-international",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 7924,
+      "sha256": "737c90f9a1e04c7a1fcd018e46309ed9f23424865b944b9b77b08b8d5c5d4221",
+      "darkBytes": 4748,
+      "darkSha256": "588ade90c3e34c1eb2da8123f91c8cd1800c8c1bd6315e764f2e35e3daa39f8e"
+    },
+    "TK": {
+      "slug": "turkish-airlines",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 1204,
+      "sha256": "88310282bba0279d9947f75e8b0975e402b48d69d205e5d40d514f23e88051a8"
+    },
+    "TM": {
+      "slug": "air-mozambique",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 935,
+      "sha256": "5e29783965732245f727b56dcbccc08da2307b7407e5ce60e9388436b8b576ec",
+      "darkBytes": 935,
+      "darkSha256": "5c176db048a5b907b9f47289e4202b3c0aa92f62d1bb332b51aacc81b1485245"
+    },
+    "TP": {
+      "slug": "tap-air-portugal",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 537,
+      "sha256": "416c7a7173f1b4cfe90163a2a2231fa8fbcbdea7f05ef78efd8dc2cec2ae0210"
+    },
+    "TR": {
+      "slug": "scoot",
+      "mark": "logo",
+      "dark": "none",
+      "bytes": 1655,
+      "sha256": "b8f0e184fcb25cbdf4950b34a7d752c7d4e8ec042755254509c14c37360dc139"
+    },
+    "TS": {
+      "slug": "air-transat",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 757,
+      "sha256": "82badfef5f62d64f8f9ef4c160554c5c676f8ca2a144d7d663d5ac7dea0ac6ee",
+      "darkBytes": 757,
+      "darkSha256": "7b1859213b52549beeb4442eac6b8c29cf4256d072312ce997652af570c48676"
+    },
+    "TW": {
+      "slug": "trinity-airways",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1178,
+      "sha256": "bd8c22a68401536aeb9cb32dd658eda331f66ac0869c35fd91a5af4ed639e3e0",
+      "darkBytes": 314,
+      "darkSha256": "b16870cd69473cc7e44ed80b85069de144e70c988382ca0e1534f4cbafc11030"
+    },
+    "U2": {
+      "slug": "easyjet",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 605,
+      "sha256": "9e64777dd41dce3b2668d9a75f3a55434322361faf893055401c51df32ae6fb8",
+      "darkBytes": 605,
+      "darkSha256": "17b853f9b5d94ce3d8f02dc3afa8fcd2db86e18cd7af1ac0e1d49069c9e5a62d"
+    },
+    "UA": {
+      "slug": "united-airlines",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 9859,
+      "sha256": "82f959be5a626c1800d391847aa7453e8ee608892c5937889114e0a8e244cf6e"
+    },
+    "UB": {
+      "slug": "myanmar-national-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 10625,
+      "sha256": "4227e122fc01d850e2f85b07055ed80e9fd6ab868b965147c46dad690128fc3a",
+      "darkBytes": 10625,
+      "darkSha256": "83361ceef264d8fdfb00ce3525d4e659957d050c646a8bcd783cca658d0c4516"
+    },
+    "UO": {
+      "slug": "hk-express",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 798,
+      "sha256": "8dded510143b5fb230c3b95749db8bb5b29dd4165af9b6ec1512e557bfd920b7",
+      "darkBytes": 798,
+      "darkSha256": "595cf48575b7877ec2ce6350747c53771487c0f66c234750fb5fc4a09c7d76f6"
+    },
+    "UP": {
+      "slug": "bahamasair",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 2889,
+      "sha256": "8f43d14405c954fb4a72055ccad38cc5a6b9457c5b401321d58938a952018013",
+      "darkBytes": 4699,
+      "darkSha256": "a51a5b306f5346bcf5294f5d889fc20e4c220a7aeca9bf2268c8cb94dff71eec"
+    },
+    "UX": {
+      "slug": "air-europa",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1048,
+      "sha256": "1b8bea88d24cfd515ad75670992d0e66a2af70109ef10b5105dbf4c694b58107",
+      "darkBytes": 1048,
+      "darkSha256": "2481b2b27a7054076b0476391dd6048837f6443cff206f11dbf109cfcea6b3b6"
+    },
+    "V7": {
+      "slug": "volotea",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1188,
+      "sha256": "de4db0d07fa4fc2b4fb2da4cca0781e017a9d34c6f9b90b7cf7a9c99c01bfd98",
+      "darkBytes": 1188,
+      "darkSha256": "f3b59f33a8413bc0b71db6b732fef5f1184de45169b3a9076b6152cb91584de2"
+    },
+    "VA": {
+      "slug": "virgin-australia",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 32075,
+      "sha256": "15074fa28c8824b62c5f20b0c2e32e81370629ece5bcbbb7137de2ce6e78c523",
+      "darkBytes": 32075,
+      "darkSha256": "8a0fb46398798387e2a71da6082366e4451e728f28227928b263de8918bf5a88"
+    },
+    "VB": {
+      "slug": "viva",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 628,
+      "sha256": "aa7af6ecc55143965f04e0f20d065e50a1e1faf24ee0fc32821932249149a408",
+      "darkBytes": 628,
+      "darkSha256": "205d67a9050f94f178517ff4e75eba7544d0cda77f731cc81b3d43438e9129d9"
+    },
+    "VJ": {
+      "slug": "vietjet-air",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 3091,
+      "sha256": "4bee3e27cd9248f37cce79063e7f26ea2d7af20c634cb37f07bc82b3cc1afc89",
+      "darkBytes": 3091,
+      "darkSha256": "69efd3970b5089ce0a3ac34afb29dd8fbf7b6dae65c3ea852bebd1e8f50ffe4d"
+    },
+    "VN": {
+      "slug": "vietnam-airlines",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 1898,
+      "sha256": "86465c2d7497795f17d075f70894d7c1ee99ec030c3305326705045b118344e6"
+    },
+    "VR": {
+      "slug": "cabo-verde-airlines",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 3426,
+      "sha256": "dfd9ec9cef920df9a991b1f64402542953ae809a1e22eba2100f24333eab0bd8",
+      "darkBytes": 3426,
+      "darkSha256": "c2fe5200fb9b3601c2bf8d31af081b3a1df893b102e31411bbf597187ea95515"
+    },
+    "VS": {
+      "slug": "virgin-atlantic",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 3183,
+      "sha256": "c0f367c2c152a54727f33536443e0945ebcd5269ebfe322bc52ca39f4c348b9e",
+      "darkBytes": 3770,
+      "darkSha256": "8da5991cd2859a1287fa139b7fabc06f8d2e2cb80cd5f57f1ef13794f332ae77"
+    },
+    "VU": {
+      "slug": "vietravel-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 606,
+      "sha256": "4976e8cb8d0387e7d8a3253664019e9ed3c6d55e71d32171ae81bd614d0bfddd",
+      "darkBytes": 543,
+      "darkSha256": "d6eca4b0eef44fa41d59a01dfe05a0b7d44a60b5cbccb1cf3cefe5c7d279e098"
+    },
+    "VY": {
+      "slug": "vueling",
+      "mark": "logo",
+      "dark": "none",
+      "bytes": 5539,
+      "sha256": "455034d1d7a91e178302cd4950fb4d18e7fc87fb07e40b2c18ca5c1d451fee85"
+    },
+    "W6": {
+      "slug": "wizz-air",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 2675,
+      "sha256": "a1b38dc91a28d8a6832dd101abf33b2bf5d678986b82e164eb6dc25ae5f887a6",
+      "darkBytes": 2675,
+      "darkSha256": "67eb00420f89adeb3101beaf2f2d7592bd38b79a08f20f513a4ff9f3840d170c"
+    },
+    "W9": {
+      "slug": "wizz-air-uk",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 2678,
+      "sha256": "db75df430383e1b5a2169ff50b968fcbdddf4fec23c8404b37a35a2a0c4f7ca6",
+      "darkBytes": 2678,
+      "darkSha256": "7c95ffbfaaead509aca567bb58bdb685ff8c3479ae959664f826c981d1cd3900"
+    },
+    "WB": {
+      "slug": "rwandair",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 2610,
+      "sha256": "d0c05f33a94eac957fa1dc880b1caa49f438934d7e3672f485c763ff2f2944e5"
+    },
+    "WE": {
+      "slug": "parata-air",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 889,
+      "sha256": "dbfe9227a3c3b54e93b3519b33bb4a23f822226f0eec6747e1d3c6a3768bcaa5",
+      "darkBytes": 889,
+      "darkSha256": "ee939b2df6464d60d63e5fbbac42062aadaa292be69e0b3bb69def7bed2e8a86"
+    },
+    "WM": {
+      "slug": "winair",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 1928,
+      "sha256": "523359a3b0dd8c678d83981608032c0f2b27bd2585bc443a6b2346fc23d6e060",
+      "darkBytes": 1928,
+      "darkSha256": "73263a8368a70843b4d54a39f7ad0c069f91621ae5c63a2e96e483bf925e2ad6"
+    },
+    "WN": {
+      "slug": "southwest-airlines",
+      "mark": "icon",
+      "dark": "same",
+      "bytes": 1765,
+      "sha256": "f4974d886b3cd7a298f1e7f943fba5191e59eecca80e0a611725384148fb20d5"
+    },
+    "WS": {
+      "slug": "westjet",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1149,
+      "sha256": "b963a514b54b7b6dc08f2fb2fe0b4a8b0d3ed367c433fa2cd15ea47905477b11",
+      "darkBytes": 945,
+      "darkSha256": "b143ae4dd46f6bc31a2b17799ef8ac1f7114eacbcb01124fe2b053a64e614cbd"
+    },
+    "WY": {
+      "slug": "oman-air",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2218,
+      "sha256": "a7921feea57ecd01f5c1c326ce541105de54b93deae3e69dac2274fd3057c5ab",
+      "darkBytes": 2192,
+      "darkSha256": "7c3921d6245ed5effc3cd3aebf4eba5063c29a3a6c3097e1e565c41bfc734da3"
+    },
+    "X3": {
+      "slug": "tui-fly-deutschland",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 555,
+      "sha256": "b412b813b2be013e031566e50e72fcdad128549c41661a48a1e9a320922f5745",
+      "darkBytes": 555,
+      "darkSha256": "3175053ec243afd73c191cfbdcbdfed5d9876277849943139912c56cc662703b"
+    },
+    "XL": {
+      "slug": "latam-airlines-ecuador",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 1212,
+      "sha256": "c8b0106b5c487d19245dbd902d1eb7b0a1c0db0c0d70e58fc2de7c4b88e9c437",
+      "darkBytes": 1212,
+      "darkSha256": "da7be0b258033c6d533de08e5ef812d6800ad7572e93ceb7670de9772931e89a"
+    },
+    "XY": {
+      "slug": "flynas",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 577,
+      "sha256": "28caa4e4ead77755cc3fef44c07fdbeee9aff4c827f7b09dca518663c7964f28",
+      "darkBytes": 577,
+      "darkSha256": "0caa670d1589e74c6b220c1ad15833ceea04d5757b857695b7b5c73326ac66f4"
+    },
+    "Y4": {
+      "slug": "volaris",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 867,
+      "sha256": "9fcde37cdf724523405d2cad7532f21ed3bd6be1991b809bd7592c9cbd294cc8",
+      "darkBytes": 867,
+      "darkSha256": "67b641eaef1a12006ad718d3eec6eabfca2a35a42dbf6271215102c068cd9a3a"
+    },
+    "Z2": {
+      "slug": "philippines-airasia",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 4492,
+      "sha256": "d6ef3d1ee1ffc585373c17d674a57580fa6469b5cd5fe70c08fe2441b678b424",
+      "darkBytes": 4492,
+      "darkSha256": "0d2eddac23e58928492e918f73395d7ce818f4b895e21252c2f4a4cab17144b6"
+    },
+    "ZD": {
+      "slug": "ewa-air",
+      "mark": "logo",
+      "dark": "file",
+      "bytes": 3245,
+      "sha256": "afa7954aa6eafd8873f6a240d3001531b2717614f51f0d355984e7645da15266",
+      "darkBytes": 3245,
+      "darkSha256": "8f137a9df45b2432798dd8294c32a52ce6dcd7f550055f39a9ddcbf4c2115484"
+    },
+    "ZH": {
+      "slug": "shenzhen-airlines",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 2564,
+      "sha256": "977f71219a63f85ea0398aeff521e66b7a61ec0422360264d3e7ac20b119a532",
+      "darkBytes": 2564,
+      "darkSha256": "eb052b6aa56a5fbab6201f876f34fb882e4c3c3a08cc9bfeee6571eb17c7486e"
+    },
+    "ZP": {
+      "slug": "paranair",
+      "mark": "icon",
+      "dark": "file",
+      "bytes": 656,
+      "sha256": "73ffe12c14964836e15f3e6fe53eeeff51c8effc4f9cf8ea2812ff82f3c54964",
+      "darkBytes": 656,
+      "darkSha256": "6dc3551ae91e28c136fe2400d4bf8b8e086d16da4048eef7fd28517241ac82d9"
+    }
+  }
+}
