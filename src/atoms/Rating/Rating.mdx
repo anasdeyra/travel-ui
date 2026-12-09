@@ -6,7 +6,7 @@ import * as Stories from './Rating.stories';
 
 # Rating
 
-**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages · **Purpose:** show a star category or a review score with one accessible value.
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show a star category or a review score with one accessible value.
 
 ## Hypothesis
 
@@ -112,7 +112,7 @@ Tokens read: `--tui-color-warning` (filled star), `--tui-color-muted` (empty out
 - Half-star granularity: the drawing is rounded to the nearest half star (4.3 is drawn as 4.5). The spoken value is exact.
 - Stars are drawn for scales up to 10. A larger `max` with `display="stars"` falls back to the score tile.
 - The score tile does not show the scale ("8.6", not "8.6/10"); the scale is in the spoken value.
-- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and need native review before they are treated as final.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
 
 ## Conclusion
 

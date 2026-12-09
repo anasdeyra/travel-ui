@@ -100,5 +100,29 @@
       "react-dom",
       "react/jsx-runtime"
     ]
+  },
+  {
+    "name": "AvailabilityBadge atom alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ AvailabilityBadge }",
+    "limit": "2 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "BaggageAllowance atom alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ BaggageAllowance }",
+    "limit": "2 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
   }
 ]

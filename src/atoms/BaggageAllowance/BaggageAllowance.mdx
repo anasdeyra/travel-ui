@@ -6,7 +6,7 @@ import * as Stories from './BaggageAllowance.stories';
 
 # BaggageAllowance
 
-**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages · **Purpose:** show the carry-on and checked bags of one baggage allowance, and say so when the provider sent no data.
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show the carry-on and checked bags of one baggage allowance, and say so when the provider sent no data.
 
 ## Hypothesis
 
@@ -125,7 +125,7 @@ Tokens read: `--tui-color-muted`, `--tui-space-1`, `--tui-space-3`. Pass `classN
 - No icons in v1: the text carries the meaning and the size budget stays low.
 - No fees: whether an extra bag costs money is not in the model.
 - Weights are shown as sent, with no kg to lb conversion and no rounding. 50.5 lb stays 50.5 lb.
-- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and need native review before they are treated as final.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
 
 ## Conclusion
 

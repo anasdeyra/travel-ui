@@ -5,7 +5,7 @@ import * as Stories from './Price.stories';
 
 # Price
 
-**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages · **Purpose:** show any Normalized `Money` correctly, with an optional previous price, an expired state and a missing-price state.
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show any Normalized `Money` correctly, with an optional previous price, an expired state and a missing-price state.
 
 ## Hypothesis
 
@@ -156,7 +156,7 @@ Tokens read: `--tui-color-text`, `--tui-color-muted`, `--tui-font-weight-semibol
 - No animation on repricing and no live-region announcement. The animated change is `OfferCard`'s job.
 - No currency conversion and no comparison between `value` and `previous`.
 - A `previous` price is shown for both promotions and repricing; the model has no separate promo concept.
-- Translations are machine-drafted and pending native review.
+- Translations are machine-drafted and have not had native review. This does not block Accepted.
 - Visual regression baselines need human approval in Chromatic.
 
 ## Conclusion

@@ -6,7 +6,7 @@ import * as Stories from './DateTime.stories';
 
 # DateTime
 
-**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages · **Purpose:** show a Place-local time and mark a Day offset.
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show a Place-local time and mark a Day offset.
 
 ## Hypothesis
 
@@ -104,8 +104,8 @@ Tokens read: `--tui-font-numeric`, `--tui-font-size-xs`, `--tui-font-weight-semi
 - The hour cycle follows the locale. There is no prop to force 12-hour or 24-hour.
 - The Day offset counts calendar days between the two clocks, not elapsed hours. It is not a duration.
 - An invalid `value` renders nothing and never throws. An invalid `relativeTo` shows no marker.
-- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and need native review before they are treated as final.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
 
 ## Conclusion
 
-Hypothesis accepted. Place-local time is rendered as on the clock at the place for every reference locale, with a spoken Day offset. Known limits: no zone label, locale-driven hour cycle, translations pending native review.
+Hypothesis accepted. Place-local time is rendered as on the clock at the place for every reference locale, with a spoken Day offset. Known limits: no zone label, locale-driven hour cycle, translations not yet natively reviewed (does not block Accepted).

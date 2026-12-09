@@ -6,7 +6,7 @@ import * as Stories from './CarrierLogo.stories';
 
 # CarrierLogo
 
-**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages · **Purpose:** show an airline's mark with one accessible name, in both colour schemes, with a text fallback and the operating carrier of a Codeshare.
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show an airline's mark with one accessible name, in both colour schemes, with a text fallback and the operating carrier of a Codeshare.
 
 > **Disclaimer.** Airline logos are trademarks of their owners. They are not covered by the travel-ui MIT licence or by any licence from Soaring Symbols. See assets/carriers/DISCLAIMER.md before using them. Source: Soaring Symbols 0.6.4. See [ADR 0005](https://github.com/anasdeyra/travel-ui/blob/main/docs/adr/0005-carrier-logos-from-soaring-symbols.md).
 
@@ -143,7 +143,7 @@ Browser support for style queries on custom properties: Chrome and Edge 111+, Sa
 - One mark per carrier: the icon, else the logo, so 27 carriers show a square wordmark.
 - A file missing at `baseUrl` shows the browser's broken image. There is no runtime check.
 - No second logo for the operating carrier: the Codeshare line is text. Trademark risk per ADR 0005.
-- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and need native review before they are treated as final.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
 
 ## Conclusion
 

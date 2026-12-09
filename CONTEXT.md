@@ -18,6 +18,8 @@ Terms used across travel-ui. One meaning per term.
 | **Normalized data model** | The provider-agnostic data shape that components consume. |
 | **Fare brand** | A named fare package sold by a carrier (for example "Light", "Classic", "Flex") that bundles baggage, change and refund rules. |
 | **Baggage allowance** | The carry-on and checked bags included in an offer, per traveler and per segment or leg. |
+| **Piece concept** | A baggage allowance counted in bags, each with an optional maximum weight (IATA Resolution 302). The only shape the Normalized data model expresses. |
+| **Weight concept** | A baggage allowance counted as a total weight shared by any number of pieces. Not expressible in the Normalized data model; see BaggageAllowance, Limits. |
 | **Registry** | The component source files plus their install metadata, installed into a consumer's project by the CLI. |
 | **Shared package** | `@travel-ui/core` (working name): types and helpers that consumers get through npm and that are not copied into their project. |
 | **Message set** | A component's typed `messages` keys with their English defaults. |

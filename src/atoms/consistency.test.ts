@@ -36,7 +36,7 @@ const LOCALES = ['fr', 'de', 'ar', 'ja'];
 // `zero` is not required: Arabic uses it only for 0, which counts like a day offset never reach ('=0' covers the rest).
 const AR_CATEGORIES = ['one', 'two', 'few', 'many', 'other'];
 const STATUS_RE =
-  /^\*\*Level:\*\* Atom · \*\*Status:\*\* (Accepted|Rejected|Hypothesis accepted · pending Chromatic baseline approval(?: and native review of fr\/de\/ar\/ja messages)?) · \*\*Purpose:\*\* \S.*$/m;
+  /^\*\*Level:\*\* Atom · \*\*Status:\*\* (Accepted|Rejected|Hypothesis accepted · pending Chromatic baseline approval) · \*\*Purpose:\*\* \S.*$/m;
 
 // One TypeScript program over every atom, for the public props and message keys.
 const parsed = ts.getParsedCommandLineOfConfigFile(path.join(root, 'tsconfig.json'), {}, {
@@ -119,11 +119,6 @@ describe.each(atoms)('%s', (atom) => {
   it('has the canonical status line', () => {
     const status = statusOf(mdx);
     expect(status, 'status line does not match the canonical form').toBeDefined();
-    if (status?.startsWith('Hypothesis accepted')) {
-      expect(status.includes('native review'), 'native-review wording is required iff the atom has messages').toBe(
-        hasMessages,
-      );
-    }
   });
 
   it('has an RTL, a LongTranslatedStrings and a Dark story (FR-L6, FR-C5)', () => {
