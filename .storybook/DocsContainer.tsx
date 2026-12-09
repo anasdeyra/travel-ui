@@ -1,6 +1,7 @@
 import { useEffect, useState, type ComponentProps } from 'react';
 import { DocsContainer as BaseDocsContainer } from '@storybook/addon-docs/blocks';
 
+import './blocks/blocks.css';
 import { prefersDark, tuiDark, tuiLight } from './theme';
 
 // Docs chrome follows the OS scheme. The toolbar `scheme` global drives only the live demos (ADR 0006).

@@ -77,6 +77,10 @@
 /* Layout shared by the blocks. */
 .tui-docs-block {
   margin-block: var(--tui-space-4);
+  /* Long source lines scroll inside the block instead of widening the page (WCAG 1.4.10). */
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
 }
 
 .tui-docs-toolbar {
@@ -115,4 +119,21 @@
 
 .tui-docs-prompt summary {
   cursor: pointer;
+}
+
+/* Storybook's props table keeps a 600 px minimum (name, description, default, control), which scrolled the whole
+   page sideways at 375 px (WCAG 1.4.10). Tables are allowed to scroll in two dimensions, so the table scrolls
+   inside its own box: its controls are focusable, so keyboard users can reach the overflow. */
+@media (max-width: 40rem) {
+  .docblock-argstable {
+    display: block;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Long inline code (a message template, a path) wraps instead of widening the page at 375 px. */
+.sbdocs-content :not(pre) > code {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

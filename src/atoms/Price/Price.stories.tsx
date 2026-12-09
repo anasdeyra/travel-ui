@@ -8,6 +8,7 @@ import { priceLocales } from './Price.messages';
 
 const meta = preview.meta({
   title: 'Atoms/Price',
+  tags: ['status:in-progress'],
   component: Price,
   args: { locale: 'en', value: money.eur },
   parameters: { messages: priceLocales },

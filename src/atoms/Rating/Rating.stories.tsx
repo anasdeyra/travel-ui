@@ -8,6 +8,7 @@ import { ratingLocales } from './Rating.messages';
 
 const meta = preview.meta({
   title: 'Atoms/Rating',
+  tags: ['status:in-progress'],
   component: Rating,
   args: { locale: 'en', value: ratings.stars4 },
   parameters: { messages: ratingLocales },

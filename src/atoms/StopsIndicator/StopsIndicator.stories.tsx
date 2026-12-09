@@ -8,6 +8,7 @@ import { stopsIndicatorLocales } from './StopsIndicator.messages';
 
 const meta = preview.meta({
   title: 'Atoms/StopsIndicator',
+  tags: ['status:in-progress'],
   component: StopsIndicator,
   args: { locale: 'en', leg: legs.oneStop },
   parameters: { messages: stopsIndicatorLocales },
