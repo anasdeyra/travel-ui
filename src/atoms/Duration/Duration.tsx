@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
-import { formatDuration, parseIsoDuration, type IsoDuration } from '@travel-ui/core';
+import { DEFAULT_LOCALE, formatDuration, parseIsoDuration, type IsoDuration } from '@travel-ui/core';
 
 import './Duration.css';
 
@@ -11,7 +11,7 @@ export type DurationProps = Omit<ComponentPropsWithoutRef<'span'>, 'children'> &
   locale?: string | undefined;
 };
 
-export function Duration({ value, locale = 'en', className, ...rest }: DurationProps) {
+export function Duration({ value, locale = DEFAULT_LOCALE, className, ...rest }: DurationProps) {
   const minutes = parseIsoDuration(value);
   if (minutes === undefined) return null;
   return (

@@ -60,6 +60,10 @@ describe('formatMoney', () => {
     expect(formatMoney({ amount: '1234.50', currency: 'EUR' })).toBe('€1,234.50');
   });
 
+  it('prints negative zero without a sign', () => {
+    expect(formatMoney({ amount: '-0.00', currency: 'EUR' }, 'en')).toBe('€0.00');
+  });
+
   it.each(['fr', 'de', 'ar', 'ja'])('matches Intl in %s', (locale) => {
     expect(formatMoney({ amount: '1234.50', currency: 'EUR' }, locale)).toBe(intl(locale, 'EUR', '1234.50'));
     expect(formatMoney({ amount: '12000', currency: 'JPY' }, locale)).toBe(intl(locale, 'JPY', '12000'));

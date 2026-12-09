@@ -35,7 +35,7 @@ Nothing else can start cleanly until these exist.
 
 `Price`, `DateTime`, `Duration`. These cause the most bugs (PRD §1), so they come first and validate the helper, the fixtures and the page template.
 
-**Exit:** 3 components Accepted; `en`, `fr`, `de`, `ar`, `ja` reference messages exist for them; a JPY, KWD and Day offset fixture passes; atom size < 2 kB.
+**Exit:** 3 components Accepted; `en`, `fr`, `de`, `ar`, `ja` reference messages exist for them; a JPY, KWD and Day offset fixture passes; atom size < 2 kB. Status flips to Accepted only after human approval of the Chromatic baselines and native review of the fr/de/ar/ja messages.
 
 ## Sprint 2: Identity atoms (M)
 

@@ -40,6 +40,7 @@ export function DateTime({ value, display, relativeTo, locale = DEFAULT_LOCALE, 
           <sup className="tui-datetime__offset" aria-hidden="true">
             {formatDayOffset(offset, locale)}
           </sup>
+          {' '}
           <span className="tui-visually-hidden">{formatPlural(offset > 0 ? m.daysLater : m.daysEarlier, Math.abs(offset), locale)}</span>
         </>
       ) : null}

@@ -50,8 +50,14 @@ export function Price({ value, previous, expired, locale = DEFAULT_LOCALE, messa
           {before}
         </s>
       ) : null}
+      {before ? ' ' : null}
       <span className="tui-price__value">{current}</span>
-      {expired ? <span className="tui-price__expired">{text.expired}</span> : null}
+      {expired ? (
+        <>
+          {' '}
+          <span className="tui-price__expired">{text.expired}</span>
+        </>
+      ) : null}
     </span>
   );
 }

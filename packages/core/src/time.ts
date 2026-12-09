@@ -3,7 +3,7 @@ import { DEFAULT_LOCALE, safeIntl } from './intl';
 
 export type DateTimeDisplay = 'time' | 'date' | 'dateTime';
 
-const LOCAL_ISO = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
+const LOCAL_ISO = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,3})?)?$/;
 const DAY_MS = 86_400_000;
 
 /** Reads the wall-clock digits of a local ISO 8601 date-time as UTC milliseconds. Never uses the viewer's zone. */

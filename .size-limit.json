@@ -3,6 +3,7 @@
     "name": "Component library (JS, min+gzip, @travel-ui/core bundled)",
     "path": "dist/index.js",
     "limit": "30 kB",
+    "gzip": true,
     "ignore": [
       "react",
       "react-dom",
@@ -13,13 +14,15 @@
     "name": "@travel-ui/core messages helper",
     "path": "packages/core/src/index.ts",
     "import": "{ formatPlural, formatMessage, mergeMessages }",
-    "limit": "1 kB"
+    "limit": "1 kB",
+    "gzip": true
   },
   {
     "name": "Price atom alone (JS, min+gzip, core bundled)",
     "path": "dist/index.js",
     "import": "{ Price }",
     "limit": "2 kB",
+    "gzip": true,
     "ignore": [
       "react",
       "react-dom",
@@ -31,6 +34,7 @@
     "path": "dist/index.js",
     "import": "{ DateTime }",
     "limit": "2 kB",
+    "gzip": true,
     "ignore": [
       "react",
       "react-dom",
@@ -42,6 +46,7 @@
     "path": "dist/index.js",
     "import": "{ Duration }",
     "limit": "2 kB",
+    "gzip": true,
     "ignore": [
       "react",
       "react-dom",

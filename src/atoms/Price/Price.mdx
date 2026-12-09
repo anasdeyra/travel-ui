@@ -5,13 +5,13 @@ import * as Stories from './Price.stories';
 
 # Price
 
-**Status:** Accepted. **Level:** Atom. **Purpose:** show any Normalized `Money` correctly, with an optional previous price, an expired state and a missing-price state.
+**Level:** Atom. **Status:** Hypothesis accepted · pending Chromatic baseline approval and native review of fr/de/ar/ja messages. **Purpose:** show any Normalized `Money` correctly, with an optional previous price, an expired state and a missing-price state.
 
 ## Hypothesis
 
 `<Price>` renders any Normalized `Money` (any ISO 4217 currency, any precision the provider sends), a previous price, an expired state and a missing price, in every reference locale and direction. Apps never format money themselves.
 
-**Result: Accepted.** Every story below passes its `play` assertions and axe in light and dark. Known limits are listed at the end.
+**Result: hypothesis accepted.** Every story below passes its `play` assertions and axe in light and dark. Known limits are listed at the end.
 
 ## Problem
 
@@ -109,6 +109,8 @@ The package name is a working name (ADR 0004). Files added to your project: `Pri
 ```ts
 { amount: '1234.50', currency: 'EUR' }
 ```
+
+Currency codes are passed through to `Intl` as sent: lowercase codes (`eur`) are accepted by `Intl`, and unknown but well-formed codes render as the bare code. Only a malformed code renders nothing.
 
 - `amount` is a plain decimal string matching `-?\d+(\.\d+)?`. It goes to `Intl` as a string, never as a number.
 - Precision rule: the amount is padded to the currency's minor unit, and extra significant decimals are kept. `JPY "12000.00"` renders `¥12,000`, `EUR "1234.5"` renders `€1,234.50`, `EUR "10.005"` renders `€10.005`. `Price` never rounds a digit the provider sent.

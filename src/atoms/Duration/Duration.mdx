@@ -6,13 +6,13 @@ import * as Stories from './Duration.stories';
 
 # Duration
 
-**Level:** Atom · **Status:** Accepted · **Purpose:** show a flight or leg duration in one compact format per locale.
+**Level:** Atom · **Status:** Hypothesis accepted · pending Chromatic baseline approval · **Purpose:** show a flight or leg duration in one compact format per locale.
 
 ## Hypothesis
 
 `<Duration>` renders any ISO 8601 flight duration (including 24 hours and more, and unnormalized minutes) in one compact format per locale with a full spoken name. Apps never format durations themselves.
 
-**Result: Accepted.** Every story below passes its `play` test and axe with zero violations.
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations.
 
 ## Problem
 
@@ -87,9 +87,10 @@ Reads `--tui-font-numeric` only. Add a `className` or any span attribute to styl
 - No roll-up to days: 26 hours stays `26h 30m`.
 - Seconds round to the nearest minute.
 - Years, months and weeks are not supported.
+- Fractional hours or minutes (`PT1.5H`) and comma decimals (`PT1,5H`) are valid ISO 8601 but not accepted: they render nothing.
 - No "+1" marker here. A Day offset belongs to `DateTime`.
 - Invalid input renders nothing.
 
 ## Conclusion
 
-Accepted. One path (unit `NumberFormat` plus `ListFormat`) gives a compact, localised, spoken-name duration for every provider shape we fixture.
+Hypothesis accepted. One path (unit `NumberFormat` plus `ListFormat`) gives a compact, localised, spoken-name duration for every provider shape we fixture.

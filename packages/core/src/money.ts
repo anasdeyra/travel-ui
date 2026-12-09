@@ -24,6 +24,7 @@ export function formatMoney(money: Money, locale?: string): string | undefined {
         new Intl.NumberFormat(l, {
           style: 'currency',
           currency: money.currency,
+          signDisplay: 'negative',
           minimumFractionDigits: currencyDigits,
           maximumFractionDigits: Math.min(Math.max(currencyDigits, significant), MAX_FRACTION_DIGITS),
         }),

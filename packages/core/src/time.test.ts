@@ -40,6 +40,10 @@ describe('formatPlaceLocalTime', () => {
     expect(formatPlaceLocalTime(at('2026-12-24T21:30:45.123'), 'time', 'en-GB')).toBe('21:30');
   });
 
+  it('rejects more than three fractional digits', () => {
+    expect(formatPlaceLocalTime(at('2026-12-24T21:30:45.1234'), 'time', 'en-GB')).toBeUndefined();
+  });
+
   it('midnight and end of day do not shift the date', () => {
     expect(formatPlaceLocalTime(at('2026-12-25T00:00:00'), 'dateTime', 'en-GB')).toBe(ref('2026-12-25T00:00:00', 'en-GB', { ...DATE, ...TIME }));
     expect(formatPlaceLocalTime(at('2026-12-25T00:00:00'), 'date')).toBe('Fri, Dec 25');
