@@ -5,6 +5,7 @@ import type { Location } from '@travel-ui/core';
 import preview from '../../../.storybook/preview';
 import { places } from '../../fixtures';
 import { LocationCode } from './LocationCode';
+import { locations } from './fixtures';
 
 // The visible code is aria-hidden and a hidden sibling carries the spoken name: assert both (FR-A2).
 const texts = (canvas: HTMLElement) => {
@@ -75,7 +76,18 @@ export const InvalidRendersNothing = meta.story({
   },
 });
 
-// No built-in text, so no locale stories: this is the only FR-L6 variant (see the MDX).
+// No built-in text to translate: a long data-provided name under `de` is the FR-L6 stress. The hidden name is clipped, so the page must not overflow.
+export const LongTranslatedStrings = meta.story({
+  args: { location: locations.longGermanName },
+  globals: { locale: 'de' },
+  play: async ({ canvasElement }) => {
+    const { visible, spoken } = texts(canvasElement);
+    await expect(visible).toHaveTextContent('FRA');
+    await expect(spoken).toHaveTextContent(locations.longGermanName.name);
+    await expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(document.documentElement.clientWidth);
+  },
+});
+
 export const RTL = meta.story({
   globals: { locale: 'ar', dir: 'rtl' },
   play: async ({ canvasElement }) => {

@@ -2,6 +2,7 @@ import { definePreview } from '@storybook/react-vite';
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
 import '../src/styles/tokens.css';
+import { findSpokenNameProblems } from './spokenNames';
 
 type Messages = Partial<Record<string, Record<string, unknown>>>;
 
@@ -47,7 +48,19 @@ export default definePreview({
       },
     },
   },
-  initialGlobals: { locale: 'en', dir: 'ltr', scheme: 'light', motion: 'no-preference' },
+  // `npm run test:dark` sets VITE_TUI_SCHEME=dark so axe runs over every story in the dark scheme. Stories that pin
+  // `globals.scheme` keep their own.
+  initialGlobals: {
+    locale: 'en',
+    dir: 'ltr',
+    scheme: import.meta.env['VITE_TUI_SCHEME'] === 'dark' ? 'dark' : 'light',
+    motion: 'no-preference',
+  },
+  // Every story, both schemes: visible-only text needs a spoken name, and a hidden name cannot be empty.
+  afterEach: ({ canvasElement }) => {
+    const problems = findSpokenNameProblems(canvasElement);
+    if (problems.length) throw new Error(`Accessible-name guard:\n${problems.join('\n')}`);
+  },
   decorators: [
     (Story, context) => {
       const { locale, dir, scheme, motion } = context.globals as Record<string, string>;
