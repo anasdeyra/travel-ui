@@ -72,7 +72,7 @@ Spoken name: `name`, else `cityName`, else the code spelled letter by letter. Th
 
 ## Localisation
 
-There is no built-in text, so there are no `messages` and no `locale` prop. Names come from the data, in the provider's language. The FR-L6 requirement (RTL and long translated strings) therefore applies in part: `RTL` ships, and there is no `LongTranslatedStrings` story because nothing is translated. The visible code is Latin, stays left-to-right by the bidi algorithm, and never wraps.
+There is no built-in text, so there are no `messages` and no `locale` prop. Names come from the data, in the provider's language. The FR-L6 requirement (RTL and long translated strings) applies in part: `RTL` ships, and `LongTranslatedStrings` renders a long German airport name from the data to prove the page does not overflow, because nothing is translated by the atom. The visible code is Latin, stays left-to-right by the bidi algorithm, and never wraps.
 
 ## Customization
 
