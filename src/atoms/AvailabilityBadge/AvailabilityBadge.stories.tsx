@@ -147,7 +147,25 @@ export const French = meta.story({
 export const Japanese = meta.story({
   globals: { locale: 'ja' },
   play: async ({ canvasElement }) => {
-    await expect(badge(canvasElement)).toHaveTextContent('残り3つ');
+    await expect(badge(canvasElement)).toHaveTextContent('残り3');
+  },
+});
+
+// Above 9 a counter like つ would be wrong: the Japanese label carries no counter.
+export const JapaneseEleven = meta.story({
+  args: { availability: availability.limited11 },
+  globals: { locale: 'ja' },
+  play: async ({ canvasElement }) => {
+    await expect(badge(canvasElement)).toHaveTextContent('残り11');
+    await expect(badge(canvasElement).textContent).toBe(formatPlural(availabilityBadgeLocales.ja.limited, 11, 'ja'));
+  },
+});
+
+// Missing data at runtime renders nothing instead of throwing.
+export const MissingAvailability = meta.story({
+  args: { availability: undefined as never },
+  play: async ({ canvasElement }) => {
+    await expect(badge(canvasElement)).toBeNull();
   },
 });
 

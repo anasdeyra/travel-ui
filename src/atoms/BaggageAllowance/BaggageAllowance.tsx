@@ -38,7 +38,9 @@ const UNITS = { kg: 'kilogram', lb: 'pound' } as const;
 
 /** Same fallback as core's internal safeIntl: an invalid BCP 47 tag makes Intl throw. */
 function formatWeight({ value, unit }: { value: number; unit: 'kg' | 'lb' }, locale: string) {
-  const make = (l: string) => new Intl.NumberFormat(l, { style: 'unit', unit: UNITS[unit], unitDisplay: 'short' }).format(value);
+  // maximumFractionDigits 20: Intl's default of 3 would round 7.12345 kg; the weight is shown exactly as sent.
+  const make = (l: string) =>
+    new Intl.NumberFormat(l, { style: 'unit', unit: UNITS[unit], unitDisplay: 'short', maximumFractionDigits: 20 }).format(value);
   try {
     return make(locale);
   } catch {
@@ -52,7 +54,8 @@ function row(kind: 'carryOn' | 'checked', bag: BagQuantity | undefined, m: Bagga
     return { kind, included: 'unknown', text: m[`${kind}Unknown`] };
   }
   const w = bag.maxWeight;
-  const weight = bag.quantity > 0 && w && Number.isFinite(w.value) && w.value > 0 ? formatWeight(w, locale) : undefined;
+  // Only kg and lb are modelled: any other unit sent at runtime leaves the weight out instead of throwing in Intl.
+  const weight = bag.quantity > 0 && w && (w.unit === 'kg' || w.unit === 'lb') && Number.isFinite(w.value) && w.value > 0 ? formatWeight(w, locale) : undefined;
   const message = weight === undefined ? m[kind] : m[`${kind}WithWeight`];
   return {
     kind,
@@ -61,8 +64,9 @@ function row(kind: 'carryOn' | 'checked', bag: BagQuantity | undefined, m: Bagga
   };
 }
 
-/** The carry-on and checked rules of one BaggageAllowance. Never renders "none" for missing data. */
+/** The carry-on and checked rules of one BaggageAllowance. Never renders "none" for missing data; a null or undefined `allowance` renders nothing. */
 export function BaggageAllowance({ allowance, locale = DEFAULT_LOCALE, messages, className, ...rest }: BaggageAllowanceProps) {
+  if (!allowance) return null;
   const m = mergeMessages(defaultMessages, messages);
   return (
     // role="list" restores list semantics in Safari, which drops them when list-style is none.

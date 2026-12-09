@@ -138,6 +138,32 @@ export const NegativeQuantity = meta.story({
   },
 });
 
+// No rounding: Intl's default would show 7.123 kg.
+export const PreciseWeight = meta.story({
+  args: { allowance: baggageEdge.preciseWeight },
+  play: async ({ canvasElement }) => {
+    await expect(rows(canvasElement).carryOn.textContent).toBe('1 carry-on bag, up to 7.12345 kg');
+  },
+});
+
+// A unit the model does not know must not crash the render: the pieces show, the weight does not.
+export const BadUnit = meta.story({
+  args: { allowance: baggageEdge.badUnit },
+  play: async ({ canvasElement }) => {
+    const { carryOn, checked } = rows(canvasElement);
+    await expect(carryOn.textContent).toBe('1 carry-on bag');
+    await expect(checked.textContent).toBe('2 checked bags');
+  },
+});
+
+// Missing data at runtime renders nothing, not a crash and not "none included".
+export const MissingAllowance = meta.story({
+  args: { allowance: undefined as never },
+  play: async ({ canvasElement }) => {
+    await expect(canvasElement.querySelector('.tui-baggage-allowance')).toBeNull();
+  },
+});
+
 export const ZeroWeight = meta.story({
   args: { allowance: baggageEdge.zeroWeight },
   play: async ({ canvasElement }) => {

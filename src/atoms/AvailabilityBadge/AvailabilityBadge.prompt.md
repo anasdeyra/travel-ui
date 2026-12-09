@@ -38,7 +38,7 @@ Show the availability of an offer as a text label that never relies on colour al
 - `limited` with a missing, zero, negative or fractional `remaining`: the `limitedUnknown` label, with no number. It is not turned into sold out.
 - `onRequest`: "On request", in the muted colour.
 - `soldOut`: "Sold out", in the negative colour.
-- Unknown status at runtime: renders nothing and never throws.
+- Unknown status, or a null or undefined `availability`, at runtime: renders nothing.
 - Right-to-left: same DOM; layout uses logical properties.
 - A status change animates colour (100 ms crossfade under reduced motion).
 

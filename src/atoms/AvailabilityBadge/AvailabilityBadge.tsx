@@ -29,11 +29,11 @@ const defaultMessages: AvailabilityBadgeMessages = {
   soldOut: 'Sold out',
 };
 
-/** A text label for an Availability. It never throws: an unknown status at runtime renders nothing. */
+/** A text label for an Availability. An unknown status, or a null or undefined `availability`, renders nothing. */
 export function AvailabilityBadge({ availability, locale = DEFAULT_LOCALE, messages, className, ...rest }: AvailabilityBadgeProps) {
   const m = mergeMessages(defaultMessages, messages);
   let label: string;
-  switch (availability.status) {
+  switch (availability?.status) {
     case 'available':
       label = m.available;
       break;

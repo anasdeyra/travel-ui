@@ -82,6 +82,11 @@ describe('light fallback equals the light half of light-dark() (NFR-4)', () => {
     expect(fallback.size).toBeGreaterThan(0);
   });
 
+  it('parses every light-dark( declaration', () => {
+    // A declaration the regex cannot read (a named colour, rgb()) would otherwise drop out of every check above.
+    expect(lightDark.size).toBe([...css.matchAll(/--tui-color-[\w-]+:\s*light-dark\(/g)].length);
+  });
+
   it.each([...lightDark])('--tui-color-%s', (token, { light }) => {
     expect(fallback.get(token)).toBe(light);
   });

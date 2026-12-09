@@ -8,4 +8,8 @@ export const baggageEdge = {
   zeroWeight: { carryOn: { quantity: 1, maxWeight: { value: 0, unit: 'kg' } }, checked: { quantity: 1 } },
   // A fractional weight is shown as sent, never rounded.
   fractionalWeight: { carryOn: { quantity: 1, maxWeight: { value: 7.5, unit: 'kg' } }, checked: { quantity: 1, maxWeight: { value: 50.5, unit: 'lb' } } },
+  // More decimals than Intl's default of 3: shown exactly as sent (the atom sets maximumFractionDigits: 20).
+  preciseWeight: { carryOn: { quantity: 1, maxWeight: { value: 7.12345, unit: 'kg' } }, checked: { quantity: 1 } },
+  // A unit outside kg/lb (bad provider data): the weight is left out, the atom does not throw.
+  badUnit: { carryOn: { quantity: 1, maxWeight: { value: 8, unit: 'stone' } }, checked: { quantity: 2, maxWeight: { value: 23, unit: 'KG' } } } as unknown as BaggageAllowance,
 } satisfies Record<string, BaggageAllowance>;

@@ -33,7 +33,7 @@ export const availabilityBadgeLocales = {
   },
   ja: {
     available: '空きあり',
-    limited: { other: '残り{count}つ' },
+    limited: { other: '残り{count}' },
     limitedUnknown: '残りわずか',
     onRequest: 'リクエスト制',
     soldOut: '満席・完売',

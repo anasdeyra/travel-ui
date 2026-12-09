@@ -59,17 +59,17 @@ Run `npm run checkpoint` (typecheck, `npm test`, `npm run test:dark`, build, bui
 
 | Atom | Size | Axe light | Axe dark | Contrast | Spoken names | Consistency | Chromatic baseline approved | Native review fr/de/ar/ja | Status |
 |------|------|-----------|----------|----------|--------------|-------------|-----------------------------|---------------------------|--------|
-| Price | 1200 B | ✅ | ✅ | ✅ | ✅ | ✅ | ☐ | ☐ (limit) | In progress |
-| DateTime | 1608 B | ✅ | ✅ | ✅ | ✅ | ✅ | ☐ | ☐ (limit) | In progress |
-| Duration | 1110 B | ✅ | ✅ | ✅ | ✅ | ✅ | ☐ | ☐ (limit) | In progress |
-| LocationCode | 753 B | ✅ | ✅ | ✅ | ✅ | ✅ | ☐ | ☐ (limit) | In progress |
-| StopsIndicator | 1754 B | ✅ | ✅ | ✅ | ✅ | ✅ | ☐ | ☐ (limit) | In progress |
-| Rating | 1587 B | ✅ | ✅ | ✅ | ✅ | ✅ | ☐ | ☐ (limit) | In progress |
-| CarrierLogo | 1350 B | ✅ | ✅ | ✅ | ✅ | ✅ | ☐ | ☐ (limit) | In progress |
-| AvailabilityBadge | 1212 B | ✅ | ✅ | ✅ | ✅ | ✅ | ☐ | ☐ (limit) | In progress |
-| BaggageAllowance | 1491 B | ✅ | ✅ | ✅ | ✅ | ✅ | ☐ | ☐ (limit) | In progress |
+| Price | 1200 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| DateTime | 1608 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| Duration | 1110 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| LocationCode | 753 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| StopsIndicator | 1754 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| Rating | 1587 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| CarrierLogo | 1350 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| AvailabilityBadge | 1212 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| BaggageAllowance | 1491 B | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
 
-Columns: Size = `npx size-limit --json`. Axe light/dark = `npm test` and `npm run test:dark`. Contrast = `src/styles/contrast.test.ts`. Spoken names = `play` assertions on the accessible name of each atom. Consistency = `src/atoms/consistency.test.ts`. ✅ = green in the last checkpoint run, ☐ = not done. Native review is recorded as a limit in each component's `*.mdx` and is never a gate.
+Columns: Size = `npx size-limit --json`. Axe light/dark = `npm test` and `npm run test:dark`. Contrast = `src/styles/contrast.test.ts`. Spoken names = preview `afterEach` guard (aria-hidden text needs a hidden sibling or a labelled ancestor; a hidden name is never empty), plus `play` assertions where the atom has a hidden name. Not a screen-reader audit: manual VoiceOver and NVDA checks are pending. Consistency = `src/atoms/consistency.test.ts`. ✅ = green in the last checkpoint run, ☐ = not done. Native review is recorded as a limit in each component's `*.mdx` and is never a gate.
 
 **What flips an atom to Accepted:** all of (1) the checkpoint is green in CI, and (2) its Chromatic baselines are approved. Then, in one commit: change the `*.mdx` status line to `**Status:** Accepted`, change the `COMPONENTS.md` row to `Accepted` and drop "pending Chromatic baseline approval" from its text, and tick the Chromatic column above. The consistency test enforces that the `*.mdx` status and the inventory row agree.
 

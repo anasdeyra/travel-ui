@@ -92,7 +92,7 @@ A negative piece count is shown as "not specified". A zero weight is left out. A
 - An omitted `carryOn` or `checked` is "not specified", never "none". `quantity: 0` is "none included" and ignores any weight.
 - A `quantity` that is not a non-negative integer is treated as "not specified". A `maxWeight.value` that is not a finite number above 0 is left out.
 - `travelerIds` and `segmentIds` are not read. Naming the travelers or segments an entry covers needs data this atom does not get.
-- `{}` renders both rows as "not specified". The atom never renders nothing.
+- `{}` renders both rows as "not specified". A null or undefined `allowance` renders nothing. A weight unit other than `kg` or `lb` leaves the weight out.
 
 ## Accessibility
 

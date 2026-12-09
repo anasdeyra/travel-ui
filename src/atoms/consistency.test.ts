@@ -110,6 +110,10 @@ describe.each(atoms)('%s', (atom) => {
     for (const ext of ['tsx', 'css', 'stories.tsx', 'mdx', 'prompt.md']) expect(exists(ext), file(ext)).toBe(true);
   });
 
+  it('exports its Props type, so the props, messages and prompt checks cannot silently skip', () => {
+    expect(exportedType(atom, `${atom}Props`), `${atom}Props export`).toBeDefined();
+  });
+
   it('has the canonical MDX sections in order', () => {
     const headings = [...mdx.matchAll(/^## (.+)$/gm)].map((m) => m[1]!);
     const required = headings.filter((h) => SECTIONS.includes(h));

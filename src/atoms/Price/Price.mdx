@@ -138,7 +138,7 @@ Currency codes are passed through to `Intl` as sent: lowercase codes (`eur`) are
 | `previous` | Previous price |
 | `expired` | Expired |
 
-Override any key with `messages={{ expired: 'Offer ended' }}`; the others keep their default. Reference sets for `fr`, `de`, `ar` and `ja` are in `Price.messages.ts` (opt-in, not part of the atom's size). **These four sets are machine-drafted and need review by a native speaker.**
+Override any key with `messages={{ expired: 'Offer ended' }}`; the others keep their default. Reference sets for `fr`, `de`, `ar` and `ja` are in `Price.messages.ts` (opt-in, not part of the atom's size). **These four sets are drafted by an agent and need review by a native speaker.**
 
 Arabic output contains bidirectional control characters. Compare strings by calling the same `Intl` function, never by typing the expected text.
 
@@ -156,7 +156,7 @@ Tokens read: `--tui-color-text`, `--tui-color-muted`, `--tui-font-weight-semibol
 - No animation on repricing and no live-region announcement. The animated change is `OfferCard`'s job.
 - No currency conversion and no comparison between `value` and `previous`.
 - A `previous` price is shown for both promotions and repricing; the model has no separate promo concept.
-- Translations are machine-drafted and have not had native review. This does not block Accepted.
+- Translations are drafted by an agent and have not had native review. This does not block Accepted.
 - Visual regression baselines need human approval in Chromatic.
 
 ## Conclusion
