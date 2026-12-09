@@ -1,6 +1,6 @@
 // Lab-only fixtures base for stories and tests. Not part of @travel-ui/core, not emitted in dts.
 // Anonymized: public airport and carrier data only, no personal data. `satisfies` makes a model change break compilation.
-import type { Availability, Carrier, FlightOffer, Leg, Location, Money, Segment, Traveler } from '@travel-ui/core';
+import type { Availability, Carrier, FlightOffer, Leg, Location, Money, RatingValue, Segment, Traveler } from '@travel-ui/core';
 
 export const money = {
   eur: { amount: '1234.50', currency: 'EUR' },
@@ -20,6 +20,7 @@ export const places = {
   akl: { iataCode: 'AKL', name: 'Auckland Airport', cityName: 'Auckland', countryCode: 'NZ' },
   hnl: { iataCode: 'HNL', name: 'Daniel K. Inouye International', cityName: 'Honolulu', countryCode: 'US' },
   jfk: { iataCode: 'JFK', name: 'John F. Kennedy International', cityName: 'New York', countryCode: 'US' },
+  doh: { iataCode: 'DOH', name: 'Doha Hamad International', cityName: 'Doha', countryCode: 'QA' },
 } satisfies Record<string, Location>;
 
 /** IANA zone of each place above (ADR 0002: time zone belongs to the place). */
@@ -31,6 +32,7 @@ export const zones = {
   akl: 'Pacific/Auckland',
   hnl: 'Pacific/Honolulu',
   jfk: 'America/New_York',
+  doh: 'Asia/Qatar',
 } satisfies Record<keyof typeof places, string>;
 
 export const carriers = {
@@ -38,6 +40,12 @@ export const carriers = {
   ek: { iataCode: 'EK', name: 'Emirates' },
   jl: { iataCode: 'JL', name: 'Japan Airlines' },
   nz: { iataCode: 'NZ', name: 'Air New Zealand' },
+  // Logo-only mark and no dark variant upstream: logo tile class.
+  nh: { iataCode: 'NH', name: 'All Nippon Airways' },
+  // Real carrier with no mark in the bundled set: text fallback.
+  ul: { iataCode: 'UL', name: 'SriLankan Airlines' },
+  // Providers sometimes send a Carrier with no name; no mark either.
+  noName: { iataCode: 'TU' },
 } satisfies Record<string, Carrier>;
 
 export const segments = {
@@ -82,12 +90,60 @@ export const segments = {
     duration: 'PT13H50M',
     cabin: 'economy',
   },
+  // Two-stop leg CDG -> DOH -> DXB -> NRT. Both connections are on the same calendar day.
+  cdgDoh: {
+    id: 'seg-cdg-doh',
+    departure: { location: places.cdg, time: { dateTime: '2026-12-24T20:00:00', timeZone: zones.cdg }, terminal: '1' },
+    arrival: { location: places.doh, time: { dateTime: '2026-12-25T03:30:00', timeZone: zones.doh } },
+    marketingCarrier: carriers.ek,
+    marketingFlightNumber: '9001',
+    duration: 'PT5H30M',
+    cabin: 'economy',
+  },
+  dohDxb: {
+    id: 'seg-doh-dxb',
+    departure: { location: places.doh, time: { dateTime: '2026-12-25T05:10:00', timeZone: zones.doh } },
+    arrival: { location: places.dxb, time: { dateTime: '2026-12-25T07:25:00', timeZone: zones.dxb }, terminal: '3' },
+    marketingCarrier: carriers.ek,
+    marketingFlightNumber: '9002',
+    duration: 'PT1H15M',
+    cabin: 'economy',
+  },
+  // Overnight connection at CDG: lands 24 Dec 23:40, next flight leaves 25 Dec 08:15.
+  jfkCdgLate: {
+    id: 'seg-jfk-cdg',
+    departure: { location: places.jfk, time: { dateTime: '2026-12-24T10:25:00', timeZone: zones.jfk }, terminal: '1' },
+    arrival: { location: places.cdg, time: { dateTime: '2026-12-24T23:40:00', timeZone: zones.cdg }, terminal: '2E' },
+    marketingCarrier: carriers.af,
+    marketingFlightNumber: '9003',
+    duration: 'PT7H15M',
+    cabin: 'economy',
+  },
+  cdgNrtMorning: {
+    id: 'seg-cdg-nrt-morning',
+    departure: { location: places.cdg, time: { dateTime: '2026-12-25T08:15:00', timeZone: zones.cdg }, terminal: '2E' },
+    arrival: { location: places.nrt, time: { dateTime: '2026-12-26T04:50:00', timeZone: zones.nrt }, terminal: '1' },
+    marketingCarrier: carriers.af,
+    marketingFlightNumber: '9004',
+    duration: 'PT12H35M',
+    cabin: 'economy',
+  },
 } satisfies Record<string, Segment>;
 
 export const legs = {
   nonstop: { id: 'leg-nonstop', segments: [segments.codeshare], duration: 'PT13H50M' },
   oneStop: { id: 'leg-one-stop', segments: [segments.cdgDxbOvernight, segments.dxbNrt], duration: 'PT23H45M' },
+  twoStops: { id: 'leg-two-stops', segments: [segments.cdgDoh, segments.dohDxb, segments.dxbNrt], duration: 'PT18H15M' },
+  overnightConnection: { id: 'leg-overnight', segments: [segments.jfkCdgLate, segments.cdgNrtMorning], duration: 'PT28H25M' },
 } satisfies Record<string, Leg>;
+
+export const ratings = {
+  stars4: { value: 4, max: 5 },
+  stars3_5: { value: 3.5, max: 5 },
+  score: { value: 8.6, max: 10, count: 1234 },
+  oneReview: { value: 5, max: 5, count: 1 },
+  noReviews: { value: 0, max: 10, count: 0 },
+} satisfies Record<string, RatingValue>;
 
 export const travelers = {
   mixed: [

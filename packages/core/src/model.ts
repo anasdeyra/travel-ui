@@ -39,6 +39,16 @@ export interface SegmentEndpoint {
   readonly terminal?: string;
 }
 
+/** A star category or a review score, as the provider sent it. `value` is on a 0..`max` scale. */
+export interface RatingValue {
+  /** 4, 4.5, 8.6 */
+  readonly value: number;
+  /** 5 for stars, 10 for most review scores. */
+  readonly max: number;
+  /** Number of reviews behind a score. Absent for an official star category. */
+  readonly count?: number;
+}
+
 export type CabinClass = 'economy' | 'premiumEconomy' | 'business' | 'first';
 
 /** One flight with one flight number. Codeshare when operatingCarrier differs from marketingCarrier. */

@@ -14,6 +14,7 @@
     --tui-color-positive: #12733a;
     --tui-color-negative: #b3261e;
     --tui-color-warning: #8a5a00;
+    --tui-color-logo-surface: transparent;
 
     /* Spacing */
     --tui-space-1: 0.25rem;
@@ -82,6 +83,7 @@
       --tui-color-positive: light-dark(#12733a, #4ade80);
       --tui-color-negative: light-dark(#b3261e, #f87171);
       --tui-color-warning: light-dark(#8a5a00, #fbbf24);
+      --tui-color-logo-surface: light-dark(transparent, #ffffff);
     }
   }
 

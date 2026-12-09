@@ -23,3 +23,9 @@ Terms used across travel-ui. One meaning per term.
 | **Message set** | A component's typed `messages` keys with their English defaults. |
 | **Reference locale** | One of the locales every component ships messages for: `en`, `fr`, `de`, `ar`, `ja`. |
 | **Availability** | Whether an offer or room can be booked now: available, limited (a known number left), on request, or sold out. |
+| **Stop** | A Connection counted for display. A Leg with n Segments has n − 1 stops. A technical stop (same aircraft, same flight number) is not in the Normalized data model. |
+| **Overnight connection** | A Connection whose next departure is on a later calendar day than the arrival, in Place-local time. |
+| **Rating** | A star category or review score with its scale and, for scores, the review count. |
+| **Carrier logo** | The airline's mark, a trademark of the airline; see ADR 0005. |
+| **Dark variant** | The version of a carrier logo drawn by the source for dark backgrounds (`<IATA>-dark.svg`). |
+| **Logo tile** | The light surface (`--tui-color-logo-surface`) shown behind a carrier logo that has no dark variant, in the dark scheme only. |
