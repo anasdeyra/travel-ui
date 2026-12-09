@@ -175,7 +175,7 @@ try {
         await page.waitForLoadState('networkidle');
         await page.addScriptTag({ content: axeSource });
         const { kept, excluded } = await runAxe(page, kind);
-        for (const f of kept) problems.push(`axe ${f.rule}: ${f.target}`);
+        for (const f of kept) problems.push(`axe ${f.rule}: ${f.target} ${f.summary.replace(/\s+/g, ' ').slice(0, 240)}`);
         for (const f of excluded) {
           const key = `${f.rule} @ ${f.target} [${label}, ${scheme}] - ${f.reason} (related: ${f.related})`;
           excludedFindings.set(key, (excludedFindings.get(key) ?? 0) + 1);
@@ -184,7 +184,18 @@ try {
           scrollWidth: document.documentElement.scrollWidth,
           innerWidth: window.innerWidth,
         }));
-        if (scrollWidth > innerWidth) problems.push(`horizontal scroll: scrollWidth ${scrollWidth} > ${innerWidth}`);
+        if (scrollWidth > innerWidth) {
+          // Name the widest culprits, so a failure that only shows on another machine (fonts) can be read from the log.
+          const wide = await page.evaluate((w) =>
+            [...document.querySelectorAll('body *')]
+              .map((e) => ({ e, r: e.getBoundingClientRect() }))
+              .filter(({ r }) => r.right > w + 0.5)
+              .sort((a, b) => b.r.right - a.r.right)
+              .slice(0, 3)
+              .map(({ e, r }) => `${e.tagName.toLowerCase()}${e.className ? '.' + String(e.className).trim().split(/\s+/).join('.') : ''} right=${Math.round(r.right)}`),
+          innerWidth);
+          problems.push(`horizontal scroll: scrollWidth ${scrollWidth} > ${innerWidth} (widest: ${wide.join('; ') || 'none'})`);
+        }
         if (kind === 'manager' && path === TOOLBAR_STORY_PAGE) {
           const bars = await page.evaluate(() =>
             [...document.querySelectorAll('.sb-bar')].map((b) => ({ scrollWidth: b.scrollWidth, clientWidth: b.clientWidth })),

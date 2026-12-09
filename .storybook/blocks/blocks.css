@@ -124,6 +124,10 @@
 
 .tui-docs-prompt summary {
   cursor: pointer;
+  /* WCAG 2.5.8: the disclosure target is at least 24 px tall whatever the font's line height. */
+  display: flex;
+  align-items: center;
+  min-block-size: var(--tui-target-min);
 }
 
 /* Storybook's props table keeps a 600 px minimum (name, description, default, control), which scrolled the whole
