@@ -165,6 +165,7 @@ export const RTL = meta.story({
     const head = line.getBoundingClientRect();
     await expect(parseFloat(getComputedStyle(line, '::after').right)).toBeGreaterThanOrEqual(0);
     await expect(head.width).toBeGreaterThan(0);
+    await expect(getComputedStyle(line, '::after').rotate).toBe('-45deg');
   },
 });
 

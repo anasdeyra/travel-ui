@@ -192,6 +192,10 @@ export const UnknownCarrierWithName = meta.story({
     const plain = root(canvasElement).cloneNode(true) as HTMLElement;
     plain.querySelector('[data-tui-name]')!.removeAttribute('data-tui-name');
     await expect(findSpokenNameProblems(plain)).toHaveLength(1);
+    // ...and only for the code fallback: the same declaration beside another aria-hidden part is not enough.
+    const other = root(canvasElement).cloneNode(true) as HTMLElement;
+    other.querySelector('.tui-carrier-logo__fallback')!.className = 'tui-carrier-logo__other';
+    await expect(findSpokenNameProblems(other)).toHaveLength(1);
   },
 });
 

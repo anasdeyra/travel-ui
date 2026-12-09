@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, describeConnection, elapsedMinutes, formatMessage, mergeMessages } from '@travel-ui/core';
+import { DEFAULT_LOCALE, describeConnection, elapsedMinutes, formatMessage, mergeMessages, minutesToIsoDuration } from '@travel-ui/core';
 import type { Carrier, LocaleProps, Leg } from '@travel-ui/core';
 import type { ComponentPropsWithoutRef } from 'react';
 
@@ -8,7 +8,7 @@ import { Duration } from '../../atoms/Duration/Duration';
 import { LocationCode } from '../../atoms/LocationCode/LocationCode';
 import { StopsIndicator } from '../../atoms/StopsIndicator/StopsIndicator';
 import type { StopsIndicatorMessages } from '../../atoms/StopsIndicator/StopsIndicator';
-import { ConnectionInfo } from '../ConnectionInfo/ConnectionInfo';
+import { ConnectionInfo, connectionInfoDefaultMessages } from '../ConnectionInfo/ConnectionInfo';
 import type { ConnectionInfoMessages } from '../ConnectionInfo/ConnectionInfo';
 import { Segment } from '../Segment/Segment';
 import type { SegmentMessages } from '../Segment/Segment';
@@ -32,15 +32,17 @@ export type LegSummaryProps = Omit<ComponentPropsWithoutRef<'details'>, 'childre
     logoBaseUrl?: string | undefined;
   };
 
-// Only the keys this component renders itself: the composed components merge their own defaults.
-const defaultMessages: Pick<LegSummaryMessages, 'departs' | 'arrives' | 'operatedBy' | 'selfTransfer' | 'airportChange' | 'details'> = {
+// Only the keys this component renders itself: the composed components merge their own defaults. The chip texts are
+// ConnectionInfo's, so the chip and the warning say the same thing. A function, not a constant: a top-level read of
+// another module's object is not tree-shakable and would pull ConnectionInfo's defaults into a Segment-only bundle.
+const ownDefaults = (): Pick<LegSummaryMessages, 'departs' | 'arrives' | 'operatedBy' | 'selfTransfer' | 'airportChange' | 'details'> => ({
   departs: 'Departs',
   arrives: 'Arrives',
   operatedBy: 'Operated by {carrier}',
-  selfTransfer: 'Self-transfer',
-  airportChange: 'Change airports',
+  selfTransfer: connectionInfoDefaultMessages.selfTransfer,
+  airportChange: connectionInfoDefaultMessages.airportChange,
   details: 'Flight details',
-};
+});
 
 const code = (carrier: Carrier) => carrier.iataCode.trim().toUpperCase();
 const name = (carrier: Carrier) => carrier.name?.trim() || code(carrier);
@@ -68,12 +70,12 @@ export function LegSummary({
   className,
   ...rest
 }: LegSummaryProps) {
-  const m = mergeMessages(defaultMessages, messages);
+  const m = mergeMessages(ownDefaults(), messages);
   const { segments } = leg;
   const first = segments[0]!;
   const last = segments[segments.length - 1]!;
   const minutes = leg.duration ? undefined : elapsedMinutes(first.departure.time, last.arrival.time);
-  const duration = leg.duration ?? (minutes === undefined ? undefined : `PT${Math.floor(minutes / 60)}H${minutes % 60}M`);
+  const duration = leg.duration ?? minutesToIsoDuration(minutes);
   const facts = segments.slice(1).map((s, i) => describeConnection(segments[i]!, s, leg.connections?.[i]));
   const unique = (carriers: Carrier[]) => carriers.filter((c, i) => code(c) && carriers.findIndex((d) => code(d) === code(c)) === i);
   const marketing = unique(segments.map((s) => s.marketingCarrier));

@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, describeConnection, formatMessage, mergeMessages } from '@travel-ui/core';
+import { DEFAULT_LOCALE, describeConnection, formatMessage, mergeMessages, minutesToIsoDuration } from '@travel-ui/core';
 import type { Connection, LocaleProps, Segment } from '@travel-ui/core';
 import type { ComponentPropsWithoutRef } from 'react';
 
@@ -35,28 +35,30 @@ export type ConnectionInfoProps = Omit<ComponentPropsWithoutRef<'div'>, 'childre
     connection?: Connection | undefined;
   };
 
-const defaultMessages: ConnectionInfoMessages = {
+/** English defaults, shared with LegSummary's collapsed row so the chip and the warning say the same thing. */
+export const connectionInfoDefaultMessages: ConnectionInfoMessages = {
   connection: 'Connection',
   airportChange: 'Change airports',
   airportChangeRoute: 'from {from} to {to}',
   terminalChange: 'Change terminal: {from} to {to}',
   overnight: 'Overnight connection',
   selfTransfer: 'Self-transfer',
-  selfTransferDetail: 'Separate tickets. You may need to collect your bags and check in again.',
+  selfTransferDetail: 'Separate tickets. You may need to collect your bags, check in again and go through security.',
   shortConnection: 'Shorter than the minimum connection time',
 };
 
 /** Connection time, connection airport and the warnings that apply, derived by core's `describeConnection`. Static: no interactive parts. */
 export function ConnectionInfo({ arriving, departing, connection, locale = DEFAULT_LOCALE, messages, className, ...rest }: ConnectionInfoProps) {
-  const m = mergeMessages(defaultMessages, messages);
+  const m = mergeMessages(connectionInfoDefaultMessages, messages);
   const f = describeConnection(arriving, departing, connection);
+  const duration = minutesToIsoDuration(f.minutes);
   const at = arriving.arrival.location;
   const to = departing.departure.location;
   return (
     <div {...rest} className={className ? `tui-connection-info ${className}` : 'tui-connection-info'}>
       <p className="tui-connection-info__summary">
         <span className="tui-connection-info__label">{m.connection}</span>
-        {f.minutes === undefined ? null : <Duration value={`PT${Math.floor(f.minutes / 60)}H${f.minutes % 60}M`} locale={locale} />}
+        {duration ? <Duration value={duration} locale={locale} /> : null}
         <LocationCode location={at} />
       </p>
       {f.selfTransfer || f.airportChange || f.terminalChange || f.overnight || f.short ? (

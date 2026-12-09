@@ -17,6 +17,11 @@ export function parseIsoDuration(value: IsoDuration): number | undefined {
   return Number.isSafeInteger(total) ? total : undefined;
 }
 
+/** ISO 8601 duration for a whole number of minutes (`PT6H15M`), the form `Duration` takes; undefined passes through. */
+export function minutesToIsoDuration(minutes: number | undefined): IsoDuration | undefined {
+  return minutes === undefined ? undefined : `PT${Math.floor(minutes / 60)}H${minutes % 60}M`;
+}
+
 /**
  * "6h 15m" (narrow) or "6 hours, 15 minutes" (long), composed with Intl unit formats and a unit list.
  * Zero hours or minutes are omitted; 0 gives "0m". Days are never rolled up: 26 hours stays "26h".

@@ -53,7 +53,7 @@ export const SelfTransfer = meta.story({
     const { warnings } = parts(canvasElement);
     await expect(warnings).toHaveLength(1);
     await expect(warnings[0]).toHaveTextContent('Self-transfer');
-    await expect(warnings[0]).toHaveTextContent('Separate tickets. You may need to collect your bags and check in again.');
+    await expect(warnings[0]).toHaveTextContent('Separate tickets. You may need to collect your bags, check in again and go through security.');
   },
 });
 
@@ -136,6 +136,7 @@ export const RTL = meta.story({
     const head = getComputedStyle(arrow, '::after');
     await expect(head.insetInlineEnd).toBe('0px');
     await expect(head.left).toBe('0px');
+    await expect(head.rotate).toBe('-45deg');
     await expect(route).not.toHaveTextContent(/[→←]/);
   },
 });

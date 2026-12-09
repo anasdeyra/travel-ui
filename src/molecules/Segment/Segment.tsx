@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, elapsedMinutes, formatMessage, mergeMessages } from '@travel-ui/core';
+import { DEFAULT_LOCALE, elapsedMinutes, formatMessage, mergeMessages, minutesToIsoDuration } from '@travel-ui/core';
 import type { Carrier, IsoDuration, LocaleProps, Segment as SegmentData, SegmentEndpoint } from '@travel-ui/core';
 import type { ComponentPropsWithoutRef } from 'react';
 
@@ -46,8 +46,7 @@ const defaultMessages: SegmentMessages = {
 /** The Segment's duration as the provider sent it, else derived from its two clocks, else undefined. */
 function durationOf(segment: SegmentData): IsoDuration | undefined {
   if (segment.duration) return segment.duration;
-  const minutes = elapsedMinutes(segment.departure.time, segment.arrival.time);
-  return minutes === undefined ? undefined : `PT${Math.floor(minutes / 60)}H${minutes % 60}M`;
+  return minutesToIsoDuration(elapsedMinutes(segment.departure.time, segment.arrival.time));
 }
 
 /** Marks the operating flight number on a Codeshare, so the one "Operated by" line carries it. */

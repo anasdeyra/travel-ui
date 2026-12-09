@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatDuration, parseIsoDuration } from './duration';
+import { formatDuration, minutesToIsoDuration, parseIsoDuration } from './duration';
 
 describe('parseIsoDuration', () => {
   it.each([
@@ -76,5 +76,18 @@ describe('formatDuration', () => {
       const expected = new Intl.ListFormat(locale, { type: 'unit', style }).format([unit(6, 'hour'), unit(15, 'minute')]);
       expect(formatDuration(375, locale, style)).toBe(expected);
     }
+  });
+});
+
+describe('minutesToIsoDuration', () => {
+  it('formats whole minutes, keeps days as hours, and round-trips through parseIsoDuration', () => {
+    expect(minutesToIsoDuration(375)).toBe('PT6H15M');
+    expect(minutesToIsoDuration(0)).toBe('PT0H0M');
+    expect(minutesToIsoDuration(1560)).toBe('PT26H0M');
+    for (const m of [0, 5, 60, 375, 1560]) expect(parseIsoDuration(minutesToIsoDuration(m)!)).toBe(m);
+  });
+
+  it('passes undefined through', () => {
+    expect(minutesToIsoDuration(undefined)).toBeUndefined();
   });
 });

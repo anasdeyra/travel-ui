@@ -126,6 +126,8 @@ const statusTag = (status: string) =>
 const withoutFences = (mdx: string) => mdx.replace(/^```[\s\S]*?^```$/gm, '');
 /** Names of the model types and interfaces `<TypeDef>` can show. */
 const modelTypes = [...read('packages/core/src/model.ts').matchAll(/^export (?:interface|type) (\w+)/gm)].map((m) => m[1]!);
+/** Whether `text` names `<name>.tsx` as a whole file name: `XSegment.tsx` does not name `Segment.tsx`. */
+const namesFile = (text: string, name: string) => new RegExp(`\\b${name}\\.tsx`).test(text);
 const inventoryStatus = (status: string) =>
   status === 'Accepted' || status === 'Rejected' ? status : 'In progress';
 
@@ -140,6 +142,11 @@ describe('components are discovered', () => {
 
   it('component names are unique across levels', () => {
     expect(byName.size).toBe(components.length);
+  });
+
+  it('Install check: a longer file name does not satisfy a shorter one', () => {
+    expect(namesFile('Copy `Segment.tsx` and `ConnectionInfo.tsx`.', 'Segment')).toBe(true);
+    expect(namesFile('Copy `XSegment.tsx`.', 'Segment')).toBe(false);
   });
 });
 
@@ -262,7 +269,7 @@ describe.each(components)('$name', ({ dir, level, name }) => {
     it('FR-P3: install names every component it composes, and the logo notice with CarrierLogo', () => {
       const install = section(mdx, 'Install');
       const deps = composes(name);
-      expect([...deps].filter((d) => !install.includes(`${d}.tsx`)), 'composed components missing from Install').toEqual([]);
+      expect([...deps].filter((d) => !namesFile(install, d)), 'composed components missing from Install').toEqual([]);
       if (deps.has('CarrierLogo') || name === 'CarrierLogo') expect(install).toMatch(/trademarks/);
     });
 
