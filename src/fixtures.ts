@@ -1,0 +1,117 @@
+// Lab-only fixtures base for stories and tests. Not part of @travel-ui/core, not emitted in dts.
+// Anonymized: public airport and carrier data only, no personal data. `satisfies` makes a model change break compilation.
+import type { Availability, Carrier, FlightOffer, Leg, Location, Money, Segment, Traveler } from '@travel-ui/core';
+
+export const money = {
+  eur: { amount: '1234.50', currency: 'EUR' },
+  // JPY has no minor unit: the amount carries no decimals.
+  jpy: { amount: '12000', currency: 'JPY' },
+  // KWD has three minor-unit digits.
+  kwd: { amount: '123.450', currency: 'KWD' },
+  usdPromo: { amount: '389.00', currency: 'USD' },
+  usdBefore: { amount: '449.00', currency: 'USD' },
+} satisfies Record<string, Money>;
+
+export const places = {
+  cdg: { iataCode: 'CDG', name: 'Paris Charles de Gaulle', cityName: 'Paris', countryCode: 'FR' },
+  ory: { iataCode: 'ORY', name: 'Paris Orly', cityName: 'Paris', countryCode: 'FR' },
+  dxb: { iataCode: 'DXB', name: 'Dubai International', cityName: 'Dubai', countryCode: 'AE' },
+  nrt: { iataCode: 'NRT', name: 'Tokyo Narita', cityName: 'Tokyo', countryCode: 'JP' },
+  jfk: { iataCode: 'JFK', name: 'John F. Kennedy International', cityName: 'New York', countryCode: 'US' },
+} satisfies Record<string, Location>;
+
+/** IANA zone of each place above (ADR 0002: time zone belongs to the place). */
+export const zones = {
+  cdg: 'Europe/Paris',
+  ory: 'Europe/Paris',
+  dxb: 'Asia/Dubai',
+  nrt: 'Asia/Tokyo',
+  jfk: 'America/New_York',
+} satisfies Record<keyof typeof places, string>;
+
+export const carriers = {
+  af: { iataCode: 'AF', name: 'Air France' },
+  ek: { iataCode: 'EK', name: 'Emirates' },
+  jl: { iataCode: 'JL', name: 'Japan Airlines' },
+} satisfies Record<string, Carrier>;
+
+export const segments = {
+  // Departs 24 Dec in Paris, arrives 25 Dec in Dubai: Day offset +1.
+  cdgDxbOvernight: {
+    id: 'seg-cdg-dxb',
+    departure: { location: places.cdg, time: { dateTime: '2026-12-24T21:30:00', timeZone: zones.cdg }, terminal: '2E' },
+    arrival: { location: places.dxb, time: { dateTime: '2026-12-25T06:45:00', timeZone: zones.dxb }, terminal: '3' },
+    marketingCarrier: carriers.ek,
+    marketingFlightNumber: '74',
+    duration: 'PT6H15M',
+    cabin: 'economy',
+  },
+  dxbNrt: {
+    id: 'seg-dxb-nrt',
+    departure: { location: places.dxb, time: { dateTime: '2026-12-25T09:30:00', timeZone: zones.dxb }, terminal: '3' },
+    arrival: { location: places.nrt, time: { dateTime: '2026-12-25T22:15:00', timeZone: zones.nrt }, terminal: '1' },
+    marketingCarrier: carriers.ek,
+    marketingFlightNumber: '318',
+    duration: 'PT9H45M',
+    cabin: 'economy',
+  },
+  // Codeshare: sold by Air France, flown by Japan Airlines.
+  codeshare: {
+    id: 'seg-cdg-nrt',
+    departure: { location: places.cdg, time: { dateTime: '2026-12-26T13:00:00', timeZone: zones.cdg }, terminal: '2E' },
+    arrival: { location: places.nrt, time: { dateTime: '2026-12-27T08:50:00', timeZone: zones.nrt }, terminal: '1' },
+    marketingCarrier: carriers.af,
+    marketingFlightNumber: '292',
+    operatingCarrier: carriers.jl,
+    duration: 'PT13H50M',
+    cabin: 'economy',
+  },
+} satisfies Record<string, Segment>;
+
+export const legs = {
+  nonstop: { id: 'leg-nonstop', segments: [segments.codeshare], duration: 'PT13H50M' },
+  oneStop: { id: 'leg-one-stop', segments: [segments.cdgDxbOvernight, segments.dxbNrt], duration: 'PT23H45M' },
+} satisfies Record<string, Leg>;
+
+export const travelers = {
+  mixed: [
+    { id: 'trv-1', type: 'adult', givenName: 'Test', familyName: 'Adult' },
+    { id: 'trv-2', type: 'child', givenName: 'Test', familyName: 'Child', age: 8 },
+    { id: 'trv-3', type: 'infant', givenName: 'Test', familyName: 'Infant', age: 1 },
+  ],
+} satisfies Record<string, readonly Traveler[]>;
+
+export const availability = {
+  available: { status: 'available' },
+  limited3: { status: 'limited', remaining: 3 },
+  onRequest: { status: 'onRequest' },
+  soldOut: { status: 'soldOut' },
+} satisfies Record<string, Availability>;
+
+export const offers = {
+  basic: {
+    id: 'off-basic',
+    price: money.eur,
+    availability: availability.available,
+    legs: [legs.oneStop],
+    travelers: travelers.mixed,
+    fareBrand: { name: 'Standard', change: 'withFee', refund: 'notAllowed' },
+    baggage: [{ carryOn: { quantity: 1 }, checked: { quantity: 1, maxWeight: { value: 23, unit: 'kg' } } }],
+    expiresAt: '2026-12-09T12:00:00Z',
+  },
+  repriced: {
+    id: 'off-repriced',
+    price: money.usdPromo,
+    previousPrice: money.usdBefore,
+    availability: availability.limited3,
+    legs: [legs.nonstop],
+    travelers: travelers.mixed,
+  },
+  soldOut: {
+    id: 'off-sold-out',
+    price: money.jpy,
+    availability: availability.soldOut,
+    legs: [legs.nonstop],
+    travelers: travelers.mixed,
+  },
+} satisfies Record<string, FlightOffer>;
