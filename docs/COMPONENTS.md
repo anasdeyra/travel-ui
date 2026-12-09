@@ -10,7 +10,9 @@ Status values: `Planned`, `In progress`, `Accepted`, `Rejected`.
 
 ## Planned (build order)
 
-1. Atoms: `Price`, `DateTime`, `Duration`, `LocationCode`
-2. Molecules: `Segment`, `OfferCard`
-3. Organisms: `ResultsList`, `SearchForm`
-4. Complex organisms: `SeatMap`, `OfferComparison`
+v1 targets 20 components. See [SRD §3](./SRD.md#3-v1-component-set) for the problem each one removes.
+
+1. Atoms: `Price`, `DateTime`, `Duration`, `LocationCode`, `CarrierLogo`, `Rating`, `AvailabilityBadge`, `BaggageAllowance`, `StopsIndicator`
+2. Molecules: `Segment`, `LegSummary`, `ConnectionInfo`, `PriceBreakdown`, `OfferCard`, `TravelerRow`, `RoomOption`
+3. Organisms: `ResultsList`, `SearchForm`, `Itinerary`, `OfferComparison`
+4. Deferred to v1.1: `SeatMap`

@@ -16,3 +16,6 @@ Terms used across travel-ui. One meaning per term.
 | **Traveler type** | Adult, child or infant, as defined by the provider's age rules. |
 | **Provider** | The source of travel data (an airline, GDS, aggregator or bed bank). |
 | **Normalized data model** | The provider-agnostic data shape that components consume. |
+| **Fare brand** | A named fare package sold by a carrier (for example "Light", "Classic", "Flex") that bundles baggage, change and refund rules. |
+| **Baggage allowance** | The carry-on and checked bags included in an offer, per traveler and per segment or leg. |
+| **Availability** | Whether an offer or room can be booked now: available, limited (a known number left), on request, or sold out. |
