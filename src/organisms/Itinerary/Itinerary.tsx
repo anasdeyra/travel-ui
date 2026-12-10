@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, formatMessage, mergeMessages, tripKind } from '@travel-ui/core';
 import type { BaggageAllowance as BaggageAllowanceData, FlightOffer, LocaleProps } from '@travel-ui/core';
+import { Fragment } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 
 import { BaggageAllowance } from '../../atoms/BaggageAllowance/BaggageAllowance';
@@ -111,6 +112,8 @@ export function Itinerary({
   );
   // One entry per (allowance, Segment): a Segment-scoped allowance with no Traveler scope.
   const bySegment = bags.filter((b) => !scoped(b)).flatMap((b) => (b.segmentIds ?? []).flatMap((id) => (segmentCodes.has(id) ? [{ b, id }] : [])));
+  const routeOf = (b: BaggageAllowanceData) =>
+    (b.segmentIds ?? []).flatMap((id) => (segmentCodes.has(id) ? [formatMessage(m.route, segmentCodes.get(id)!, locale)] : [])).join(', ');
   const brand = offer.fareBrand?.name.trim();
   return (
     <section {...rest} className={root} data-state="loaded">
@@ -130,7 +133,11 @@ export function Itinerary({
               {bags
                 .filter((b) => b.travelerIds?.includes(t.id))
                 .map((b, j) => (
-                  <BaggageAllowance key={j} className="tui-itinerary__bags" allowance={b} {...shared} />
+                  <Fragment key={j}>
+                    {/* An allowance scoped to this Traveler and some Segments keeps its Segment scope. */}
+                    {routeOf(b) ? <span className="tui-itinerary__route">{routeOf(b)}</span> : null}
+                    <BaggageAllowance className="tui-itinerary__bags" allowance={b} {...shared} />
+                  </Fragment>
                 ))}
             </li>
           ))}

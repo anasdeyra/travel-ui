@@ -1,6 +1,6 @@
-import type { FlightOffer, Money } from '@travel-ui/core';
+import type { FlightOffer, Leg, Money } from '@travel-ui/core';
 
-import { availability, baggage, legs, offers } from '../../fixtures';
+import { availability, baggage, legs, offers, places } from '../../fixtures';
 
 const eur = (amount: string): Money => ({ amount, currency: 'EUR' });
 const { priceBreakdown: _breakdown, expiresAt: _expires, ...base } = offers.basic;
@@ -28,6 +28,16 @@ const flex = {
   fareBrand: { name: 'Flex', change: 'included', refund: 'included' },
 } satisfies FlightOffer;
 
+// One stop each, same times and duration: only the connecting airport differs (DXB vs DOH).
+const viaDoh: Leg = {
+  ...legs.oneStop,
+  id: 'leg-one-stop-doh',
+  segments: [
+    { ...legs.oneStop.segments[0], arrival: { ...legs.oneStop.segments[0].arrival, location: places.doh } },
+    { ...legs.oneStop.segments[1], departure: { ...legs.oneStop.segments[1].departure, location: places.doh } },
+  ],
+};
+
 const { fareBrand: _lightBrand, ...unbrandedLight } = light;
 const { fareBrand: _flexBrand, ...unbrandedFlex } = flex;
 
@@ -40,13 +50,17 @@ export const comparisons = {
   soldOutColumn: [light, { ...classic, availability: availability.soldOut }, flex],
   // Only the first three are shown.
   fourOffers: [light, classic, flex, { ...flex, id: 'cmp-fourth', price: eur('1699.00'), fareBrand: { name: 'Fourth' } }],
-  // Same Legs, same bags and no brand rules: the toggle hides every row but the price.
+  // Same Legs and bags, no brand rules: the toggle hides every row but the price and Select.
   allSameBaggage: [
     { ...light, id: 'cmp-same-1', fareBrand: { name: 'Alpha' }, baggage: [baggage.standard] },
     { ...classic, id: 'cmp-same-2', fareBrand: { name: 'Beta' }, baggage: [baggage.standard] },
   ],
   // No brand name: the column header is "Offer 1".
   unbranded: [{ ...unbrandedLight, id: 'cmp-unbranded-1' }, { ...unbrandedFlex, id: 'cmp-unbranded-2' }],
+  differentStop: [
+    { ...light, id: 'cmp-dxb', legs: [legs.oneStop] },
+    { ...flex, id: 'cmp-doh', legs: [viaDoh] },
+  ],
   roundTrip: [
     { ...light, id: 'cmp-rt-1', legs: [legs.nonstop, legs.nrtCdg] },
     { ...flex, id: 'cmp-rt-2', legs: [legs.nonstop, legs.nrtCdg] },

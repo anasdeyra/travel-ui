@@ -140,6 +140,9 @@ A sold-out or expired Select button stays in the tab order with `aria-disabled="
 
 - Speech is not proven by the tests. VoiceOver and NVDA runs are a human step (FR-A4).
 - Hiding rows with the checkbox does not announce how many rows are left.
+- The loading placeholder has the loaded table's rows and columns, but each bone is one line high: it is shorter than a loaded table whose Leg, bag and price cells wrap to several lines.
+- The Select row header is visually hidden (the button already shows the name), so a screen reader reads "Select" twice.
+- The trip type (Outbound / Return) is used only when every Offer has the same number of Legs; otherwise the rows read "Flight 1", "Flight 2".
 
 ## Localisation
 

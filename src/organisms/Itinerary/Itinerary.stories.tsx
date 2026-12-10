@@ -129,6 +129,16 @@ export const KeyboardModel = meta.story({
   },
 });
 
+export const TravelerAndSegmentBaggage = meta.story({
+  args: { offer: itineraries.travelerAndSegmentBaggage },
+  decorators: [phone],
+  play: async ({ canvasElement }) => {
+    const { root } = parts(canvasElement);
+    const infant = Array.from(root.querySelectorAll<HTMLElement>('.tui-itinerary__item')).find((r) => r.textContent?.includes('Infant'))!;
+    await expect(infant.querySelector('.tui-itinerary__route')).toHaveTextContent('CDG – DXB');
+  },
+});
+
 export const Loading = meta.story({
   args: { loading: true, offer: undefined },
   play: async ({ canvasElement }) => {
@@ -141,25 +151,28 @@ export const Loading = meta.story({
   },
 });
 
-export const LoadingToLoaded = meta.story({
-  // The placeholder and a one-Leg, one-Traveler Itinerary take the same height (≤ 1 px apart).
-  args: { offer: itineraries.oneLeg },
-  render: (args) => (
-    <div style={{ display: 'grid', gap: 'var(--tui-space-4)', inlineSize: 'min(100%, 375px)' }}>
-      <div id="loading-twin">
-        <Itinerary {...args} loading offer={undefined} />
+/** The placeholder and a one-Leg, one-Traveler Itinerary take the same height (≤ 1 px apart) at the given width. */
+const twins = (width: string) =>
+  meta.story({
+    args: { offer: itineraries.oneLeg },
+    render: (args) => (
+      <div style={{ display: 'grid', gap: 'var(--tui-space-4)', inlineSize: width }}>
+        <div id="loading-twin">
+          <Itinerary {...args} loading offer={undefined} />
+        </div>
+        <div id="loaded-twin">
+          <Itinerary {...args} />
+        </div>
       </div>
-      <div id="loaded-twin">
-        <Itinerary {...args} />
-      </div>
-    </div>
-  ),
-  play: async ({ canvasElement }) => {
-    const height = (id: string) => canvasElement.querySelector<HTMLElement>(`#${id}`)!.getBoundingClientRect().height;
-    const [a, b] = [height('loading-twin'), height('loaded-twin')];
-    await expect(Math.abs(a - b)).toBeLessThanOrEqual(1);
-  },
-});
+    ),
+    play: async ({ canvasElement }) => {
+      const height = (id: string) => canvasElement.querySelector<HTMLElement>(`#${id}`)!.getBoundingClientRect().height;
+      await expect(Math.abs(height('loading-twin') - height('loaded-twin'))).toBeLessThanOrEqual(1);
+    },
+  });
+
+export const LoadingToLoaded = twins('min(100%, 375px)');
+export const LoadingToLoadedTablet = twins('min(100%, 768px)');
 
 export const RTL = meta.story({
   decorators: [phone],

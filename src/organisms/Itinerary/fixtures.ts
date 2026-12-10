@@ -17,6 +17,8 @@ export const itineraries = {
     id: 'it-scoped-baggage',
     baggage: [baggage.standard, baggage.infant, baggage.perSegment],
   },
+  // The infant's allowance applies to the first Segment only: it keeps its route label.
+  travelerAndSegmentBaggage: { ...offers.basic, id: 'it-traveler-segment-baggage', baggage: [{ ...baggage.infant, segmentIds: ['seg-cdg-dxb'] }] },
   // Adult, child, infant and one unnamed Traveler.
   mixedTravelers: {
     ...bare,

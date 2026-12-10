@@ -36,7 +36,6 @@ Show up to three Normalized `FlightOffer`s as columns of one table: price, one r
 | `onSelectOffer` | `(offer: FlightOffer) => void` | Renders a Select button per column. Not called while that Offer is sold out or expired. |
 | `selectedOfferId` | `string` | The id of the picked Offer: `aria-pressed` on its button. Leave undefined for no pressed state. |
 | `loading` | `boolean` | Three placeholder columns, `aria-busy="true"`, no live region. |
-| `logoBaseUrl` | `string` | Accepted so every organism takes the same prop. The columns show no logos. |
 | `locale` | `string` | BCP 47 tag. Default `'en'`. |
 | `messages` | `Partial<OfferComparisonMessages>` | One flat set: the keys of every composed component plus the comparison's own. |
 | `className` | `string` | Added to the root `<div>`. Other `<div>` attributes are forwarded. |

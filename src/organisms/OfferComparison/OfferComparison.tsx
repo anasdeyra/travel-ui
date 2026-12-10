@@ -76,8 +76,6 @@ export type OfferComparisonProps = Omit<ComponentPropsWithoutRef<'div'>, 'childr
     selectedOfferId?: string | undefined;
     /** Three placeholder columns with the same layout. */
     loading?: boolean | undefined;
-    /** Where the logo files are served. Not used by the columns: kept so every organism takes the same prop. */
-    logoBaseUrl?: string | undefined;
   };
 
 // Only the keys this component renders itself: the composed components merge their own defaults.
@@ -113,6 +111,8 @@ const RULE = { included: 'included', withFee: 'withFee', notAllowed: 'notAllowed
 interface Row {
   key: string;
   label: string;
+  /** The row header is spoken but not shown: the button already shows the name. */
+  hideLabel?: boolean;
   /** One value per column, compared as JSON. Absent: the row never counts as "the same" (price, select). */
   values?: readonly unknown[];
   cells: readonly ReactNode[];
@@ -125,7 +125,6 @@ export function OfferComparison({
   onSelectOffer,
   selectedOfferId,
   loading,
-  logoBaseUrl: _logoBaseUrl,
   locale = DEFAULT_LOCALE,
   messages,
   className,
@@ -138,22 +137,36 @@ export function OfferComparison({
   const root = className ? `tui-offer-comparison ${className}` : 'tui-offer-comparison';
   const shared = { locale, ...(messages ? { messages } : {}) };
 
-  const header = (
-    <label className="tui-offer-comparison__toggle">
-      <input type="checkbox" checked={onlyDifferences} onChange={(e) => setOnlyDifferences(e.target.checked)} />
-      <span>{m.differencesOnly}</span>
-    </label>
-  );
-
   if (loading) {
+    // The loaded layout in bones: the same table, one bone row per loaded row (no live region, no animation).
+    const bone = (className = '') => <span className={`tui-offer-comparison__bone ${className}`}>{'\u00a0'}</span>;
+    const rowCount = 7 + (onSelectOffer ? 1 : 0);
     return (
       <div {...rest} className={root} aria-busy="true" data-state="loading">
         <span className="tui-visually-hidden">{m.loading}</span>
-        <div className="tui-offer-comparison__scroll" aria-hidden="true">
-          <div className="tui-offer-comparison__bones">
-            {[0, 1, 2].map((i) => (
-              <span key={i} className="tui-offer-comparison__bone">{'\u00a0'}</span>
-            ))}
+        <div aria-hidden="true" className="tui-offer-comparison__placeholder">
+          {bone('tui-offer-comparison__bone--toggle')}
+          <div className="tui-offer-comparison__scroll">
+            <table className="tui-offer-comparison__table" data-columns={LIMIT}>
+              <thead>
+                <tr>
+                  <td />
+                  {[0, 1, 2].map((i) => (
+                    <th key={i}>{bone()}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({ length: rowCount }, (_, r) => (
+                  <tr key={r}>
+                    <th>{bone()}</th>
+                    {[0, 1, 2].map((i) => (
+                      <td key={i}>{bone()}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       </div>
@@ -165,8 +178,16 @@ export function OfferComparison({
   const states = shown.map((o) => offerState(o, now));
   const whole = shown.map((o) => o.baggage?.find((b) => !b.travelerIds?.length && !b.segmentIds?.length));
   const legCount = Math.max(0, ...shown.map((o) => o.legs.length));
-  const kind = shown[0] ? tripKind(shown[0].legs) : 'oneWay';
+  // The trip type only when every Offer has the same number of Legs; otherwise the neutral "Flight n" headings.
+  const sameLegs = shown.every((o) => o.legs.length === shown[0]!.legs.length);
+  const kind = shown[0] && sameLegs ? tripKind(shown[0].legs) : undefined;
   const paired = kind === 'roundTrip' || kind === 'openJaw';
+  const header = many ? (
+    <label className="tui-offer-comparison__toggle">
+      <input type="checkbox" checked={onlyDifferences} onChange={(e) => setOnlyDifferences(e.target.checked)} />
+      <span>{m.differencesOnly}</span>
+    </label>
+  ) : null;
   const legLabel = (i: number) =>
     paired || legCount === 1 ? (i === 0 ? m.outbound : m.inbound) : formatMessage(m.legHeading, { index: i + 1 }, locale);
   const rule = (o: FlightOffer, key: 'change' | 'refund') => o.fareBrand?.[key];
@@ -187,7 +208,13 @@ export function OfferComparison({
     );
   };
   const legValue = (leg: Leg | undefined) =>
-    leg && [leg.segments[0].departure.time, leg.segments[leg.segments.length - 1]!.arrival.time, leg.duration, leg.segments.length];
+    leg && [
+      leg.segments[0].departure.time,
+      leg.segments[leg.segments.length - 1]!.arrival.time,
+      leg.duration,
+      // Every stop counts: one stop via DXB is not one stop via DOH.
+      leg.segments.map((s) => s.arrival.location.iataCode),
+    ];
 
   const rows: Row[] = [
     {
@@ -219,9 +246,10 @@ export function OfferComparison({
       (bag): Row => ({
         key: bag,
         label: bag === 'carryOn' ? m.rowCarryOn : m.rowChecked,
-        values: whole.map((a) => a && a[bag]),
+        // No allowance and an allowance without this bag both show "Not specified", so both compare as the same.
+        values: whole.map((a) => a?.[bag]),
         cells: whole.map((a) =>
-          a ? <BaggageAllowance className="tui-offer-comparison__bag" data-only={bag} allowance={a} {...shared} /> : m.notSpecified,
+          a?.[bag] ? <BaggageAllowance className="tui-offer-comparison__bag" data-only={bag} allowance={a} {...shared} /> : m.notSpecified,
         ),
       }),
     ),
@@ -244,6 +272,7 @@ export function OfferComparison({
           {
             key: 'select',
             label: m.select,
+            hideLabel: true,
             cells: shown.map((o, i) => {
               const bookable = states[i] === 'bookable' || states[i] === 'repriced';
               return (
@@ -293,7 +322,7 @@ export function OfferComparison({
               const differs = many && values !== undefined && !same;
               return (
                 <tr key={row.key} data-same={same ? '' : undefined} hidden={same && onlyDifferences}>
-                  <th scope="row">{row.label}</th>
+                  <th scope="row">{row.hideLabel ? <span className="tui-visually-hidden">{row.label}</span> : row.label}</th>
                   {row.cells.map((cell, i) => (
                     <td key={shown[i]!.id} data-differs={differs ? '' : undefined}>
                       {differs ? (

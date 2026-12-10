@@ -142,6 +142,7 @@ The tab order follows the page: Legs, then Travelers, then the price. Every Leg 
 ### Known limits
 
 - Speech is not proven by the tests. VoiceOver and NVDA runs are a human step (FR-A4).
+- The loading placeholder height is fixed (`14.625rem` for the Leg) and fits a one-Segment Leg. It drifts for a Leg with Connections, and for `de` and `ar`, where text wraps to more lines.
 - Headings start at `headingLevel`: pass the level that fits your page, or axe's heading-order check may fail in your app.
 
 ## Localisation

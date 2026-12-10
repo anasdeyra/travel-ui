@@ -134,13 +134,12 @@
     font-size: var(--tui-font-size-xl);
   }
 
-  /* The notice takes its own line and no height while empty, so it can stay in the DOM and fade in. */
+  /* The notice takes its own line and no height while empty, so it can stay in the DOM. */
   .tui-offer-comparison__notice {
     flex-basis: 100%;
     font-size: var(--tui-font-size-sm);
     font-weight: var(--tui-font-weight-semibold);
     color: var(--tui-color-muted);
-    transition: opacity var(--tui-motion-effects-default);
   }
 
   .tui-offer-comparison__pricing[data-reprice='up'] :is(.tui-offer-comparison__notice, .tui-price__value) {
@@ -195,19 +194,21 @@
     cursor: not-allowed;
   }
 
-  /* Loading (ADR 0010): three bones, no animation, no live region. */
-  .tui-offer-comparison__bones {
+  /* Loading (ADR 0010): the loaded table in bones, no animation, no live region. */
+  .tui-offer-comparison__placeholder {
     display: grid;
-    grid-template-columns: repeat(3, minmax(9rem, 1fr));
     gap: var(--tui-space-3);
-    padding: var(--tui-space-3);
   }
 
   .tui-offer-comparison__bone {
     display: block;
-    min-block-size: 12rem;
     border-radius: var(--tui-radius-sm);
     background: var(--tui-color-state-pressed);
+  }
+
+  .tui-offer-comparison__bone--toggle {
+    inline-size: 12rem;
+    block-size: var(--tui-target-min);
   }
 
   @media (forced-colors: active) {

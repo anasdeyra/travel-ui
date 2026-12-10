@@ -124,7 +124,10 @@ export const SoldOutColumn = meta.story({
     await expect(buttons[1]!.disabled).toBe(false);
     await expect(buttons[0]).not.toHaveAttribute('aria-disabled');
     buttons[1]!.focus();
-    await userEvent.click(buttons[1]!);
+    // A trusted Enter: a synthetic click focuses the button by itself and would prove nothing about focus.
+    const keys = await browser();
+    if (keys) await keys.keyboard('{Enter}');
+    else buttons[1]!.click();
     await expect(args.onSelectOffer).not.toHaveBeenCalled();
     await expect(document.activeElement).toBe(buttons[1]);
     await expect(rowOf(canvasElement, 'Availability')).toHaveTextContent('Sold out');
@@ -166,6 +169,15 @@ export const UnbrandedColumns = meta.story({
   },
 });
 
+export const DifferentConnection = meta.story({
+  args: { offers: comparisons.differentStop },
+  play: async ({ canvasElement }) => {
+    // Same times, duration and stop count, but the stop is DXB in one and DOH in the other: a difference.
+    await expect(rowOf(canvasElement, 'Outbound')).not.toHaveAttribute('data-same');
+    await expect(rowOf(canvasElement, 'Outbound').querySelectorAll('[data-differs]')).toHaveLength(2);
+  },
+});
+
 export const RoundTrip = meta.story({
   args: { offers: comparisons.roundTrip },
   play: async ({ canvasElement }) => {
@@ -190,7 +202,11 @@ export const Loading = meta.story({
     const { root } = parts(canvasElement);
     await expect(root).toHaveAttribute('aria-busy', 'true');
     await expect(root.querySelectorAll('[role=status],[aria-live]')).toHaveLength(0);
-    await expect(root.querySelectorAll('.tui-offer-comparison__bone')).toHaveLength(3);
+    // The loaded layout: a checkbox bone, a header row and one bone row per loaded row (7, plus Select).
+    await expect(root.querySelectorAll('.tui-offer-comparison__bone--toggle')).toHaveLength(1);
+    await expect(root.querySelectorAll('thead th')).toHaveLength(3);
+    await expect(root.querySelectorAll('tbody tr')).toHaveLength(8);
+    await expect(root.querySelectorAll('tbody tr:first-child .tui-offer-comparison__bone')).toHaveLength(4);
     await expect(root.querySelector('.tui-visually-hidden')).toHaveTextContent('Loading…');
   },
 });
