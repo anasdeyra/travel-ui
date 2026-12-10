@@ -153,7 +153,7 @@
     "name": "LegSummary molecule alone (JS, min+gzip, core bundled)",
     "path": "dist/index.js",
     "import": "{ LegSummary }",
-    "limit": "5 kB",
+    "limit": "7.5 kB",
     "gzip": true,
     "ignore": [
       "react",

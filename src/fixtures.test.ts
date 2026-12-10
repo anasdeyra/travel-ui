@@ -1,21 +1,49 @@
-import { describeConnection, elapsedMinutes, formatPlural, parseIsoDuration, type BaggageAllowance, type Leg, type Segment } from '@travel-ui/core';
+import {
+  describeConnection,
+  elapsedMinutes,
+  formatPlural,
+  isOpenJaw,
+  offerState,
+  parseIsoDuration,
+  repriceDirection,
+  type BaggageAllowance,
+  type FlightOffer,
+  type Leg,
+  type Money,
+  type Offer,
+  type PriceBreakdown,
+  type RoomOffer,
+  type Segment,
+} from '@travel-ui/core';
 import { describe, expect, it } from 'vitest';
 
-import { availability, baggage, legs, money, offers, ratings, segments, travelers, zones } from './fixtures';
+import { availability, baggage, instants, legs, money, offers, priceBreakdowns, ratings, rooms, segments, travelers, zones } from './fixtures';
 
-const amounts = [...Object.values(money), ...Object.values(offers).flatMap((o) => [o.price, ...('previousPrice' in o ? [o.previousPrice] : [])])];
+const allOffers: Offer[] = [...Object.values(offers), ...Object.values(rooms)];
+const amounts: Money[] = [
+  ...Object.values(money),
+  ...allOffers.flatMap((o) => [o.price, ...(o.previousPrice ? [o.previousPrice] : [])]),
+  ...Object.values(rooms).flatMap((r) => ('pricePerNight' in r ? [r.pricePerNight] : [])),
+];
+/** Every Money in a Price breakdown, signed lines included. */
+const breakdownAmounts = (Object.values(priceBreakdowns) as PriceBreakdown[]).flatMap((b): Money[] => [
+  ...(b.travelerTypes ?? []).flatMap((t) => [t.total, ...(t.perTraveler ? [t.perTraveler] : []), ...(t.lines ?? []).map((l) => l.amount)]),
+  ...(b.lines ?? []).map((l) => l.amount),
+]);
 const digits = (currency: string) => new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 0;
 
 describe('money fixtures', () => {
   it('amounts are decimal strings', () => {
     for (const m of amounts) expect(m.amount).toMatch(/^\d+(\.\d+)?$/);
+    // Breakdown lines are signed: a discount is negative.
+    for (const m of breakdownAmounts) expect(m.amount).toMatch(/^-?\d+(\.\d+)?$/);
   });
 
   it('decimals match the currency minor unit (JPY 0, EUR 2, KWD 3)', () => {
     expect(digits('JPY')).toBe(0);
     expect(digits('EUR')).toBe(2);
     expect(digits('KWD')).toBe(3);
-    for (const m of amounts) expect(m.amount.split('.')[1]?.length ?? 0).toBeLessThanOrEqual(digits(m.currency));
+    for (const m of [...amounts, ...breakdownAmounts]) expect(m.amount.split('.')[1]?.length ?? 0).toBeLessThanOrEqual(digits(m.currency));
     expect(money.jpy.amount).not.toContain('.');
     expect(money.kwd.amount.split('.')[1]).toHaveLength(3);
   });
@@ -238,6 +266,114 @@ describe('baggage fixtures', () => {
     for (const a of allowances) {
       for (const id of a.travelerIds ?? []) expect(travelerIds).toContain(id);
       for (const id of a.segmentIds ?? []) expect(segmentIds).toContain(id);
+    }
+  });
+});
+
+// Arithmetic lives here only, in BigInt minor units: components never add, multiply or round Money (ADR 0002, 0008).
+describe('price breakdowns add up', () => {
+  const minor = (m: Money) => {
+    const [int, frac = ''] = m.amount.replace(/^-/, '').split('.');
+    const value = BigInt(int! + frac.padEnd(digits(m.currency), '0'));
+    return m.amount.startsWith('-') ? -value : value;
+  };
+  const withBreakdown = allOffers.filter((o) => o.priceBreakdown !== undefined);
+
+  it('covers every breakdown fixture', () => {
+    const used = new Set(withBreakdown.map((o) => o.priceBreakdown));
+    expect(Object.values(priceBreakdowns).filter((b) => !used.has(b))).toEqual([]);
+  });
+
+  it.each(withBreakdown.map((o) => [o.id, o] as const))('%s: Traveler-type totals plus included lines equal the price', (_, o) => {
+    const b = o.priceBreakdown!;
+    const included = (b.lines ?? []).filter((l) => !l.excludedFromTotal);
+    for (const l of included) expect(l.amount.currency, 'included line currency').toBe(o.price.currency);
+    for (const t of b.travelerTypes ?? []) expect(t.total.currency).toBe(o.price.currency);
+    const sum = [...(b.travelerTypes ?? []).map((t) => minor(t.total)), ...included.map((l) => minor(l.amount))].reduce((x, y) => x + y, 0n);
+    expect(sum).toBe(minor(o.price));
+  });
+
+  it.each(withBreakdown.map((o) => [o.id, o] as const))('%s: each Traveler type is consistent', (_, o) => {
+    for (const t of o.priceBreakdown!.travelerTypes ?? []) {
+      expect(Number.isInteger(t.count) && t.count > 0).toBe(true);
+      const unit = t.perTraveler ? minor(t.perTraveler) : minor(t.total) / BigInt(t.count);
+      if (t.perTraveler) expect(BigInt(t.count) * unit).toBe(minor(t.total));
+      else expect(minor(t.total) % BigInt(t.count)).toBe(0n);
+      if (t.lines) expect(t.lines.map((l) => minor(l.amount)).reduce((x, y) => x + y, 0n)).toBe(unit);
+    }
+  });
+
+  it('Traveler-type counts match the Offer\'s Travelers', () => {
+    const flights: FlightOffer[] = Object.values(offers);
+    for (const o of flights.filter((f) => f.priceBreakdown?.travelerTypes)) {
+      const counts = Object.fromEntries(o.priceBreakdown!.travelerTypes!.map((t) => [t.travelerType, t.count]));
+      const expected: Record<string, number> = {};
+      for (const t of o.travelers) expected[t.type] = (expected[t.type] ?? 0) + 1;
+      expect(counts, o.id).toEqual(expected);
+    }
+  });
+
+  it('the discount is a negative line', () => {
+    const discount = offers.discounted.priceBreakdown.lines.find((l) => l.kind === 'discount');
+    expect(discount?.amount.amount).toBe('-50.00');
+  });
+
+  it('the excluded line is in another currency and outside every sum', () => {
+    const excluded = rooms.localTaxOtherCurrency.priceBreakdown.lines.filter((l) => 'excludedFromTotal' in l && l.excludedFromTotal);
+    expect(excluded).toHaveLength(1);
+    expect(excluded[0]!.amount.currency).not.toBe(rooms.localTaxOtherCurrency.price.currency);
+  });
+
+  it('rooms: per-night price times nights equals the price', () => {
+    const roomOffers: RoomOffer[] = Object.values(rooms);
+    for (const r of roomOffers) {
+      if (!r.pricePerNight || r.nights === undefined) continue;
+      expect(r.pricePerNight.currency, r.id).toBe(r.price.currency);
+      expect(minor(r.pricePerNight) * BigInt(r.nights), r.id).toBe(minor(r.price));
+    }
+  });
+
+  it('a repriced fixture keeps its currency', () => {
+    for (const o of allOffers.filter((x) => x.previousPrice)) expect(o.previousPrice!.currency, o.id).toBe(o.price.currency);
+  });
+});
+
+describe('offer states', () => {
+  it.each([
+    ['offers.basic before expiry', offerState(offers.basic, instants.beforeExpiry), 'bookable'],
+    ['offers.basic at expiry', offerState(offers.basic, instants.atExpiry), 'expired'],
+    ['offers.repriced', offerState(offers.repriced), 'repriced'],
+    ['offers.repricedUp', offerState(offers.repricedUp), 'repriced'],
+    ['offers.soldOut', offerState(offers.soldOut), 'soldOut'],
+    ['offers.discounted', offerState(offers.discounted), 'bookable'],
+    ['rooms.refundable', offerState(rooms.refundable), 'bookable'],
+    ['rooms.repriced', offerState(rooms.repriced), 'repriced'],
+    ['rooms.soldOut', offerState(rooms.soldOut), 'soldOut'],
+  ])('%s', (_, state, expected) => {
+    expect(state).toBe(expected);
+  });
+
+  it('reprice directions', () => {
+    expect(repriceDirection(offers.repricedUp)).toBe('up');
+    expect(repriceDirection(offers.repriced)).toBe('down');
+    expect(repriceDirection(rooms.repriced)).toBe('up');
+  });
+
+  it('round trip is not open-jaw, open-jaw is', () => {
+    expect(isOpenJaw(offers.roundTrip.legs)).toBe(false);
+    expect(isOpenJaw(offers.openJaw.legs)).toBe(true);
+  });
+});
+
+describe('traveler fixtures', () => {
+  it('ids are unique across every list', () => {
+    const ids = Object.values(travelers).flatMap((list) => list.map((t) => t.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('ages are non-negative integers when present', () => {
+    for (const t of Object.values(travelers).flat()) {
+      if ('age' in t) expect(Number.isInteger(t.age) && t.age >= 0, t.id).toBe(true);
     }
   });
 });

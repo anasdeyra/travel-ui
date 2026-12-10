@@ -20,6 +20,8 @@ const LEVELS = [
 type Level = (typeof LEVELS)[number]['level'];
 // NFR-1 (docs/SRD.md): one component alone, with the components it composes and core bundled. No organism budget yet.
 const BUDGET: Partial<Record<Level, string>> = { Atom: '2 kB', Molecule: '5 kB' };
+// NFR-1, ADR 0008: a molecule that composes another molecule, read from the import graph below.
+const COMPOSING_MOLECULE_BUDGET = '7.5 kB';
 
 const components = LEVELS.flatMap(({ dir, level }) => {
   const levelDir = path.join(root, 'src', dir);
@@ -90,6 +92,12 @@ function composes(name: string, seen = new Set<string>()): Set<string> {
   return seen;
 }
 
+/** The NFR-1 budget of one component: a molecule that composes another molecule gets the composing-molecule budget. */
+function budgetOf(name: string, level: Level): string | undefined {
+  const composesMolecule = [...composes(name)].some((dep) => byName.get(dep)?.level === 'Molecule');
+  return level === 'Molecule' && composesMolecule ? COMPOSING_MOLECULE_BUDGET : BUDGET[level];
+}
+
 /** Props declared by the library, not inherited from @types/react, plus `className` (always documented). */
 function publicProps(name: string): string[] {
   const type = exportedType(name, `${name}Props`);
@@ -142,6 +150,12 @@ describe('components are discovered', () => {
 
   it('component names are unique across levels', () => {
     expect(byName.size).toBe(components.length);
+  });
+
+  it('budget rule: a molecule composing another molecule gets the larger budget, others keep theirs', () => {
+    if (byName.has('LegSummary')) expect(budgetOf('LegSummary', 'Molecule')).toBe(COMPOSING_MOLECULE_BUDGET);
+    if (byName.has('Segment')) expect(budgetOf('Segment', 'Molecule')).toBe(BUDGET.Molecule);
+    expect(budgetOf('Price', 'Atom')).toBe(BUDGET.Atom);
   });
 
   it('Install check: a longer file name does not satisfy a shorter one', () => {
@@ -197,10 +211,11 @@ describe.each(components)('$name', ({ dir, level, name }) => {
     expect(indexSource).toMatch(new RegExp(`export type \\{[^}]*\\b${name}Props\\b[^}]*\\} from '\\./${dir}/${name}/${name}'`));
   });
 
-  it(`has a ${BUDGET[level] ?? 'NFR-1'} size budget`, () => {
-    expect(BUDGET[level], `NFR-1 sets no budget for the ${level} level`).toBeDefined();
+  it(`has a ${budgetOf(name, level) ?? 'NFR-1'} size budget`, () => {
+    const budget = budgetOf(name, level);
+    expect(budget, `NFR-1 sets no budget for the ${level} level`).toBeDefined();
     const entry = sizeEntries.find((e) => e.name.startsWith(`${name} ${level.toLowerCase()} alone`));
-    expect(entry?.limit).toBe(BUDGET[level]);
+    expect(entry?.limit).toBe(budget);
   });
 
   it('is in the inventory with the same status as its MDX', () => {
