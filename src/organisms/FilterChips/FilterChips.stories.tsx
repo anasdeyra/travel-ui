@@ -131,7 +131,6 @@ export const ZeroCount = meta.story({
     await expect(lounge).toHaveAttribute('aria-disabled', 'true');
     // aria-disabled, not disabled: still focusable, a click does nothing and focus stays.
     await expect(lounge.disabled).toBe(false);
-    lounge.focus();
     await userEvent.click(lounge);
     await expect(args.onChange).not.toHaveBeenCalled();
     await expect(lounge).toHaveAttribute('aria-pressed', 'false');
