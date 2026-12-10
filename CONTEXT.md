@@ -8,6 +8,16 @@ Terms used across travel-ui. One meaning per term.
 | **Place-local time** | A date and time as read on a clock at the place where it happens (the departure or arrival airport, the hotel). Never converted to the viewer's time zone. |
 | **Day offset** | The number of calendar days between departure and arrival in place-local time, shown as "+1", "+2" or "-1". |
 | **Offer** | One priced, bookable proposal from a provider. It can expire or be repriced. |
+| **Offer state** | What an Offer shows now: sold out, expired, repriced or bookable, in that order of precedence. Derived by `offerState` in `@travel-ui/core` from the Availability, the expiry instant against a `now` the consumer passes, and the previous price; never stored (ADR 0008). |
+| **Repriced offer** | An Offer whose price changed since it was first shown. The provider sends the previous price; the change is said as up or down in one currency, and as "changed" across currencies. A promotional "was" price is not a reprice. |
+| **Expired offer** | An Offer whose expiry instant is at or before `now`. Without a `now`, no Offer is expired: components never read the clock. |
+| **Price breakdown** | How the provider built an Offer's price: per Traveler type (count, total, optional per-Traveler price) and per Price line. Shown as sent; never added, multiplied, rounded or checked by a component (ADR 0002, 0008). |
+| **Price line** | One amount in a Price breakdown: base fare, taxes, fees or discount, with an optional provider label. Signed as it affects the total, so a discount is negative. |
+| **Not included in the total** | A Price line outside the Offer's price, such as a city tax paid at the hotel. It may be in another currency, is shown apart from the total and is never added to anything. |
+| **Room offer** | An Offer for one hotel room with one rate plan: the room, Board basis, Cancellation policy, nights and an optional per-night price sent by the provider. |
+| **Board basis** | The meals a room rate includes: room only, breakfast, half board, full board or all inclusive. |
+| **Cancellation policy** | Whether a room rate is refundable and, when the provider says, the last moment to cancel for free, in the hotel's Place-local time. Penalty schedules are not in the Normalized data model. |
+| **Free cancellation** | A refundable rate, cancelled before the deadline the provider states, at no cost. A refundable rate with no stated deadline is shown as "Refundable" only: the data does not say it is free. |
 | **Segment** | One flight with one flight number, from takeoff to landing. |
 | **Leg** | A one-way journey from origin to destination, made of one or more segments. A round trip has two legs. |
 | **Connection** | A change of segment within a leg. |
@@ -17,7 +27,7 @@ Terms used across travel-ui. One meaning per term.
 | **Self-transfer** | A Connection between separately ticketed Segments: the traveler may need to collect bags, check in again and pass security. Provider data, never derived. |
 | **Airport change** | A Connection whose next Segment departs from another airport than the one the previous Segment lands at. |
 | **Terminal change** | A Connection at the same airport whose arrival and departure terminals are both known and differ. |
-| **Open-jaw** | A trip whose return leg starts or ends at a different place than the outbound leg. Derived from an Offer's Legs; the Normalized data model has no open-jaw field (ADR 0007). |
+| **Open-jaw** | A round trip whose return leg starts at a different place than the outbound leg ended, or ends at a different place than the outbound leg started (one end differs, not both: two legs sharing no end are a multi-city trip). Derived from an Offer's Legs; the Normalized data model has no open-jaw field (ADR 0007). |
 | **Codeshare** | A segment sold under one carrier's flight number and operated by another carrier. |
 | **Traveler type** | Adult, child or infant, as defined by the provider's age rules. |
 | **Provider** | The source of travel data (an airline, GDS, aggregator or bed bank). |

@@ -1,6 +1,6 @@
 # 7. Itinerary molecules: Connection data, elapsed time through Intl offsets, and a native disclosure
 
-- **Status:** Accepted (2026-12-09)
+- **Status:** Accepted (2026-12-09); molecule size budget (§9) and the open-jaw helper (§5) amended by [ADR 0008](./0008-commerce-molecules.md)
 
 ## Context
 

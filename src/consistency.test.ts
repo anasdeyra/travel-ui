@@ -20,6 +20,8 @@ const LEVELS = [
 type Level = (typeof LEVELS)[number]['level'];
 // NFR-1 (docs/SRD.md): one component alone, with the components it composes and core bundled. No organism budget yet.
 const BUDGET: Partial<Record<Level, string>> = { Atom: '2 kB', Molecule: '5 kB' };
+// NFR-1, ADR 0008: a molecule that composes another molecule, read from the import graph below.
+const COMPOSING_MOLECULE_BUDGET = '7.5 kB';
 
 const components = LEVELS.flatMap(({ dir, level }) => {
   const levelDir = path.join(root, 'src', dir);
@@ -90,6 +92,12 @@ function composes(name: string, seen = new Set<string>()): Set<string> {
   return seen;
 }
 
+/** The NFR-1 budget of one component: a molecule that composes another molecule gets the composing-molecule budget. */
+function budgetOf(name: string, level: Level): string | undefined {
+  const composesMolecule = [...composes(name)].some((dep) => byName.get(dep)?.level === 'Molecule');
+  return level === 'Molecule' && composesMolecule ? COMPOSING_MOLECULE_BUDGET : BUDGET[level];
+}
+
 /** Props declared by the library, not inherited from @types/react, plus `className` (always documented). */
 function publicProps(name: string): string[] {
   const type = exportedType(name, `${name}Props`);
@@ -142,6 +150,56 @@ describe('components are discovered', () => {
 
   it('component names are unique across levels', () => {
     expect(byName.size).toBe(components.length);
+  });
+
+  it('budget rule: a molecule composing another molecule gets the larger budget, others keep theirs', () => {
+    if (byName.has('LegSummary')) expect(budgetOf('LegSummary', 'Molecule')).toBe(COMPOSING_MOLECULE_BUDGET);
+    if (byName.has('Segment')) expect(budgetOf('Segment', 'Molecule')).toBe(BUDGET.Molecule);
+    expect(budgetOf('Price', 'Atom')).toBe(BUDGET.Atom);
+  });
+
+  it('a message key used by several components has the same English default in each', () => {
+    // Defaults are the `key: 'text'` or `key: { one: ..., other: ... }` lines of a component source, read for its own message keys.
+    const defaults = new Map<string, Map<string, string[]>>();
+    for (const c of components) {
+      const keys = new Set(messageKeys(c.name));
+      for (const line of read(`src/${c.dir}/${c.name}/${c.name}.tsx`).split('\n')) {
+        const m = /^\s+(\w+): ('(?:[^'\\]|\\.)*'|\{ one: .* \}),?$/.exec(line);
+        if (!m || !keys.has(m[1]!)) continue;
+        const byText = defaults.get(m[1]!) ?? new Map<string, string[]>();
+        byText.set(m[2]!, [...(byText.get(m[2]!) ?? []), c.name]);
+        defaults.set(m[1]!, byText);
+      }
+    }
+    const conflicts = [...defaults].filter(([, byText]) => byText.size > 1).map(([key, byText]) => `${key}: ${JSON.stringify([...byText])}`);
+    expect(conflicts).toEqual([]);
+    for (const key of ['priceUp', 'priceDown', 'priceChanged', 'select']) expect(defaults.get(key)?.size, key).toBe(1);
+  });
+
+  it('a message key shared by several locale sets has the same text in each, in every locale', async () => {
+    // ADR 0008: a shared key keeps one meaning. Every `*Locales` export of every `*.messages.ts` is compared, per locale.
+    const files = components.flatMap((c) => {
+      const f = path.join(root, 'src', c.dir, c.name, `${c.name}.messages.ts`);
+      return existsSync(f) ? [{ name: c.name, file: f }] : [];
+    });
+    const seen = new Map<string, Map<string, string[]>>();
+    for (const { name, file } of files) {
+      const mod = (await import(file)) as Record<string, Record<string, Record<string, unknown>>>;
+      for (const set of Object.values(mod)) {
+        for (const [locale, messages] of Object.entries(set)) {
+          for (const [key, value] of Object.entries(messages)) {
+            const id = `${locale}.${key}`;
+            const byText = seen.get(id) ?? new Map<string, string[]>();
+            const text = JSON.stringify(value);
+            byText.set(text, [...(byText.get(text) ?? []), name]);
+            seen.set(id, byText);
+          }
+        }
+      }
+    }
+    const conflicts = [...seen].filter(([, byText]) => byText.size > 1).map(([id, byText]) => `${id}: ${JSON.stringify([...byText])}`);
+    expect(conflicts).toEqual([]);
+    for (const locale of LOCALES) for (const key of ['priceUp', 'priceDown', 'priceChanged', 'select']) expect(seen.get(`${locale}.${key}`)?.size, `${locale}.${key}`).toBe(1);
   });
 
   it('Install check: a longer file name does not satisfy a shorter one', () => {
@@ -197,10 +255,11 @@ describe.each(components)('$name', ({ dir, level, name }) => {
     expect(indexSource).toMatch(new RegExp(`export type \\{[^}]*\\b${name}Props\\b[^}]*\\} from '\\./${dir}/${name}/${name}'`));
   });
 
-  it(`has a ${BUDGET[level] ?? 'NFR-1'} size budget`, () => {
-    expect(BUDGET[level], `NFR-1 sets no budget for the ${level} level`).toBeDefined();
+  it(`has a ${budgetOf(name, level) ?? 'NFR-1'} size budget`, () => {
+    const budget = budgetOf(name, level);
+    expect(budget, `NFR-1 sets no budget for the ${level} level`).toBeDefined();
     const entry = sizeEntries.find((e) => e.name.startsWith(`${name} ${level.toLowerCase()} alone`));
-    expect(entry?.limit).toBe(BUDGET[level]);
+    expect(entry?.limit).toBe(budget);
   });
 
   it('is in the inventory with the same status as its MDX', () => {

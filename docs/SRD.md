@@ -63,6 +63,8 @@ v1 targets 20 components. All are travel-specific; generic primitives (button, m
 | 15 | `TravelerRow` | — | Mixed Traveler types, long names and missing optional data. |
 | 16 | `RoomOption` | `Price`, `AvailabilityBadge`, `Rating` | Hotel room and rate plans with cancellation and board rules. |
 
+OfferCard and RoomOption read the Offer state, reprice direction and Open-jaw from `@travel-ui/core` (`offerState`, `repriceDirection`, `isOpenJaw`), never from a rule of their own. RoomOption prints its free-cancellation deadline with core `formatPlaceLocalTime` inside one message, so it does not compose `DateTime`. See [ADR 0008](./adr/0008-commerce-molecules.md).
+
 ### 3.3 Organisms (4)
 
 | # | Component | Removes this problem |
@@ -99,7 +101,7 @@ The default look is clean and neutral, in the spirit of Apple and Tailwind UI: g
 Motion follows the Material Design 3 split between **spatial** springs (position, size, shape: may overshoot slightly) and **effects** springs (color, opacity: no overshoot). Motion gives feedback and continuity; it never delays a task.
 
 - **FR-M1** Motion tokens must include at least: `--tui-motion-spatial-fast`, `--tui-motion-spatial-default`, `--tui-motion-spatial-slow`, `--tui-motion-effects-fast`, `--tui-motion-effects-default`, each pairing a duration with a `linear()` spring easing.
-- **FR-M2** Interactive surfaces (OfferCard, RoomOption, list rows, SearchForm controls, the LegSummary flight-details disclosure) must have pressed, hover and focus states with spring feedback, such as a subtle scale on press and an animated state layer.
+- **FR-M2** Interactive surfaces (the Select button of OfferCard and RoomOption, the PriceBreakdown disclosure, list rows, SearchForm controls, the LegSummary flight-details disclosure) must have pressed, hover and focus states with spring feedback, such as a subtle scale on press and an animated state layer.
 - **FR-M3** State changes must animate: selection, expand and collapse (Itinerary, PriceBreakdown), price change on repricing, availability change, and list reordering on sort.
 - **FR-M4** Under `prefers-reduced-motion: reduce`, spatial motion must be removed. Effects may remain as short crossfades. The same behavior applies under `[data-tui-motion="reduce"]` on any ancestor, the public opt-in for apps that expose their own motion setting.
 - **NFR-M1** Motion must use only `transform`, `opacity` and color properties, so it never triggers layout. Animated lists must keep interactions under 100 ms with 200 Offers (PRD §5).
@@ -187,7 +189,7 @@ Every component page must contain, in this order:
 
 | ID | Requirement |
 |----|-------------|
-| NFR-1 | Size budgets from PRD §5 hold with motion and messages included: one atom < 2 kB, one molecule < 5 kB (alone, with the components it composes and `@travel-ui/core` bundled), full library < 30 kB (JS, min + gzip). Reference message sets other than `en` are separate, opt-in modules. |
+| NFR-1 | Size budgets from PRD §5 hold with motion and messages included: one atom < 2 kB, one molecule < 5 kB, or < 7.5 kB when it composes another molecule (alone, with the components it composes and `@travel-ui/core` bundled; ADR 0008), full library < 30 kB (JS, min + gzip). Reference message sets other than `en` are separate, opt-in modules. |
 | NFR-2 | Components render on the server with no browser-only API calls during render. |
 | NFR-3 | The docs site loads its first component page in under 2.5 s Largest Contentful Paint on a mid-range phone on 4G. |
 | NFR-4 | Supported browsers: the last two versions of Chrome, Edge, Firefox and Safari, including iOS Safari. Features with less support (`linear()`, `light-dark()`) must fall back gracefully: plain easing and the light scheme. |

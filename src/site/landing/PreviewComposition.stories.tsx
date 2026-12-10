@@ -17,33 +17,37 @@ export const Initial = meta.story({
     const canvas = within(canvasElement);
     await expect(canvas.getByText(formatMoney(money.usdBefore, 'en')!)).toBeVisible();
     await expect(canvas.getByText('Only 3 left')).toBeVisible();
-    await expect(canvas.getByRole('status')).toBeEmptyDOMElement();
+    // The card's own pricing block is the one live region; nothing else announces.
+    await expect(canvasElement.querySelectorAll('[role=status]')).toHaveLength(1);
   },
 });
 
 export const Reprices = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const status = canvas.getByRole('status');
+    const region = canvasElement.querySelector<HTMLElement>('[role=status]')!;
     const promo = formatMoney(money.usdPromo, 'en')!;
     const before = formatMoney(money.usdBefore, 'en')!;
+    const count = (text: string, part: string) => text.split(part).length - 1;
 
-    // First click: new price, the old one struck through, fewer left.
+    // First click: new price, the old one struck through, fewer left, announced once by the card's region.
     await userEvent.click(canvas.getByRole('button', { name: 'Reprice' }));
-    await waitFor(() => expect(status).toHaveTextContent(`Price changed to ${promo}.`));
-    await expect(canvas.getByText(promo)).toBeVisible();
+    await waitFor(() => expect(region).toHaveTextContent('Price went down'));
+    await expect(count(region.textContent!, 'Price went down')).toBe(1);
+    await expect(count(region.textContent!, promo)).toBe(1);
     await expect(canvasElement.querySelector('s')).toHaveTextContent(before);
     await expect(canvas.getByText('Only 1 left')).toBeVisible();
+    await expect(canvasElement.querySelectorAll('[role=status]')).toHaveLength(1);
 
     // Second click: sold out.
     await userEvent.click(canvas.getByRole('button', { name: 'Reprice' }));
-    await expect(canvas.getByText('Sold out')).toBeVisible();
-    await waitFor(() => expect(status).toHaveTextContent(`Sold out. Last price ${promo}.`));
+    await waitFor(() => expect(region).toHaveTextContent('Sold out'));
+    await expect(canvasElement.querySelector('s')).toBeNull();
 
     // Third click wraps to the start.
     await userEvent.click(canvas.getByRole('button', { name: 'Reprice' }));
+    await waitFor(() => expect(region).toHaveTextContent(before));
     await expect(canvasElement.querySelector('s')).toBeNull();
-    await waitFor(() => expect(status).toHaveTextContent(`Price changed to ${before}.`));
   },
 });
 

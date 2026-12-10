@@ -28,7 +28,11 @@ const REQUIRED_DOCS_IDS = [
   'foundations-tokens--docs',
   'molecules-connectioninfo--docs',
   'molecules-legsummary--docs',
+  'molecules-offercard--docs',
+  'molecules-pricebreakdown--docs',
+  'molecules-roomoption--docs',
   'molecules-segment--docs',
+  'molecules-travelerrow--docs',
   'atoms-availabilitybadge--docs',
   'atoms-baggageallowance--docs',
   'atoms-carrierlogo--docs',
@@ -55,6 +59,8 @@ const SEARCH_TERMS = [
   { term: 'codeshare', expect: /^CodeshareAtomsCarrierLogo$/ }, // CarrierLogo story "Codeshare"
   { term: 'open-jaw', expect: /^Open JawMoleculesLegSummary$/ }, // LegSummary story "Open Jaw" (the docs heading "Open-jaw trip" also matches)
   { term: 'self-transfer', expect: /^Self TransferMoleculesConnectionInfo$/ }, // ConnectionInfo story "Self Transfer"
+  { term: 'repriced', expect: /^Repriced UpMoleculesOfferCard$/ }, // OfferCard story "Repriced Up"
+  { term: 'free cancellation', expect: /^Free Cancellation UntilMoleculesRoomOption$/ }, // RoomOption story
 ];
 // Terms from FR-D5 whose target does not exist yet. Reported as pending on every run; the check fails as soon as the
 // term returns results, so the day the target ships the entry must move to SEARCH_TERMS with a real expectation.

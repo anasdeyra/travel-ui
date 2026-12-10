@@ -119,7 +119,34 @@ export interface FareBrand {
   readonly refund?: FareRule;
 }
 
-/** One priced, bookable proposal. Base for flight and (Sprint 6) room offers. */
+export type PriceLineKind = 'baseFare' | 'taxes' | 'fees' | 'discount';
+/** One line of a Price breakdown, as the provider computed it (ADR 0008). */
+export interface PriceLine {
+  readonly kind: PriceLineKind;
+  /** Signed as it affects the total: a discount is negative ("-50.00"). */
+  readonly amount: Money;
+  /** Provider text ("Airport tax", "VAT"), shown as sent and never translated. Absent: the label comes from messages, by kind. */
+  readonly label?: string;
+  /** Not part of Offer.price, e.g. a city tax paid at the hotel. It may be in another currency. Never added to anything. */
+  readonly excludedFromTotal?: boolean;
+}
+/** The price of all Travelers of one type. `total` is provider-computed (ADR 0002: we never multiply or sum). */
+export interface TravelerTypePrice {
+  readonly travelerType: TravelerType;
+  readonly count: number;
+  readonly total: Money;
+  readonly perTraveler?: Money;
+  /** Lines for one Traveler of this type (base fare, taxes). */
+  readonly lines?: readonly PriceLine[];
+}
+/** How the provider built an Offer's price. Shown as sent; never checked or recomputed (ADR 0008). */
+export interface PriceBreakdown {
+  readonly travelerTypes?: readonly TravelerTypePrice[];
+  /** Offer-level lines (service fee, discount, excluded taxes), after the Traveler types. */
+  readonly lines?: readonly PriceLine[];
+}
+
+/** One priced, bookable proposal. Base for flight and room offers. */
 export interface Offer {
   readonly id: string;
   /** Total, computed by the provider (ADR 0002: we never sum). */
@@ -127,12 +154,41 @@ export interface Offer {
   readonly availability: Availability;
   /** ISO 8601 instant WITH offset or Z. */
   readonly expiresAt?: string;
-  /** Present when the offer was repriced. */
+  /** Present when the offer was repriced, and only then: a promotional "was" price is not expressible here (ADR 0008). */
   readonly previousPrice?: Money;
+  /** How the provider built `price`. The component shows it; it never checks or recomputes it. */
+  readonly priceBreakdown?: PriceBreakdown;
 }
 export interface FlightOffer extends Offer {
   readonly legs: readonly [Leg, ...Leg[]];
   readonly travelers: readonly Traveler[];
   readonly fareBrand?: FareBrand;
   readonly baggage?: readonly BaggageAllowance[];
+}
+
+export type BoardBasis = 'roomOnly' | 'breakfast' | 'halfBoard' | 'fullBoard' | 'allInclusive';
+export interface CancellationPolicy {
+  readonly refundable: boolean;
+  /** Last moment to cancel for free, in the hotel's Place-local time. Present: the provider states free cancellation until then. Absent on a refundable rate: only "refundable" is known, and fees may apply. */
+  readonly freeUntil?: PlaceLocalTime;
+}
+export interface Room {
+  readonly id: string;
+  /** Provider text, shown as sent. */
+  readonly name: string;
+  /** Provider text, e.g. "1 double bed". */
+  readonly beds?: string;
+  readonly maxOccupancy?: number;
+}
+/** One room with one rate plan (ADR 0008). */
+export interface RoomOffer extends Offer {
+  readonly room: Room;
+  readonly board?: BoardBasis;
+  readonly cancellation?: CancellationPolicy;
+  /** Nights the price covers. */
+  readonly nights?: number;
+  /** Provider-sent; never derived from price / nights. */
+  readonly pricePerNight?: Money;
+  /** A room-type review score, when the provider sends one. */
+  readonly rating?: RatingValue;
 }

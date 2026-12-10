@@ -1,0 +1,234 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './RoomOption.prompt.md?raw';
+import * as Stories from './RoomOption.stories';
+
+<Meta of={Stories} />
+
+# RoomOption
+
+<StatusBadge of={Stories} />
+
+**Level:** Molecule · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** show one hotel room with one rate plan, its price and its state, and let the traveler select it.
+
+## Hypothesis
+
+`<RoomOption>` renders any Normalized `RoomOffer` (board basis, refundable with or without a deadline, non-refundable, per-night and total price, charges outside the total, every availability, repriced and expired) with no provider-specific branch. A repriced, sold-out or expired room has its own designed state, and a change is announced once.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes.
+
+## Problem
+
+- Rate plans differ by board and cancellation rules. Apps render them with their own strings, so "refundable" and "non-refundable" read differently from one screen to the next.
+- A per-night price next to a total for N nights is easy to get wrong when the app divides or multiplies it. The provider sends both.
+- A local tax paid at the hotel, often in another currency, is added to the total by mistake, or hidden.
+- A deadline for free cancellation is the hotel's local time. Shown in the traveler's zone, it is wrong by hours.
+- A room that sells out or reprices while the traveler looks at it changes silently, or is announced twice.
+
+## State of the art
+
+- Booking.com and Expedia show a row per rate plan: room name, beds, occupancy, "Breakfast included", "Free cancellation before 22 Dec" (hotel time), "Non-refundable", "Only 1 left", a per-night price with the total for N nights, and "+ ¥600 taxes and charges".
+- Expedia shows a review score per room type.
+- Board codes follow the usual split: room only, breakfast, half board, full board, all inclusive.
+- One room with a radio group of rate plans was rejected: a keyboard model and a much bigger component. Grouping rates under a room is the consumer's job, or an organism's.
+
+We take the facts from the data model (`RoomOffer`, ADR 0008) and the state from `offerState` in `@travel-ui/core`. The price, the availability and the rating are the `Price`, `AvailabilityBadge` and `Rating` atoms.
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="RoomOption" />
+
+Files added: `RoomOption.tsx`, `RoomOption.css`, the atoms it composes, `Price.tsx`, `AvailabilityBadge.tsx` and `Rating.tsx` (with their CSS, see ADR 0004), and optionally `RoomOption.messages.ts` (reference messages for `fr`, `de`, `ar` and `ja`). It needs nothing else: no carrier logo and no assets. The package name is a working name; see ADR 0004.
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `RoomOption`.
+
+<CopyPrompt prompt={prompt} name="RoomOption" />
+
+## States gallery
+
+### Default
+
+<State of={Stories.Default} />
+
+### Refundable, with a deadline
+
+The free-cancellation deadline is in the hotel's local time (Tokyo here), whatever the zone of the viewer.
+
+<State of={Stories.FreeCancellationUntil} />
+
+### Non-refundable
+
+<State of={Stories.NonRefundable} />
+
+### Refundable, no deadline
+
+Providers send `refundable` for rates that refund minus a fee, so without a stated deadline the card says "Refundable" and never "Free cancellation".
+
+<State of={Stories.RefundableNoDeadline} />
+
+### Room only
+
+<State of={Stories.RoomOnly} />
+
+### All inclusive
+
+<State of={Stories.AllInclusive} />
+
+### Local tax in another currency
+
+The accommodation tax is paid at the hotel in yen. It is shown apart from the euro total and never added to it.
+
+<State of={Stories.LocalTaxOtherCurrency} />
+
+### Limited availability
+
+<State of={Stories.LimitedAvailability} />
+
+### On request
+
+<State of={Stories.OnRequest} />
+
+### Sold out
+
+The button is `aria-disabled`, keeps focus and ignores clicks.
+
+<State of={Stories.SoldOut} />
+
+### Repriced up
+
+<State of={Stories.Repriced} />
+
+### Repriced down
+
+<State of={Stories.RepricedDown} />
+
+### Repriced in another currency
+
+The two prices cannot be ordered, so the notice says only that the price changed.
+
+<State of={Stories.RepricedOtherCurrency} />
+
+### Expired
+
+Expiry is decided against the `now` prop. Without `now`, an offer never shows as expired.
+
+<State of={Stories.Expired} />
+
+### State changes (live)
+
+Use the buttons: the card moves from available to repriced to sold out. The pricing block is the only live region and announces each change once.
+
+<State of={Stories.StateChanges} />
+
+### Selected
+
+<State of={Stories.Selected} />
+
+### No action
+
+Without `onSelectOffer` there is no button.
+
+<State of={Stories.NoAction} />
+
+### Long room name
+
+<State of={Stories.LongRoomName} />
+
+### No rating
+
+<State of={Stories.NoRating} />
+
+### Reduced motion
+
+<State of={Stories.ReducedMotion} />
+
+### Right to left, long translated strings, Japanese, dark
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Japanese} />
+<State of={Stories.Dark} />
+<State of={Stories.SoldOutDark} />
+
+## Data contract
+
+`offer` is a `RoomOffer`: one room with one rate plan. `now` is an ISO 8601 instant with an offset or `Z`, and the app updates it. `onSelectOffer` renders the Select button.
+
+<TypeDef names={['RoomOffer', 'Room', 'CancellationPolicy', 'BoardBasis']} />
+
+Example fixture, the `offer` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="offer" />
+
+```tsx
+<RoomOption offer={roomOffer} now={nowIso} onSelectOffer={(offer) => addToCart(offer)} selected={selectedId === roomOffer.id} />
+```
+
+- State: from `offerState` in core. Sold out beats expired, and expired beats repriced.
+- Reprice: the notice says the price went up or down when both prices are in one currency, and only that it changed otherwise. `previousPrice` means repricing, not a promotion.
+- Per night and total: `pricePerNight` and `nights` are shown as sent. Nothing is divided or multiplied. No `pricePerNight` means no per-night line.
+- Charges outside the total: the Offer-level `priceBreakdown.lines` marked `excludedFromTotal`, each shown as sent, in its own currency.
+- Cancellation: `refundable: false` shows "Non-refundable". `refundable: true` with `freeUntil` shows "Free cancellation until" and the deadline in the hotel's local time, and without it only "Refundable": the data does not say the refund is free. Penalty schedules are not in the model.
+
+## Accessibility
+
+### Keyboard
+
+Tab reaches the Select button. Enter and Space press it (native button). When the offer is sold out or expired the button is still focusable, and does nothing.
+
+### Screen readers
+
+- The root is an `<article>` with no name. Add `aria-labelledby` if you want one, and own the heading level.
+- The pricing block (the repriced notice, the price and the availability badge) is the only live region: `role="status"`, polite and atomic. It is always rendered, so it exists before any change. There is no hidden copy of its text, so browse mode reads it once.
+- A re-render with the same offer and `now` changes nothing in it, so nothing is announced. The initial content is not announced either.
+- The static labels (per night, total, charges not included) and the Select button are outside the region, so they are not re-read on every change.
+- A state is never colour alone: the notice, the badge or the "Expired" text carries it. The stripe is decorative.
+- The button uses `aria-disabled`, not `disabled`, so focus stays on it when the state flips. `selected` maps to `aria-pressed`. It has `aria-describedby` pointing at the pricing block, so a list of Select buttons is told apart by price and state, and a disabled one says why.
+- An expired room hides its availability badge: the price says "Expired" and nothing says it can still be booked.
+- In forced-colors mode the selected card gets a `Highlight` border and an `aria-disabled` button `GrayText`.
+
+### Known limits
+
+- The tests prove the DOM of the live region. VoiceOver and NVDA runs have not been done: that is a human step.
+- Switching `locale` re-announces the region.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives money (`Intl.NumberFormat` through `formatMoney`), the cancellation deadline (`Intl.DateTimeFormat` through `formatPlaceLocalTime`) and plurals (`Intl.PluralRules`). An invalid tag falls back to `en`.
+- `messages` has the keys of `Price` (`unavailable`, `previous`, `expired`), `AvailabilityBadge` (`available`, `limited`, `limitedUnknown`, `onRequest`, `soldOut`) and `Rating` (`value`, `reviews`), plus `roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive`, `refundable`, `freeCancellationUntil` (placeholder `date`), `nonRefundable`, `sleeps` (plural), `nights` (plural), `perNight` (placeholder `price`), `extraCharge` (placeholders `price` and `label`), `priceUp`, `priceDown`, `priceChanged` and `select`. Each sentence with variables is one template, so a translation can reorder it. `priceUp`, `priceDown`, `priceChanged` and `select` mean the same, and read the same in each locale, in `OfferCard`.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `RoomOption.messages.ts` (`roomOptionLocales`). Arabic has all six plural categories for `sleeps` and `nights`; Japanese has `other` only.
+- Layout uses logical properties and the same DOM in `rtl`. The state stripe sits on the inline-start side.
+- Room name, beds and charge labels are provider text, shown as sent and never translated.
+
+## Customization
+
+Tokens read: `--tui-color-text`, `--tui-color-muted`, `--tui-color-border`, `--tui-color-surface`, `--tui-color-surface-raised`, `--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-positive`, `--tui-color-negative`, `--tui-color-warning`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-radius-md`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-space-5`, `--tui-font-size-sm`, `--tui-font-size-xl`, `--tui-font-weight-semibold`, `--tui-target-min`, `--tui-focus-ring-width`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-scale-pressed`, `--tui-motion-spatial-default`, `--tui-motion-spatial-fast`, `--tui-motion-effects-default`, `--tui-motion-effects-fast`. Pass `className` to add your own class to the root `<article>`; every other `<article>` attribute is forwarded. Motion is CSS transitions on `data-state`, `data-reprice` and `data-selected`, so nothing animates on first render, and reduced motion needs no code here.
+
+**Do:** pass `now` and update it if you want expired rooms to look expired, and pass `onSelectOffer` for a Select button.
+**Don't:** add your own `role="status"` or `aria-live` around the card, divide the price by the nights yourself, or add a tax paid at the hotel to the total.
+
+## Limits
+
+- One `RoomOption` is one room with one rate plan. Grouping rate plans under a room is the consumer's job.
+- A refund schedule with penalties (50% after a date) is not in the data model.
+- Without `now`, an offer never shows as expired. There is no timer and no countdown.
+- A promotional "was" price cannot be shown: `previousPrice` means repricing only.
+- Occupancy is a number: no adults and children split.
+- Provider texts (room name, beds, charge labels) are not translated.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
+
+## Conclusion
+
+Hypothesis accepted. Any `RoomOffer` renders with no provider branch, each state is designed and animated by transitions, and a change is announced once by a single live region. Known limits: no refund schedules, no rate grouping, no promotional price, speech not tested, messages pending native review.

@@ -133,18 +133,20 @@ export const SystemScheme = meta.story({
   },
 });
 
-// EK is reserved for this story: no other story may render it in the dark scheme, or the file would be cached.
+// QF is reserved for this story: no fixture or other story may render it, or its dark file would already be cached.
+const reserved = { iataCode: 'QF', name: 'Qantas' };
+
 export const NoDoubleFetch = meta.story({
-  args: { carrier: carriers.ek },
+  args: { carrier: reserved },
   globals: { scheme: 'light' },
   play: async ({ canvasElement }) => {
-    await expectLoaded(light(canvasElement), 'EK.svg');
+    await expectLoaded(light(canvasElement), 'QF.svg');
     await new Promise((resolve) => requestAnimationFrame(resolve));
     const hidden = dark(canvasElement);
-    await expect(hidden.src.endsWith('carriers/EK-dark.svg')).toBe(true);
+    await expect(hidden.src.endsWith('carriers/QF-dark.svg')).toBe(true);
     await expect(performance.getEntriesByName(hidden.src)).toHaveLength(0);
     await expect(hidden.naturalWidth).toBe(0);
-    await expectOneName(canvasElement, 'Emirates');
+    await expectOneName(canvasElement, 'Qantas');
   },
 });
 
