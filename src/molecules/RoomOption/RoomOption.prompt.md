@@ -56,7 +56,7 @@ Pass the provider's own numbers: never compute `pricePerNight` from `price` and 
 
 ## Messages
 
-Keys of `Price` (`unavailable`, `previous`, `expired`), `AvailabilityBadge` (`available`, `limited` (plural), `limitedUnknown`, `onRequest`, `soldOut`) and `Rating` (`value`, `reviews` (plural)), plus: `roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive`, `freeCancellation`, `freeCancellationUntil` (`{date}`), `nonRefundable`, `sleeps` (plural), `nights` (plural), `perNight` (`{price}`), `notIncluded` (`{price}`, `{label}`), `priceUp`, `priceDown`, `priceChanged`, `select`. English defaults are in `RoomOption.tsx`.
+Keys of `Price` (`unavailable`, `previous`, `expired`), `AvailabilityBadge` (`available`, `limited` (plural), `limitedUnknown`, `onRequest`, `soldOut`) and `Rating` (`value`, `reviews` (plural)), plus: `roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive`, `freeCancellation`, `freeCancellationUntil` (`{date}`), `nonRefundable`, `sleeps` (plural), `nights` (plural), `perNight` (`{price}`), `extraCharge` (`{price}`, `{label}`), `priceUp`, `priceDown`, `priceChanged`, `select`. English defaults are in `RoomOption.tsx`.
 
 ## Tokens
 

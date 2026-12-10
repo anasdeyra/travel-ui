@@ -1,5 +1,5 @@
 /* Landing composition (site code). Colours, spacing and type come only from --tui-* tokens; logical properties keep
-   it correct in RTL. It adds no motion of its own: the atoms animate through their own token transitions. */
+   it correct in RTL. It adds no motion of its own: the OfferCard animates through their own token transitions. */
 
 .tui-landing-preview {
   display: grid;
@@ -14,55 +14,6 @@
   margin: 0;
   color: var(--tui-color-muted);
   font-size: var(--tui-font-size-sm);
-}
-
-.tui-landing-offer {
-  display: grid;
-  gap: var(--tui-space-3);
-  padding: var(--tui-space-4);
-  border: 1px solid var(--tui-color-border);
-  border-radius: var(--tui-radius-lg);
-  background: var(--tui-color-surface-raised);
-  box-shadow: var(--tui-elevation-1);
-}
-
-.tui-landing-offer__route {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--tui-space-3);
-}
-
-.tui-landing-offer__end,
-.tui-landing-offer__trip {
-  display: grid;
-  gap: var(--tui-space-1);
-  min-inline-size: 0;
-}
-
-.tui-landing-offer__trip {
-  color: var(--tui-color-muted);
-  font-size: var(--tui-font-size-sm);
-  text-align: center;
-}
-
-.tui-landing-offer__code {
-  font-size: var(--tui-font-size-xl);
-  font-weight: var(--tui-font-weight-semibold);
-}
-
-.tui-landing-offer__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--tui-space-3);
-}
-
-.tui-landing-offer__price {
-  font-size: var(--tui-font-size-xl);
-  font-weight: var(--tui-font-weight-semibold);
 }
 
 .tui-landing-reprice {

@@ -1,6 +1,6 @@
 // Reference messages for RoomOption. Drafted by an agent: native review pending (see RoomOption.mdx, Limits).
 // Opt-in module: not exported from src/index.ts (NFR-1). `satisfies` makes a missing key fail typecheck.
-// `priceUp`, `priceDown`, `priceChanged`, `select` and `notIncluded` keep one meaning across OfferCard, RoomOption and PriceBreakdown.
+// `priceUp`, `priceDown`, `priceChanged` and `select` keep one meaning (and one English default) across OfferCard and RoomOption.
 import { availabilityBadgeLocales } from '../../atoms/AvailabilityBadge/AvailabilityBadge.messages';
 import { priceLocales } from '../../atoms/Price/Price.messages';
 import { ratingLocales } from '../../atoms/Rating/Rating.messages';
@@ -21,7 +21,7 @@ const own = {
     sleeps: { one: '{count} personne', other: '{count} personnes' },
     nights: { one: 'Total pour {count} nuit', other: 'Total pour {count} nuits' },
     perNight: '{price} par nuit',
-    notIncluded: '+ {price} {label} non inclus',
+    extraCharge: '+ {price} {label} non inclus',
     priceUp: 'Le prix a augmenté',
     priceDown: 'Le prix a baissé',
     priceChanged: 'Le prix a changé',
@@ -39,7 +39,7 @@ const own = {
     sleeps: { one: 'Für {count} Person', other: 'Für {count} Personen' },
     nights: { one: 'Gesamt für {count} Nacht', other: 'Gesamt für {count} Nächte' },
     perNight: '{price} pro Nacht',
-    notIncluded: '+ {price} {label} nicht enthalten',
+    extraCharge: '+ {price} {label} nicht enthalten',
     priceUp: 'Der Preis ist gestiegen',
     priceDown: 'Der Preis ist gesunken',
     priceChanged: 'Der Preis hat sich geändert',
@@ -71,7 +71,7 @@ const own = {
       other: 'الإجمالي لـ {count} ليلة',
     },
     perNight: '{price} لليلة',
-    notIncluded: '+ {price} {label} غير مشمول',
+    extraCharge: '+ {price} {label} غير مشمول',
     priceUp: 'ارتفع السعر',
     priceDown: 'انخفض السعر',
     priceChanged: 'تغير السعر',
@@ -89,7 +89,7 @@ const own = {
     sleeps: { other: '定員{count}名' },
     nights: { other: '{count}泊の合計' },
     perNight: '1泊あたり{price}',
-    notIncluded: '+ {price} {label}（含まれません）',
+    extraCharge: '+ {price} {label}（含まれません）',
     priceUp: '料金が上がりました',
     priceDown: '料金が下がりました',
     priceChanged: '料金が変わりました',

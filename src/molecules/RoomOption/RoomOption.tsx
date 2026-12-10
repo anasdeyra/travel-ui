@@ -30,7 +30,7 @@ export type RoomOptionMessages = PriceMessages &
     /** Placeholder: `{price}`, the per-night price. */
     perNight: string;
     /** A charge outside the total. Placeholders: `{price}`, `{label}` (the provider's text, may be empty). */
-    notIncluded: string;
+    extraCharge: string;
     /** Same text in OfferCard, RoomOption and PriceBreakdown. */
     priceUp: string;
     priceDown: string;
@@ -60,7 +60,7 @@ export const roomOptionDefaultMessages: Omit<RoomOptionMessages, keyof PriceMess
   sleeps: { one: 'Sleeps {count}', other: 'Sleeps {count}' },
   nights: { one: 'Total for {count} night', other: 'Total for {count} nights' },
   perNight: '{price} per night',
-  notIncluded: '+ {price} {label} not included',
+  extraCharge: '+ {price} {label} not included',
   priceUp: 'Price went up',
   priceDown: 'Price went down',
   priceChanged: 'Price changed',
@@ -115,7 +115,7 @@ export function RoomOption({ offer, now, onSelectOffer, selected, locale = DEFAU
         {offer.nights !== undefined ? <p className="tui-room-option__note">{formatPlural(m.nights, offer.nights, locale)}</p> : null}
         {excluded.map((line, i) => (
           <p key={i} className="tui-room-option__note">
-            {formatMessage(m.notIncluded, { price: formatMoney(line.amount, locale) ?? line.amount.amount, label: line.label ?? '' }, locale).replace(/ {2,}/g, ' ')}
+            {formatMessage(m.extraCharge, { price: formatMoney(line.amount, locale) ?? line.amount.amount, label: line.label ?? '' }, locale).replace(/ {2,}/g, ' ')}
           </p>
         ))}
         {onSelectOffer ? (

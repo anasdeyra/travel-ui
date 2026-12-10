@@ -176,6 +176,46 @@ Built now, with 9 real components to test it on, so molecules and organisms land
 
 **Exit:** expired, repriced and sold-out Offers each have a designed, animated state; repricing is announced through a polite live region (FR-A3).
 
+**Status (2026-12-10): built, pending merge and human steps.** Decisions are in [ADR 0008](./adr/0008-commerce-molecules.md). The four molecules are registered (exports, size budgets, inventory, docs landing, audit, `llms.txt`). The landing page shows the real `OfferCard` repricing through its own live region.
+
+**Checkpoint (molecules):** Size = `npx size-limit --json`, one molecule alone with its composed atoms and core bundled. Budget 5 kB, 7.5 kB for OfferCard (it composes LegSummary).
+
+| Molecule | Size | Axe light | Axe dark | Contrast | Spoken names | Consistency | Chromatic baseline approved | Native review fr/de/ar/ja | Status |
+|----------|------|-----------|----------|----------|--------------|-------------|-----------------------------|---------------------------|--------|
+| PriceBreakdown | 2.24 kB | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| TravelerRow | 1.25 kB | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| RoomOption | 3.89 kB | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| OfferCard | 6994 B (limit 7.5 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+
+**Known limits:**
+
+- `OfferCard` has 506 B of headroom under 7.5 kB. Any growth needs a size review first.
+- No countdown or timer: `expired` follows the consumer's `now`.
+- `previousPrice` means repricing only; a promotional was-price cannot be shown.
+- Translations are pending native review, as for the atoms and Sprint 5.
+
+**Exit checklist:**
+
+- [x] OfferCard `SoldOut`, `Expired`, `RepricedUp` and `RepricedDown` each have a designed state and a transition on change only. Spring and reduced-motion feel needs a human look, see step 4.
+- [x] `StateChanges` proves the reprice announcement: one `role="status"` per card, the new text once, no mutation on an identical re-render, focus kept on the `aria-disabled` button.
+- [x] RoomOption has the same three states and the same region.
+- [x] Breakdown fixtures add up (BigInt test); no component adds, multiplies or rounds Money.
+- [x] RTL, LongTranslatedStrings, Japanese and Dark stories for all four; fr, de, ar, ja sets.
+- [x] A message key shared by several components has one English default (`consistency.test.ts`).
+- [x] `npm run checkpoint` green, budgets met.
+- [x] `npm run build-storybook && npm run audit:site` green; `repriced` and `free cancellation` searches resolve.
+- [x] ADR 0008, glossary, SRD and CONTRIBUTING amendments.
+- [x] Landing shows a real OfferCard repricing with one live region (FR-D2).
+- [ ] All four pages flip to Accepted. Needs Chromatic baseline approval.
+
+**Human steps (the agent cannot do these):**
+
+1. Merge the Sprint 6 PR to `main` and check the live site.
+2. Chromatic, as in Sprint 3: approve the new baselines, including the `StateChanges` final frames, then flip each status.
+3. VoiceOver (Safari) and NVDA (Firefox) on OfferCard `StateChanges`: is a reprice spoken once, politely, with the new price? Is sold out spoken? Does focus survive?
+4. Judge the state stripe and notice motion by eye, including reduced motion (FR-M3).
+5. Optional: native review of the new messages. Watch `priceUp` and `priceDown` (traveler-facing claims) and the ja name order.
+
 ## Sprint 7: Registry CLI (L)
 
 Moved after the molecules so the component dependency graph is real. Implements the CLI in the existing `packages/cli` stub, following [CLI.md](./CLI.md): `add`, `diff`, `update`, install-directory choice, per-component dependency metadata (FR-C4), no silent overwrite of consumer edits (PRD §6.1).

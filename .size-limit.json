@@ -160,5 +160,53 @@
       "react-dom",
       "react/jsx-runtime"
     ]
+  },
+  {
+    "name": "PriceBreakdown molecule alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ PriceBreakdown }",
+    "limit": "5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "TravelerRow molecule alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ TravelerRow }",
+    "limit": "5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "RoomOption molecule alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ RoomOption }",
+    "limit": "5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "OfferCard molecule alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ OfferCard }",
+    "limit": "7.5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
   }
 ]

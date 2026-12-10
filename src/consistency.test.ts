@@ -158,6 +158,24 @@ describe('components are discovered', () => {
     expect(budgetOf('Price', 'Atom')).toBe(BUDGET.Atom);
   });
 
+  it('a message key used by several components has the same English default in each', () => {
+    // Defaults are the `key: 'text'` or `key: { one: ..., other: ... }` lines of a component source, read for its own message keys.
+    const defaults = new Map<string, Map<string, string[]>>();
+    for (const c of components) {
+      const keys = new Set(messageKeys(c.name));
+      for (const line of read(`src/${c.dir}/${c.name}/${c.name}.tsx`).split('\n')) {
+        const m = /^\s+(\w+): ('(?:[^'\\]|\\.)*'|\{ one: .* \}),?$/.exec(line);
+        if (!m || !keys.has(m[1]!)) continue;
+        const byText = defaults.get(m[1]!) ?? new Map<string, string[]>();
+        byText.set(m[2]!, [...(byText.get(m[2]!) ?? []), c.name]);
+        defaults.set(m[1]!, byText);
+      }
+    }
+    const conflicts = [...defaults].filter(([, byText]) => byText.size > 1).map(([key, byText]) => `${key}: ${JSON.stringify([...byText])}`);
+    expect(conflicts).toEqual([]);
+    for (const key of ['priceUp', 'priceDown', 'priceChanged', 'select']) expect(defaults.get(key)?.size, key).toBe(1);
+  });
+
   it('Install check: a longer file name does not satisfy a shorter one', () => {
     expect(namesFile('Copy `Segment.tsx` and `ConnectionInfo.tsx`.', 'Segment')).toBe(true);
     expect(namesFile('Copy `XSegment.tsx`.', 'Segment')).toBe(false);
