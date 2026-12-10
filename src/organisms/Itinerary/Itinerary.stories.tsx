@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react';
+import type { ComponentProps, ReactElement } from 'react';
 import { expect, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
@@ -152,27 +152,32 @@ export const Loading = meta.story({
 });
 
 /** The placeholder and a one-Leg, one-Traveler Itinerary take the same height (≤ 1 px apart) at the given width. */
-const twins = (width: string) =>
-  meta.story({
-    args: { offer: itineraries.oneLeg },
-    render: (args) => (
-      <div style={{ display: 'grid', gap: 'var(--tui-space-4)', inlineSize: width }}>
-        <div id="loading-twin">
-          <Itinerary {...args} loading offer={undefined} />
-        </div>
-        <div id="loaded-twin">
-          <Itinerary {...args} />
-        </div>
-      </div>
-    ),
-    play: async ({ canvasElement }) => {
-      const height = (id: string) => canvasElement.querySelector<HTMLElement>(`#${id}`)!.getBoundingClientRect().height;
-      await expect(Math.abs(height('loading-twin') - height('loaded-twin'))).toBeLessThanOrEqual(1);
-    },
-  });
+const twinRender = (width: string) => (args: ComponentProps<typeof Itinerary>) => (
+  <div style={{ display: 'grid', gap: 'var(--tui-space-4)', inlineSize: width }}>
+    <div id="loading-twin">
+      <Itinerary {...args} loading offer={undefined} />
+    </div>
+    <div id="loaded-twin">
+      <Itinerary {...args} />
+    </div>
+  </div>
+);
+const twinPlay = async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  const height = (id: string) => canvasElement.querySelector<HTMLElement>(`#${id}`)!.getBoundingClientRect().height;
+  await expect(Math.abs(height('loading-twin') - height('loaded-twin'))).toBeLessThanOrEqual(1);
+};
 
-export const LoadingToLoaded = twins('min(100%, 375px)');
-export const LoadingToLoadedTablet = twins('min(100%, 768px)');
+// The static indexer only sees `meta.story(...)` written in place, so each twin spells it out.
+export const LoadingToLoaded = meta.story({
+  args: { offer: itineraries.oneLeg },
+  render: twinRender('min(100%, 375px)'),
+  play: twinPlay,
+});
+export const LoadingToLoadedTablet = meta.story({
+  args: { offer: itineraries.oneLeg },
+  render: twinRender('min(100%, 768px)'),
+  play: twinPlay,
+});
 
 export const RTL = meta.story({
   decorators: [phone],
