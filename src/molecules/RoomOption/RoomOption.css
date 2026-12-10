@@ -17,17 +17,19 @@
     border-color: var(--tui-color-accent);
   }
 
-  /* State stripe: decorative. The notice, the badge or the "Expired" text carries the meaning. */
+  /* ADR 0008 §13: the state stripe. Transform-only, logical inset (right side in rtl), decorative: the notice, the
+     badge or the "Expired" text carries the meaning. Transitions on data-state never fire on first render. */
   .tui-room-option::before {
     content: '';
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
     inline-size: var(--tui-space-1);
-    border-start-start-radius: var(--tui-radius-md);
-    border-end-start-radius: var(--tui-radius-md);
-    background: var(--tui-color-muted);
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
+    background-color: var(--tui-color-muted);
     scale: 1 0;
+    pointer-events: none;
     transition:
       scale var(--tui-motion-spatial-default),
       background-color var(--tui-motion-effects-default);
@@ -38,15 +40,15 @@
   }
 
   .tui-room-option[data-state='repriced'][data-reprice='up']::before {
-    background: var(--tui-color-warning);
+    background-color: var(--tui-color-warning);
   }
 
   .tui-room-option[data-state='repriced'][data-reprice='down']::before {
-    background: var(--tui-color-positive);
+    background-color: var(--tui-color-positive);
   }
 
   .tui-room-option[data-state='soldOut']::before {
-    background: var(--tui-color-negative);
+    background-color: var(--tui-color-negative);
   }
 
   .tui-room-option__details {
@@ -124,6 +126,7 @@
   }
 
   .tui-room-option .tui-price__value {
+    font-size: var(--tui-font-size-xl);
     transition: color var(--tui-motion-effects-default);
   }
 
@@ -143,14 +146,16 @@
     overflow-wrap: anywhere;
   }
 
+  /* FR-M2: a state layer for hover and press (inset shadow, so it sits over the accent fill) and a spring press.
+     Same block as OfferCard (ADR 0008 §13). */
   .tui-room-option__select {
     margin-block-start: var(--tui-space-2);
     min-block-size: var(--tui-target-min);
     padding-block: var(--tui-space-2);
     padding-inline: var(--tui-space-4);
     border: 1px solid transparent;
-    border-radius: var(--tui-radius-sm);
-    background: var(--tui-color-accent);
+    border-radius: var(--tui-radius-md);
+    background-color: var(--tui-color-accent);
     color: var(--tui-color-accent-contrast);
     font: inherit;
     font-weight: var(--tui-font-weight-semibold);
@@ -158,7 +163,7 @@
     transition:
       background-color var(--tui-motion-effects-default),
       color var(--tui-motion-effects-default),
-      border-color var(--tui-motion-effects-default),
+      box-shadow var(--tui-motion-effects-fast),
       scale var(--tui-motion-spatial-fast);
   }
 
@@ -167,14 +172,33 @@
     outline-offset: var(--tui-focus-ring-offset);
   }
 
-  .tui-room-option__select:active:not([aria-disabled='true']) {
+  @media (hover: hover) {
+    .tui-room-option__select:not([aria-disabled='true']):hover {
+      box-shadow: inset 0 0 0 100vmax var(--tui-color-state-hover);
+    }
+  }
+
+  .tui-room-option__select:not([aria-disabled='true']):active {
+    box-shadow: inset 0 0 0 100vmax var(--tui-color-state-pressed);
     scale: var(--tui-scale-pressed);
   }
 
   .tui-room-option__select[aria-disabled='true'] {
-    background: var(--tui-color-surface);
-    border-color: var(--tui-color-border);
+    background-color: var(--tui-color-border);
     color: var(--tui-color-muted);
     cursor: not-allowed;
+  }
+
+  /* Forced colors replace backgrounds and borders: keep the selected and aria-disabled states visible. */
+  @media (forced-colors: active) {
+    .tui-room-option[data-selected] {
+      border-color: Highlight;
+      border-width: 2px;
+    }
+
+    .tui-room-option__select[aria-disabled='true'] {
+      border-color: GrayText;
+      color: GrayText;
+    }
   }
 }

@@ -190,4 +190,17 @@
     color: var(--tui-color-muted);
     cursor: not-allowed;
   }
+
+  /* Forced colors replace backgrounds and borders: keep the selected and aria-disabled states visible. */
+  @media (forced-colors: active) {
+    .tui-offer-card[data-selected] {
+      border-color: Highlight;
+      border-width: 2px;
+    }
+
+    .tui-offer-card__select[aria-disabled='true'] {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
 }

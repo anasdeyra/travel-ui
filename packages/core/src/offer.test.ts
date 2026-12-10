@@ -100,6 +100,11 @@ describe('isOpenJaw', () => {
     expect(isOpenJaw([leg('CDG', 'NRT'), leg('NRT', 'ORY')])).toBe(true);
   });
 
+  it('two Legs that share no end are multi-city, not open-jaw', () => {
+    expect(isOpenJaw([leg('CDG', 'JFK'), leg('LAX', 'SFO')])).toBe(false);
+    expect(isOpenJaw([leg('CDG', 'NRT'), leg('KIX', 'ORY')])).toBe(false);
+  });
+
   it('codes compare trimmed and case-insensitive', () => {
     expect(isOpenJaw([leg('CDG', 'NRT'), leg(' nrt ', 'cdg')])).toBe(false);
   });

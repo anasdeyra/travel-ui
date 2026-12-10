@@ -44,7 +44,7 @@ Show the `priceBreakdown` of an `Offer` exactly as the provider computed it: one
 ## States to handle
 
 - No `priceBreakdown`: a static total row, no disclosure.
-- Several Travelers of one type: "2 adults", with "{price} each" when the provider sent `perTraveler`. The total of the type is the provider's.
+- Several Travelers of one type: "2 adults", with "{price} each" when the provider sent `perTraveler`. The total of the type is the provider's. Its lines are for one Traveler and read "{label} per traveler" (`perTravelerLine`), also when listed apart as not included.
 - Discount: a signed negative amount, with the label "Discount" unless the provider sent one.
 - A charge outside the total (`excludedFromTotal`), possibly in another currency: listed apart and never added to anything.
 - An invalid amount: the `Price` "unavailable" text on that line. It never throws.
@@ -53,7 +53,7 @@ Show the `priceBreakdown` of an `Offer` exactly as the provider computed it: one
 
 ## Messages
 
-Pass the whole set, in the same locale as `locale`. Keys: `unavailable`, `previous`, `expired` (Price), `total`, `priceDetails`, `perTraveler`, `baseFare`, `taxes`, `fees`, `discount`, `notIncluded`, and the plurals `adultCount`, `childCount`, `infantCount`. English defaults: `Total`, `Price details`, `{price} each`, `Base fare`, `Taxes`, `Fees`, `Discount`, `Not included in the total`, `{count} adult(s)`, `{count} child` or `children`, `{count} infant(s)`. Provider line labels are shown as sent and never translated. Use the `priceBreakdownLocales` export of `PriceBreakdown.messages.ts` for `fr`, `de`, `ar` and `ja`.
+Pass the whole set, in the same locale as `locale`. Keys: `unavailable`, `previous`, `expired` (Price), `total`, `priceDetails`, `perTraveler`, `perTravelerLine`, `baseFare`, `taxes`, `fees`, `discount`, `notIncluded`, and the plurals `adultCount`, `childCount`, `infantCount`. English defaults: `Total`, `Price details`, `{price} each`, `{label} per traveler`, `Base fare`, `Taxes`, `Fees`, `Discount`, `Not included in the total`, `{count} adult(s)`, `{count} child` or `children`, `{count} infant(s)`. Provider line labels are shown as sent and never translated. Use the `priceBreakdownLocales` export of `PriceBreakdown.messages.ts` for `fr`, `de`, `ar` and `ja`.
 
 ## Tokens
 

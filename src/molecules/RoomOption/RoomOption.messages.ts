@@ -1,6 +1,6 @@
 // Reference messages for RoomOption. Drafted by an agent: native review pending (see RoomOption.mdx, Limits).
 // Opt-in module: not exported from src/index.ts (NFR-1). `satisfies` makes a missing key fail typecheck.
-// `priceUp`, `priceDown`, `priceChanged` and `select` keep one meaning (and one English default) across OfferCard and RoomOption.
+// `priceUp`, `priceDown`, `priceChanged` and `select` have the same text, per locale, as in OfferCard (checked in consistency.test.ts).
 import { availabilityBadgeLocales } from '../../atoms/AvailabilityBadge/AvailabilityBadge.messages';
 import { priceLocales } from '../../atoms/Price/Price.messages';
 import { ratingLocales } from '../../atoms/Rating/Rating.messages';
@@ -15,7 +15,7 @@ const own = {
     halfBoard: 'Demi-pension',
     fullBoard: 'Pension complète',
     allInclusive: 'Tout compris',
-    freeCancellation: 'Annulation gratuite',
+    refundable: 'Remboursable',
     freeCancellationUntil: 'Annulation gratuite jusqu’au {date}',
     nonRefundable: 'Non remboursable',
     sleeps: { one: '{count} personne', other: '{count} personnes' },
@@ -33,7 +33,7 @@ const own = {
     halfBoard: 'Halbpension',
     fullBoard: 'Vollpension',
     allInclusive: 'All inclusive',
-    freeCancellation: 'Kostenlose Stornierung',
+    refundable: 'Erstattungsfähig',
     freeCancellationUntil: 'Kostenlose Stornierung bis {date}',
     nonRefundable: 'Nicht erstattungsfähig',
     sleeps: { one: 'Für {count} Person', other: 'Für {count} Personen' },
@@ -51,7 +51,7 @@ const own = {
     halfBoard: 'إقامة بنصف إعاشة',
     fullBoard: 'إقامة بإعاشة كاملة',
     allInclusive: 'شامل كل شيء',
-    freeCancellation: 'إلغاء مجاني',
+    refundable: 'قابل للاسترداد',
     freeCancellationUntil: 'إلغاء مجاني حتى {date}',
     nonRefundable: 'غير قابل للاسترداد',
     sleeps: {
@@ -74,7 +74,7 @@ const own = {
     extraCharge: '+ {price} {label} غير مشمول',
     priceUp: 'ارتفع السعر',
     priceDown: 'انخفض السعر',
-    priceChanged: 'تغير السعر',
+    priceChanged: 'تغيّر السعر',
     select: 'اختيار',
   },
   ja: {
@@ -83,16 +83,16 @@ const own = {
     halfBoard: '2食付き',
     fullBoard: '3食付き',
     allInclusive: 'オールインクルーシブ',
-    freeCancellation: '無料キャンセル',
+    refundable: '返金可',
     freeCancellationUntil: '{date}まで無料キャンセル',
     nonRefundable: '返金不可',
     sleeps: { other: '定員{count}名' },
     nights: { other: '{count}泊の合計' },
     perNight: '1泊あたり{price}',
     extraCharge: '+ {price} {label}（含まれません）',
-    priceUp: '料金が上がりました',
-    priceDown: '料金が下がりました',
-    priceChanged: '料金が変わりました',
+    priceUp: '価格が上がりました',
+    priceDown: '価格が下がりました',
+    priceChanged: '価格が変更されました',
     select: '選択',
   },
 } satisfies Record<'fr' | 'de' | 'ar' | 'ja', Own>;

@@ -176,6 +176,32 @@ describe('components are discovered', () => {
     for (const key of ['priceUp', 'priceDown', 'priceChanged', 'select']) expect(defaults.get(key)?.size, key).toBe(1);
   });
 
+  it('a message key shared by several locale sets has the same text in each, in every locale', async () => {
+    // ADR 0008: a shared key keeps one meaning. Every `*Locales` export of every `*.messages.ts` is compared, per locale.
+    const files = components.flatMap((c) => {
+      const f = path.join(root, 'src', c.dir, c.name, `${c.name}.messages.ts`);
+      return existsSync(f) ? [{ name: c.name, file: f }] : [];
+    });
+    const seen = new Map<string, Map<string, string[]>>();
+    for (const { name, file } of files) {
+      const mod = (await import(file)) as Record<string, Record<string, Record<string, unknown>>>;
+      for (const set of Object.values(mod)) {
+        for (const [locale, messages] of Object.entries(set)) {
+          for (const [key, value] of Object.entries(messages)) {
+            const id = `${locale}.${key}`;
+            const byText = seen.get(id) ?? new Map<string, string[]>();
+            const text = JSON.stringify(value);
+            byText.set(text, [...(byText.get(text) ?? []), name]);
+            seen.set(id, byText);
+          }
+        }
+      }
+    }
+    const conflicts = [...seen].filter(([, byText]) => byText.size > 1).map(([id, byText]) => `${id}: ${JSON.stringify([...byText])}`);
+    expect(conflicts).toEqual([]);
+    for (const locale of LOCALES) for (const key of ['priceUp', 'priceDown', 'priceChanged', 'select']) expect(seen.get(`${locale}.${key}`)?.size, `${locale}.${key}`).toBe(1);
+  });
+
   it('Install check: a longer file name does not satisfy a shorter one', () => {
     expect(namesFile('Copy `Segment.tsx` and `ConnectionInfo.tsx`.', 'Segment')).toBe(true);
     expect(namesFile('Copy `XSegment.tsx`.', 'Segment')).toBe(false);

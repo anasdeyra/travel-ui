@@ -67,6 +67,12 @@ Paste this prompt into an AI coding agent to install and use `PriceBreakdown`.
 
 <State of={Stories.MultipleTravelersOfOneType} />
 
+### Lines for one Traveler
+
+When a type has several Travelers, its lines are for one of them, so each label reads "per traveler". A per-Traveler charge outside the total, listed apart, keeps that wording: a city tax per adult is not read as one charge for the party.
+
+<State of={Stories.PerTravelerLines} />
+
 ### Three-decimal currency
 
 <State of={Stories.ThreeDecimalCurrency} />
@@ -120,7 +126,7 @@ Example fixture, the `offer` prop of the `Default` story:
 ```
 
 - Order: each Traveler type with its lines, then the Offer's included lines, then the total, then the lines marked `excludedFromTotal` (from the types and from the Offer) under their own heading.
-- A line's label is `line.label` as the provider sent it, else the message for its `kind` (`baseFare`, `taxes`, `fees`, `discount`).
+- A line's label is `line.label` as the provider sent it, else the message for its `kind` (`baseFare`, `taxes`, `fees`, `discount`). Under a Traveler type with `count` above 1, the label goes into `perTravelerLine` (`{label} per traveler`), also for a per-Traveler line listed apart as not included. The component does not multiply the amount by the count.
 - A discount is a negative `amount`; the sign comes from `formatMoney`.
 - Without `priceBreakdown` the component renders a static total row.
 
@@ -151,7 +157,7 @@ The panel has no interactive content, so Tab moves on.
 ## Localisation
 
 - `locale` (BCP 47, default `en`) drives every amount (`Intl.NumberFormat` through `formatMoney`: currency symbol, grouping, minor units and the sign) and the plurals of the Traveler counts (`Intl.PluralRules`). An invalid tag falls back to `en`.
-- `messages` is one flat set: `unavailable`, `previous`, `expired` (Price), `total`, `priceDetails`, `perTraveler`, `baseFare`, `taxes`, `fees`, `discount`, `notIncluded`, `adultCount`, `childCount` and `infantCount` (plurals; Arabic uses zero, one, two, few, many and other). Defaults (`en`): `Total`, `Price details`, `{price} each`, `Base fare`, `Taxes`, `Fees`, `Discount`, `Not included in the total`.
+- `messages` is one flat set: `unavailable`, `previous`, `expired` (Price), `total`, `priceDetails`, `perTraveler`, `perTravelerLine`, `baseFare`, `taxes`, `fees`, `discount`, `notIncluded`, `adultCount`, `childCount` and `infantCount` (plurals; Arabic uses zero, one, two, few, many and other). Defaults (`en`): `Total`, `Price details`, `{price} each`, `Base fare`, `Taxes`, `Fees`, `Discount`, `Not included in the total`.
 - Reference messages for `fr`, `de`, `ar` and `ja` are in `PriceBreakdown.messages.ts` (`priceBreakdownLocales`), built from the `Price` set.
 - Layout uses logical properties and the same DOM in `rtl`. The chevron points down in both directions.
 

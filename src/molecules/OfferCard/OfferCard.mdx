@@ -166,7 +166,8 @@ A sold-out or expired Select button stays in the tab order with `aria-disabled="
 - The card is an `<article>` with no name. Add `aria-labelledby` if you want one; you own the headings.
 - The pricing block is the only live region (`role="status"`, polite and atomic). It holds the notice, the price and the Availability, and nothing static, so a change is read as one sentence, for example "Price went up, Previous price €1,234.50, €1,299.00, Only 2 left". There is no hidden copy of it.
 - Initial content is not announced, so a list that loads with repriced Offers stays quiet. A re-render with the same Offer and `now` changes no node.
-- The Select button exposes `aria-pressed` when `selected` is defined.
+- The Select button exposes `aria-pressed` when `selected` is defined. It has `aria-describedby` pointing at the pricing block, so each Select in a list is told apart by its price and state, and a disabled one says why.
+- In forced-colors mode the selected card gets a `Highlight` border and an `aria-disabled` button `GrayText`.
 - The state stripe is decorative: the notice, the badge or the "Expired" text carries the meaning.
 
 ### Known limits

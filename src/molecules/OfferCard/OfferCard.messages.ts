@@ -22,8 +22,8 @@ export const offerCardLocales = {
     priceDown: 'Le prix a baissé',
     priceChanged: 'Le prix a changé',
     totalFor: { one: 'Total pour {count} voyageur', other: 'Total pour {count} voyageurs' },
-    select: 'Choisir',
-    openJaw: 'Trajet multi-destinations',
+    select: 'Sélectionner',
+    openJaw: 'Open-jaw',
   },
   de: {
     ...composed('de'),

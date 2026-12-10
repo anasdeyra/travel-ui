@@ -66,6 +66,8 @@ export const Default = meta.story({
     // Select is a native button, and `selected` was not passed: no aria-pressed.
     await expect(select).toHaveTextContent('Select');
     await expect(select).not.toHaveAttribute('aria-pressed');
+    // The button is described by the pricing region: its price and state, so each Select in a list is distinct.
+    await expect(select!.getAttribute('aria-describedby')).toBe(parts(canvasElement).pricing.id);
     await userEvent.click(select!);
     await expect(args.onSelectOffer).toHaveBeenCalledWith(args.offer);
   },
@@ -80,12 +82,20 @@ export const NonRefundable = meta.story({
   },
 });
 
-// Refundable with no deadline in the data: "free", with no date made up.
-export const FreeCancellationNoDeadline = meta.story({
+// The provider states a deadline: the only case that says "Free cancellation".
+export const FreeCancellationUntil = meta.story({
+  play: async ({ canvasElement }) => {
+    const until = formatPlaceLocalTime(rooms.refundable.cancellation.freeUntil, 'dateTime', 'en')!;
+    await expect(parts(canvasElement).cancellation).toHaveTextContent(`Free cancellation until ${until}`);
+  },
+});
+
+// Refundable with no deadline in the data: "Refundable" only. Free cancellation is never claimed from `refundable` alone.
+export const RefundableNoDeadline = meta.story({
   args: { offer: { ...rooms.refundable, cancellation: { refundable: true } } },
   play: async ({ canvasElement }) => {
     const { cancellation } = parts(canvasElement);
-    await expect(cancellation).toHaveTextContent(/^Free cancellation$/);
+    await expect(cancellation).toHaveTextContent(/^Refundable$/);
   },
 });
 
@@ -119,7 +129,7 @@ export const LocalTaxOtherCurrency = meta.story({
 export const LimitedAvailability = meta.story({
   args: { offer: rooms.refundable },
   play: async ({ canvasElement }) => {
-    await expect(parts(canvasElement).pricing).toHaveTextContent('Only 1 left');
+    await expect(parts(canvasElement).pricing).toHaveTextContent(`${formatMoney(rooms.refundable.price, 'en')} Only 1 left`);
   },
 });
 
@@ -140,6 +150,8 @@ export const SoldOut = meta.story({
     await expect(pricing).toHaveTextContent('Sold out');
     // aria-disabled, not disabled: the button keeps focus and ignores the click.
     await expect(select).toHaveAttribute('aria-disabled', 'true');
+    // The reason is in the description, read on focus.
+    await expect(select).toHaveAccessibleDescription(/Sold out/);
     await expect(select).not.toBeDisabled();
     select!.focus();
     await userEvent.click(select!);
@@ -152,12 +164,14 @@ export const SoldOut = meta.story({
 export const Repriced = meta.story({
   args: { offer: rooms.repriced },
   play: async ({ canvasElement }) => {
-    const { card, notice, price, pricing } = parts(canvasElement);
+    const { card, notice, price, pricing, select } = parts(canvasElement);
     await expect(card).toHaveAttribute('data-state', 'repriced');
     await expect(card).toHaveAttribute('data-reprice', 'up');
     await expect(notice).toHaveTextContent('Price went up');
     await expect(price.querySelector('s')).toHaveTextContent(formatMoney(rooms.repriced.previousPrice, 'en')!);
-    await expect(pricing).toHaveTextContent('Only 1 left');
+    // Exact text, spaces included: the parts are announced with word breaks, never run together.
+    await expect(pricing).toHaveTextContent(/^Price went up Previous price \S+ \S+ Only 1 left$/);
+    await expect(select).toHaveAccessibleDescription(/^Price went up Previous price \S+ \S+ Only 1 left$/);
   },
 });
 
@@ -182,11 +196,14 @@ export const RepricedOtherCurrency = meta.story({
 
 // Expiry is decided against the `now` prop: the offer expired an hour ago.
 export const Expired = meta.story({
-  args: { offer: { ...available, expiresAt: '2026-12-10T09:00:00Z' }, now: NOW },
+  args: { offer: { ...rooms.refundable, expiresAt: '2026-12-10T09:00:00Z' }, now: NOW },
   play: async ({ canvasElement, args }) => {
-    const { card, price, select } = parts(canvasElement);
+    const { card, price, pricing, select } = parts(canvasElement);
     await expect(card).toHaveAttribute('data-state', 'expired');
     await expect(price).toHaveTextContent('Expired');
+    // The price says it cannot be booked, so no badge says it can ("Only 1 left" must not show).
+    await expect(pricing).not.toHaveTextContent('Only 1 left');
+    await expect(pricing).toHaveTextContent(new RegExp(`^${formatMoney(rooms.refundable.price, 'en')!.replace('.', '\\.')} Expired$`));
     await expect(select).toHaveAttribute('aria-disabled', 'true');
     await userEvent.click(select!);
     await expect(args.onSelectOffer).not.toHaveBeenCalled();

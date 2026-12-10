@@ -70,8 +70,11 @@ export const Default = meta.story({
     await expect(card).not.toHaveAttribute('data-reprice');
     // One region, the pricing block, holding the price and the badge and nothing static.
     await expect(card.querySelectorAll('[role=status],[aria-live]')).toHaveLength(1);
-    await expect(region).toHaveTextContent('€1,234.50 Available');
+    await expect(region).toHaveTextContent(/^€1,234\.50 Available$/);
     await expect(region.contains(button)).toBe(false);
+    // The button is described by the region: its price and state tell one Select from the next.
+    await expect(button!.getAttribute('aria-describedby')).toBe(region.id);
+    await expect(button).toHaveAccessibleDescription('€1,234.50 Available');
     await expect(notice).toBeEmptyDOMElement();
     await expect(within(card).getByText('Total for 3 travelers')).toBeInTheDocument();
     await expect(within(card).getByText('Standard')).toBeInTheDocument();
@@ -126,7 +129,8 @@ export const SoldOut = meta.story({
   play: async ({ canvasElement, args }) => {
     const { card, region, notice, button, stripe } = parts(canvasElement);
     await expect(card.dataset['state']).toBe('soldOut');
-    await expect(region).toHaveTextContent('¥12,000 Sold out');
+    await expect(region).toHaveTextContent(/^¥12,000 Sold out$/);
+    await expect(button).toHaveAccessibleDescription('¥12,000 Sold out');
     await expect(notice).toBeEmptyDOMElement();
     await expect(stripe().scale).toBe('1');
     // aria-disabled, not disabled: still focusable, and a click does nothing.

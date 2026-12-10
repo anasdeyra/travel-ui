@@ -14,6 +14,8 @@ export type PriceBreakdownMessages = PriceMessages & {
   priceDetails: string;
   /** One sentence with the unit price, e.g. "{price} each". */
   perTraveler: string;
+  /** A line of a Traveler type with several Travelers: the amount is for one Traveler. Placeholder: `{label}`. */
+  perTravelerLine: string;
   baseFare: string;
   taxes: string;
   fees: string;
@@ -38,6 +40,7 @@ const ownDefaults: Omit<PriceBreakdownMessages, keyof PriceMessages> = {
   total: 'Total',
   priceDetails: 'Price details',
   perTraveler: '{price} each',
+  perTravelerLine: '{label} per traveler',
   baseFare: 'Base fare',
   taxes: 'Taxes',
   fees: 'Fees',
@@ -74,9 +77,11 @@ export function PriceBreakdown({ offer, defaultOpen, locale = DEFAULT_LOCALE, me
   }
 
   const included = (lines: readonly PriceLine[] | undefined) => (lines ?? []).filter((l) => !l.excludedFromTotal);
+  // A per-Traveler line of a group with several Travelers is for one of them: its label says so, also when it is listed apart.
+  const perTravelerLines = (t: TravelerTypePrice) => (t.lines ?? []).map((line) => ({ line, each: t.count > 1 }));
   const excluded = [
-    ...(breakdown.travelerTypes ?? []).flatMap((t) => (t.lines ?? []).filter((l) => l.excludedFromTotal)),
-    ...(breakdown.lines ?? []).filter((l) => l.excludedFromTotal),
+    ...(breakdown.travelerTypes ?? []).flatMap(perTravelerLines).filter((x) => x.line.excludedFromTotal),
+    ...(breakdown.lines ?? []).filter((l) => l.excludedFromTotal).map((line) => ({ line, each: false })),
   ];
 
   const row = (key: string, mod: string, term: React.ReactNode, value: Money | undefined, kind?: string) => (
@@ -88,7 +93,10 @@ export function PriceBreakdown({ offer, defaultOpen, locale = DEFAULT_LOCALE, me
     </div>
   );
   // The provider's label is shown as sent; without one the label comes from the messages, by kind.
-  const lineRow = (line: PriceLine, key: string, mod: 'line' | 'offer') => row(key, mod, line.label ?? m[line.kind], line.amount, line.kind);
+  const lineRow = (line: PriceLine, key: string, mod: 'line' | 'offer', each = false) => {
+    const label = line.label ?? m[line.kind];
+    return row(key, mod, each ? formatMessage(m.perTravelerLine, { label }, locale) : label, line.amount, line.kind);
+  };
   const typeRows = (t: TravelerTypePrice, i: number) => {
     const each = t.perTraveler ? formatMoney(t.perTraveler, locale) : undefined;
     return [
@@ -106,7 +114,7 @@ export function PriceBreakdown({ offer, defaultOpen, locale = DEFAULT_LOCALE, me
         </>,
         t.total,
       ),
-      ...included(t.lines).map((l, j) => lineRow(l, `t${i}l${j}`, 'line')),
+      ...included(t.lines).map((l, j) => lineRow(l, `t${i}l${j}`, 'line', t.count > 1)),
     ];
   };
 
@@ -128,7 +136,7 @@ export function PriceBreakdown({ offer, defaultOpen, locale = DEFAULT_LOCALE, me
           {excluded.length ? (
             <div className="tui-price-breakdown__excluded">
               <p className="tui-price-breakdown__excluded-label">{m.notIncluded}</p>
-              <dl className="tui-price-breakdown__list">{excluded.map((l, i) => lineRow(l, `x${i}`, 'offer'))}</dl>
+              <dl className="tui-price-breakdown__list">{excluded.map((x, i) => lineRow(x.line, `x${i}`, 'offer', x.each))}</dl>
             </div>
           ) : null}
         </div>

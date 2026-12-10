@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, formatMessage, formatMoney, formatPlaceLocalTime, formatPlural, mergeMessages, offerState, repriceDirection } from '@travel-ui/core';
 import type { LocaleProps, PluralMessage, RoomOffer } from '@travel-ui/core';
+import { useId } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 
 import { AvailabilityBadge } from '../../atoms/AvailabilityBadge/AvailabilityBadge';
@@ -18,9 +19,9 @@ export type RoomOptionMessages = PriceMessages &
     halfBoard: string;
     fullBoard: string;
     allInclusive: string;
-    /** Refundable with no stated deadline. */
-    freeCancellation: string;
-    /** Placeholder: `{date}`, the deadline in the hotel's local time. */
+    /** Refundable, with no deadline stated. Says nothing about fees: the data does not. */
+    refundable: string;
+    /** Free cancellation, stated by the provider with a deadline. Placeholder: `{date}`, the deadline in the hotel's local time. */
     freeCancellationUntil: string;
     nonRefundable: string;
     /** Placeholder: `{count}`, the maximum occupancy. */
@@ -31,7 +32,7 @@ export type RoomOptionMessages = PriceMessages &
     perNight: string;
     /** A charge outside the total. Placeholders: `{price}`, `{label}` (the provider's text, may be empty). */
     extraCharge: string;
-    /** Same text in OfferCard, RoomOption and PriceBreakdown. */
+    /** Same text, in every locale, in OfferCard and RoomOption (`priceUp`, `priceDown`, `priceChanged`, `select`). */
     priceUp: string;
     priceDown: string;
     priceChanged: string;
@@ -54,7 +55,7 @@ export const roomOptionDefaultMessages: Omit<RoomOptionMessages, keyof PriceMess
   halfBoard: 'Half board',
   fullBoard: 'Full board',
   allInclusive: 'All inclusive',
-  freeCancellation: 'Free cancellation',
+  refundable: 'Refundable',
   freeCancellationUntil: 'Free cancellation until {date}',
   nonRefundable: 'Non-refundable',
   sleeps: { one: 'Sleeps {count}', other: 'Sleeps {count}' },
@@ -73,6 +74,7 @@ export const roomOptionDefaultMessages: Omit<RoomOptionMessages, keyof PriceMess
  */
 export function RoomOption({ offer, now, onSelectOffer, selected, locale = DEFAULT_LOCALE, messages, className, ...rest }: RoomOptionProps) {
   const m = mergeMessages({ ...roomOptionDefaultMessages } as RoomOptionMessages, messages);
+  const pricingId = useId();
   const state = offerState(offer, now);
   const direction = state === 'repriced' ? repriceDirection(offer) : undefined;
   const { room, cancellation, board } = offer;
@@ -101,15 +103,16 @@ export function RoomOption({ offer, now, onSelectOffer, selected, locale = DEFAU
         {board && m[board] ? <p className="tui-room-option__board">{m[board]}</p> : null}
         {cancellation ? (
           <p className="tui-room-option__cancellation" data-refundable={cancellation.refundable ? '' : undefined}>
-            {!cancellation.refundable ? m.nonRefundable : until ? formatMessage(m.freeCancellationUntil, { date: until }, locale) : m.freeCancellation}
+            {!cancellation.refundable ? m.nonRefundable : until ? formatMessage(m.freeCancellationUntil, { date: until }, locale) : m.refundable}
           </p>
         ) : null}
       </div>
       <div className="tui-room-option__side">
-        <div className="tui-room-option__pricing" role="status">
+        <div id={pricingId} className="tui-room-option__pricing" role="status">
           <span className="tui-room-option__notice">{notice}</span>
-          <Price value={offer.price} previous={direction ? offer.previousPrice : undefined} expired={state === 'expired'} locale={locale} messages={messages} />
-          <AvailabilityBadge availability={offer.availability} locale={locale} messages={messages} />
+          {/* Spaces between the parts, so the announced text keeps its word breaks. Flex drops them from layout. */}{' '}
+          <Price value={offer.price} previous={direction ? offer.previousPrice : undefined} expired={state === 'expired'} locale={locale} messages={messages} />{' '}
+          {state === 'expired' ? null : <AvailabilityBadge availability={offer.availability} locale={locale} messages={messages} />}
         </div>
         {perNight ? <p className="tui-room-option__note">{formatMessage(m.perNight, { price: perNight }, locale)}</p> : null}
         {offer.nights !== undefined ? <p className="tui-room-option__note">{formatPlural(m.nights, offer.nights, locale)}</p> : null}
@@ -122,6 +125,9 @@ export function RoomOption({ offer, now, onSelectOffer, selected, locale = DEFAU
           <button
             type="button"
             className="tui-room-option__select"
+            // Names the price and state, so 20 "Select" buttons differ and a disabled one says why.
+            aria-describedby={pricingId}
+            // Not `disabled`: that would drop focus to <body> if the state flips while the button has focus.
             aria-disabled={bookable ? undefined : 'true'}
             aria-pressed={selected}
             onClick={() => {

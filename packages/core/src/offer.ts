@@ -64,13 +64,15 @@ export function repriceDirection(offer: Offer): RepriceDirection | undefined {
 const code = (iata: string) => iata.trim().toUpperCase();
 
 /**
- * Open-jaw: exactly two Legs, and the return does not start where the outbound ends, or does not end where the outbound
- * started (ADR 0007, 0008). Same code rule as describeConnection.
+ * Open-jaw: a round trip with exactly two Legs where exactly one end of the return differs from the outbound: the
+ * return starts elsewhere than the outbound ended, or ends elsewhere than the outbound started (ADR 0007, 0008).
+ * Two Legs that share no end (A→B, C→D) are a multi-city trip, not an open-jaw. A double open-jaw (A→B, C→D with A and
+ * D in one metro area) is not detected: the model has no city codes. Same code rule as describeConnection.
  */
 export function isOpenJaw(legs: readonly Leg[]): boolean {
   if (legs.length !== 2) return false;
   const [outbound, back] = legs as readonly [Leg, Leg];
   const first = (leg: Leg) => code(leg.segments[0].departure.location.iataCode);
   const last = (leg: Leg) => code(leg.segments[leg.segments.length - 1]!.arrival.location.iataCode);
-  return last(outbound) !== first(back) || first(outbound) !== last(back);
+  return (last(outbound) !== first(back)) !== (first(outbound) !== last(back));
 }

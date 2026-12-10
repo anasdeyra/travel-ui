@@ -103,8 +103,40 @@ export const MultipleTravelersOfOneType = meta.story({
     // "2 adults" with the provider's unit price; the total of the type is the provider's, not 2 x the unit.
     const unit = formatMoney(offers.familyJpy.priceBreakdown.travelerTypes[0]!.perTraveler!, 'en')!;
     await expect(terms(panel!)[0]).toBe(`2 adults ${unit} each`);
+    // The lines under "2 adults" are for one Traveler, and say so.
+    await expect(terms(panel!).slice(1, 3)).toEqual(['Base fare per traveler', 'Taxes per traveler']);
     await expect(terms(panel!)).toContain('1 child');
     await expect(amounts(panel!)).toEqual(included(offers.familyJpy));
+  },
+});
+
+// Two adults, no `perTraveler`, and a city tax per adult paid at the hotel: both lines say "per traveler", also the
+// excluded one, so the 200 yen is not read as the charge for the whole party. The offer is inline: no fixture needs it.
+const cityTax: Offer = {
+  ...offers.familyJpy,
+  priceBreakdown: {
+    travelerTypes: [
+      {
+        travelerType: 'adult',
+        count: 2,
+        total: { amount: '104000', currency: 'JPY' },
+        lines: [
+          { kind: 'baseFare', amount: { amount: '44000', currency: 'JPY' } },
+          { kind: 'taxes', amount: { amount: '8000', currency: 'JPY' } },
+          { kind: 'taxes', amount: { amount: '5', currency: 'EUR' }, label: 'City tax', excludedFromTotal: true },
+        ],
+      },
+    ],
+  },
+  price: { amount: '104000', currency: 'JPY' },
+};
+
+export const PerTravelerLines = meta.story({
+  args: { offer: cityTax, defaultOpen: true },
+  play: async ({ canvasElement }) => {
+    const { panel, terms, excluded } = parts(canvasElement);
+    await expect(terms(panel!).slice(0, 3)).toEqual(['2 adults', 'Base fare per traveler', 'Taxes per traveler']);
+    await expect(terms(excluded!)).toEqual(['City tax per traveler']);
   },
 });
 

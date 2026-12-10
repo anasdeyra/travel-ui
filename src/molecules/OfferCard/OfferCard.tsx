@@ -1,5 +1,6 @@
 import { DEFAULT_LOCALE, formatPlural, isOpenJaw, mergeMessages, offerState, repriceDirection } from '@travel-ui/core';
 import type { FlightOffer, LocaleProps, PluralMessage } from '@travel-ui/core';
+import { useId } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 
 import { AvailabilityBadge } from '../../atoms/AvailabilityBadge/AvailabilityBadge';
@@ -59,7 +60,7 @@ const NOTICE = { up: 'priceUp', down: 'priceDown', changed: 'priceChanged' } as 
 
 /**
  * A FlightOffer as one card: Legs, bags, the per-Offer total and its state (bookable, repriced, expired, sold out).
- * The pricing block is the card's only live region, so a state change is announced once. No hooks, no clock reads.
+ * The pricing block is the card's only live region, so a state change is announced once. No state, no effects, no clock reads.
  */
 export function OfferCard({
   offer,
@@ -73,6 +74,7 @@ export function OfferCard({
   ...rest
 }: OfferCardProps) {
   const m = mergeMessages(ownDefaults(), messages);
+  const pricingId = useId();
   const state = offerState(offer, now);
   const direction = state === 'repriced' ? repriceDirection(offer) : undefined;
   const bookable = state === 'bookable' || state === 'repriced';
@@ -107,7 +109,7 @@ export function OfferCard({
       <div className="tui-offer-card__footer">
         <span className="tui-offer-card__total">{formatPlural(m.totalFor, offer.travelers.length, locale)}</span>
         {/* ADR 0008 §10: the one polite region, always rendered, holding only what changes. No hidden copy. */}
-        <div className="tui-offer-card__pricing" role="status">
+        <div id={pricingId} className="tui-offer-card__pricing" role="status">
           <span className="tui-offer-card__notice">{direction ? m[NOTICE[direction]] : null}</span>
           {/* Spaces between the parts, so the announced text keeps its word breaks. Flex drops them from layout. */}{' '}
           <Price
@@ -122,6 +124,8 @@ export function OfferCard({
           <button
             type="button"
             className="tui-offer-card__select"
+            // Names the price and state, so 20 "Select" buttons differ and a disabled one says why.
+            aria-describedby={pricingId}
             // Not `disabled`: that would drop focus to <body> if the state flips while the button has focus.
             aria-disabled={bookable ? undefined : 'true'}
             aria-pressed={selected}

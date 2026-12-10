@@ -169,7 +169,7 @@ export interface FlightOffer extends Offer {
 export type BoardBasis = 'roomOnly' | 'breakfast' | 'halfBoard' | 'fullBoard' | 'allInclusive';
 export interface CancellationPolicy {
   readonly refundable: boolean;
-  /** Last moment to cancel for free, in the hotel's Place-local time. Absent on a refundable rate: free with no stated deadline. */
+  /** Last moment to cancel for free, in the hotel's Place-local time. Present: the provider states free cancellation until then. Absent on a refundable rate: only "refundable" is known, and fees may apply. */
   readonly freeUntil?: PlaceLocalTime;
 }
 export interface Room {

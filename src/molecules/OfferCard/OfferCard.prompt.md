@@ -54,7 +54,7 @@ Show a Normalized `FlightOffer`: fare brand, an open-jaw chip, one `LegSummary` 
 - Expired (needs `now`): the price reads "Expired", the badge is left out, the button is `aria-disabled`.
 - Sold out: the badge says "Sold out", the price is muted, the button is `aria-disabled`.
 - A list that loads with repriced Offers stays quiet: only a change after first render is announced and animated.
-- Open-jaw: a chip when the return does not mirror the outbound.
+- Open-jaw: a chip for a round trip where exactly one end of the return differs from the outbound (two Legs sharing no end are multi-city, no chip).
 - Right-to-left: same DOM; the state stripe sits on the inline start.
 - Reduced motion: the tokens drop the stripe and notice motion; colour crossfades stay short.
 

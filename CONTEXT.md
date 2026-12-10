@@ -17,7 +17,7 @@ Terms used across travel-ui. One meaning per term.
 | **Room offer** | An Offer for one hotel room with one rate plan: the room, Board basis, Cancellation policy, nights and an optional per-night price sent by the provider. |
 | **Board basis** | The meals a room rate includes: room only, breakfast, half board, full board or all inclusive. |
 | **Cancellation policy** | Whether a room rate is refundable and, when the provider says, the last moment to cancel for free, in the hotel's Place-local time. Penalty schedules are not in the Normalized data model. |
-| **Free cancellation** | A refundable rate, cancelled before its deadline (or at any time when no deadline is stated), at no cost. |
+| **Free cancellation** | A refundable rate, cancelled before the deadline the provider states, at no cost. A refundable rate with no stated deadline is shown as "Refundable" only: the data does not say it is free. |
 | **Segment** | One flight with one flight number, from takeoff to landing. |
 | **Leg** | A one-way journey from origin to destination, made of one or more segments. A round trip has two legs. |
 | **Connection** | A change of segment within a leg. |
@@ -27,7 +27,7 @@ Terms used across travel-ui. One meaning per term.
 | **Self-transfer** | A Connection between separately ticketed Segments: the traveler may need to collect bags, check in again and pass security. Provider data, never derived. |
 | **Airport change** | A Connection whose next Segment departs from another airport than the one the previous Segment lands at. |
 | **Terminal change** | A Connection at the same airport whose arrival and departure terminals are both known and differ. |
-| **Open-jaw** | A trip whose return leg starts or ends at a different place than the outbound leg. Derived from an Offer's Legs; the Normalized data model has no open-jaw field (ADR 0007). |
+| **Open-jaw** | A round trip whose return leg starts at a different place than the outbound leg ended, or ends at a different place than the outbound leg started (one end differs, not both: two legs sharing no end are a multi-city trip). Derived from an Offer's Legs; the Normalized data model has no open-jaw field (ADR 0007). |
 | **Codeshare** | A segment sold under one carrier's flight number and operated by another carrier. |
 | **Traveler type** | Adult, child or infant, as defined by the provider's age rules. |
 | **Provider** | The source of travel data (an airline, GDS, aggregator or bed bank). |

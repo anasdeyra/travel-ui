@@ -47,7 +47,7 @@ Pass the provider's own numbers: never compute `pricePerNight` from `price` and 
 
 ## States to handle
 
-- Refundable with a deadline, refundable with no deadline, non-refundable.
+- Refundable with a deadline ("Free cancellation until"), refundable with no deadline ("Refundable" only), non-refundable.
 - Every board: room only, breakfast, half board, full board, all inclusive.
 - Every availability: available, limited, on request, sold out.
 - Repriced up, down, or in another currency (neutral notice). Expired (needs `now`).
@@ -56,7 +56,7 @@ Pass the provider's own numbers: never compute `pricePerNight` from `price` and 
 
 ## Messages
 
-Keys of `Price` (`unavailable`, `previous`, `expired`), `AvailabilityBadge` (`available`, `limited` (plural), `limitedUnknown`, `onRequest`, `soldOut`) and `Rating` (`value`, `reviews` (plural)), plus: `roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive`, `freeCancellation`, `freeCancellationUntil` (`{date}`), `nonRefundable`, `sleeps` (plural), `nights` (plural), `perNight` (`{price}`), `extraCharge` (`{price}`, `{label}`), `priceUp`, `priceDown`, `priceChanged`, `select`. English defaults are in `RoomOption.tsx`.
+Keys of `Price` (`unavailable`, `previous`, `expired`), `AvailabilityBadge` (`available`, `limited` (plural), `limitedUnknown`, `onRequest`, `soldOut`) and `Rating` (`value`, `reviews` (plural)), plus: `roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive`, `refundable`, `freeCancellationUntil` (`{date}`), `nonRefundable`, `sleeps` (plural), `nights` (plural), `perNight` (`{price}`), `extraCharge` (`{price}`, `{label}`), `priceUp`, `priceDown`, `priceChanged`, `select`. English defaults are in `RoomOption.tsx`.
 
 ## Tokens
 
