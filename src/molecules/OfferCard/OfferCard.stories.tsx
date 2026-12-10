@@ -189,7 +189,7 @@ export const StateChanges = meta.story({
             Toggle selected
           </button>
         </div>
-        <OfferCard {...args} offer={steps[step]!} selected={selected} />
+        <OfferCard {...args} loading={false} offer={steps[step]!} selected={selected} />
       </div>
     );
   },
@@ -389,5 +389,48 @@ export const SoldOutDark = meta.story({
   globals: { scheme: 'dark' },
   play: async ({ canvasElement }) => {
     await expect(parts(canvasElement).button).toHaveAttribute('aria-disabled', 'true');
+  },
+});
+
+export const Loading = meta.story({
+  args: { loading: true, offer: undefined },
+  decorators: [phone],
+  play: async ({ canvasElement }) => {
+    const { card } = parts(canvasElement);
+    await expect(card.querySelectorAll('[role=status],[aria-live]')).toHaveLength(0);
+    await expect(card).toHaveAttribute('aria-busy', 'true');
+    await expect(card.dataset['state']).toBe('loading');
+    await expect(card.querySelector('.tui-visually-hidden')).toHaveTextContent('Loading…');
+    await expect(card.querySelector('.tui-offer-card__placeholder')).toHaveAttribute('aria-hidden', 'true');
+    // No animation: a static bone (ADR 0010).
+    const bone = card.querySelector<HTMLElement>('.tui-offer-card__bone')!;
+    await expect(getComputedStyle(bone).animationName).toBe('none');
+    await expect(card.querySelector('button')).toBeNull();
+  },
+});
+
+export const LoadingToLoaded = meta.story({
+  // The harness button flips `loading`; the card keeps its height, and the price region mounts with the price and no notice.
+  render: function Render(args) {
+    const [loading, setLoading] = useState(true);
+    return (
+      <div style={{ display: 'grid', gap: 'var(--tui-space-3)', inlineSize: 'min(100%, 375px)' }}>
+        <button type="button" onClick={() => setLoading((l) => !l)}>
+          Toggle loading
+        </button>
+        {loading ? <OfferCard {...args} loading offer={undefined} /> : <OfferCard {...args} loading={false} offer={offers.basic} />}
+      </div>
+    );
+  },
+  play: async ({ canvasElement, canvas }) => {
+    const before = parts(canvasElement).card.getBoundingClientRect().height;
+    await expect(canvasElement.querySelectorAll('[role=status]')).toHaveLength(0);
+    await userEvent.click(canvas.getByRole('button', { name: 'Toggle loading' }));
+    const { card, region, notice } = parts(canvasElement);
+    await expect(card).not.toHaveAttribute('aria-busy');
+    await expect(Math.abs(card.getBoundingClientRect().height - before)).toBeLessThanOrEqual(1);
+    await expect(canvasElement.querySelectorAll('[role=status]')).toHaveLength(1);
+    await expect(region).toHaveTextContent(/^€1,234\.50 Available$/);
+    await expect(notice).toBeEmptyDOMElement();
   },
 });

@@ -42,6 +42,10 @@ export { PassengerStepper } from './organisms/PassengerStepper/PassengerStepper'
 export type { PassengerStepperMessages, PassengerStepperProps } from './organisms/PassengerStepper/PassengerStepper';
 
 // Sprint 8: filters and rating summary
+export { FilterChips } from './organisms/FilterChips/FilterChips';
+export type { FilterChipsMessages, FilterChipsProps } from './organisms/FilterChips/FilterChips';
+export { RatingSummary } from './molecules/RatingSummary/RatingSummary';
+export type { RatingSummaryMessages, RatingSummaryProps } from './molecules/RatingSummary/RatingSummary';
 
 // Sprint 9: results list
 

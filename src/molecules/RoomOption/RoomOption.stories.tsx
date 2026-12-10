@@ -218,7 +218,7 @@ function StateChangesDemo(props: RoomOptionProps) {
   const [selected, setSelected] = useState(false);
   return (
     <div style={{ display: 'grid', gap: 'var(--tui-space-3)' }}>
-      <RoomOption {...props} offer={steps[step]!} selected={selected} />
+      <RoomOption {...props} loading={false} offer={steps[step]!} selected={selected} />
       <div style={{ display: 'flex', gap: 'var(--tui-space-2)' }}>
         <button type="button" onClick={() => setTimeout(() => setStep((s) => Math.min(s + 1, steps.length - 1)), 100)}>
           Next state
@@ -373,5 +373,46 @@ export const SoldOutDark = meta.story({
   globals: { scheme: 'dark' },
   play: async ({ canvasElement }) => {
     await expect(parts(canvasElement).select).toHaveAttribute('aria-disabled', 'true');
+  },
+});
+
+export const Loading = meta.story({
+  args: { loading: true, offer: undefined },
+  decorators: [phone],
+  play: async ({ canvasElement }) => {
+    const { card, live } = parts(canvasElement);
+    await expect(live).toHaveLength(0);
+    await expect(card).toHaveAttribute('aria-busy', 'true');
+    await expect(card.dataset['state']).toBe('loading');
+    await expect(card.querySelector('.tui-visually-hidden')).toHaveTextContent('Loading…');
+    // No animation: a static bone (ADR 0010).
+    await expect(getComputedStyle(card.querySelector('.tui-room-option__bone')!).animationName).toBe('none');
+    await expect(card.querySelector('button')).toBeNull();
+  },
+});
+
+export const LoadingToLoaded = meta.story({
+  // The harness button flips `loading`; the card keeps its height, and the price region mounts with the price and no notice.
+  render: function Render(args) {
+    const [loading, setLoading] = useState(true);
+    return (
+      <div style={{ display: 'grid', gap: 'var(--tui-space-3)', inlineSize: 'min(100%, 375px)' }}>
+        <button type="button" onClick={() => setLoading((l) => !l)}>
+          Toggle loading
+        </button>
+        {loading ? <RoomOption {...args} loading offer={undefined} /> : <RoomOption {...args} loading={false} offer={available} />}
+      </div>
+    );
+  },
+  play: async ({ canvasElement, canvas }) => {
+    const before = parts(canvasElement).card.getBoundingClientRect().height;
+    await expect(parts(canvasElement).live).toHaveLength(0);
+    await userEvent.click(canvas.getByRole('button', { name: 'Toggle loading' }));
+    const { card, pricing, notice, live } = parts(canvasElement);
+    await expect(card).not.toHaveAttribute('aria-busy');
+    await expect(Math.abs(card.getBoundingClientRect().height - before)).toBeLessThanOrEqual(1);
+    await expect(live).toHaveLength(1);
+    await expect(pricing).toHaveTextContent(/^¥54,000 Available$/);
+    await expect(notice).toBeEmptyDOMElement();
   },
 });

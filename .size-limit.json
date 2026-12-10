@@ -210,6 +210,30 @@
     ]
   },
   {
+    "name": "RatingSummary molecule alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ RatingSummary }",
+    "limit": "5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "FilterChips organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ FilterChips }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
     "name": "OfferCard molecule alone (JS, min+gzip, core bundled)",
     "path": "dist/index.js",
     "import": "{ OfferCard }",

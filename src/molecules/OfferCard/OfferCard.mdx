@@ -126,6 +126,18 @@ Press "Next state" to go from bookable to repriced up to sold out. The stripe gr
 <State of={Stories.LongTranslatedStrings} />
 <State of={Stories.Japanese} />
 
+### Loading
+
+A placeholder with the same layout as a one-leg Offer with a fare brand and a baggage line. Static bones, no animation.
+
+<State of={Stories.Loading} />
+
+### Loading to loaded
+
+The card keeps its height (within 1 px) and the pricing region mounts with the price and no notice.
+
+<State of={Stories.LoadingToLoaded} />
+
 ### Dark
 
 <State of={Stories.Dark} />
@@ -166,6 +178,7 @@ A sold-out or expired Select button stays in the tab order with `aria-disabled="
 - The card is an `<article>` with no name. Add `aria-labelledby` if you want one; you own the headings.
 - The pricing block is the only live region (`role="status"`, polite and atomic). It holds the notice, the price and the Availability, and nothing static, so a change is read as one sentence, for example "Price went up, Previous price €1,234.50, €1,299.00, Only 2 left". There is no hidden copy of it.
 - Initial content is not announced, so a list that loads with repriced Offers stays quiet. A re-render with the same Offer and `now` changes no node.
+- While `loading`, the card has `aria-busy="true"` and says "Loading…" once (hidden text). The placeholder is `aria-hidden` and holds no live region.
 - The Select button exposes `aria-pressed` when `selected` is defined. It has `aria-describedby` pointing at the pricing block, so each Select in a list is told apart by its price and state, and a disabled one says why.
 - In forced-colors mode the selected card gets a `Highlight` border and an `aria-disabled` button `GrayText`.
 - The state stripe is decorative: the notice, the badge or the "Expired" text carries the meaning.
@@ -179,14 +192,14 @@ A sold-out or expired Select button stays in the tab order with `aria-disabled="
 ## Localisation
 
 - `locale` (BCP 47, default `en`) drives the price (`Intl.NumberFormat` through `formatMoney`), the times and durations of every Leg (`Intl.DateTimeFormat`, `Intl.NumberFormat`), the total label, the stops and the remaining count (`Intl.PluralRules`) and the list of operating carriers (`Intl.ListFormat`). An invalid tag falls back to `en`.
-- `messages` is one flat set: `daysLater`, `daysEarlier`, `operatedBy`, `departs`, `arrives`, `flightNumber`, `terminal`, `connection`, `airportChange`, `airportChangeRoute`, `terminalChange`, `overnight`, `selfTransfer`, `selfTransferDetail`, `shortConnection`, `stops` and `details` (LegSummary, with what it composes), `unavailable`, `previous`, `expired` (Price), `available`, `limited`, `limitedUnknown`, `onRequest`, `soldOut` (AvailabilityBadge), `carryOn`, `carryOnWithWeight`, `checked`, `checkedWithWeight`, `carryOnUnknown`, `checkedUnknown` (BaggageAllowance), and its own `priceUp`, `priceDown`, `priceChanged`, `totalFor`, `select` and `openJaw`. Defaults (`en`) of its own keys: `Price went up`, `Price went down`, `Price changed`, `Total for {count} travelers`, `Select`, `Open-jaw`. `OfferCard` passes the set down unchanged.
+- `messages` is one flat set: `daysLater`, `daysEarlier`, `operatedBy`, `departs`, `arrives`, `flightNumber`, `terminal`, `connection`, `airportChange`, `airportChangeRoute`, `terminalChange`, `overnight`, `selfTransfer`, `selfTransferDetail`, `shortConnection`, `stops` and `details` (LegSummary, with what it composes), `unavailable`, `previous`, `expired` (Price), `available`, `limited`, `limitedUnknown`, `onRequest`, `soldOut` (AvailabilityBadge), `carryOn`, `carryOnWithWeight`, `checked`, `checkedWithWeight`, `carryOnUnknown`, `checkedUnknown` (BaggageAllowance), and its own `priceUp`, `priceDown`, `priceChanged`, `totalFor`, `select`, `openJaw` and `loading`. Defaults (`en`) of its own keys: `Price went up`, `Price went down`, `Price changed`, `Total for {count} travelers`, `Select`, `Open-jaw`, `Loading…`. `OfferCard` passes the set down unchanged.
 - Reference messages for `fr`, `de`, `ar` and `ja` are in `OfferCard.messages.ts` (`offerCardLocales`), built from the composed sets.
 - The fare brand name is provider text, shown as sent and never translated.
 - Layout uses logical properties and the same DOM in `rtl`. The stripe uses `inset-inline-start`, so it sits on the right.
 
 ## Customization
 
-Tokens read: `--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-border`, `--tui-color-muted`, `--tui-color-negative`, `--tui-color-positive`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-color-surface-raised`, `--tui-color-text`, `--tui-color-warning`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-family`, `--tui-font-size-sm`, `--tui-font-size-xl`, `--tui-font-weight-semibold`, `--tui-motion-effects-default`, `--tui-motion-effects-fast`, `--tui-motion-spatial-default`, `--tui-motion-spatial-fast`, `--tui-radius-md`, `--tui-radius-sm`, `--tui-scale-pressed`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-target-min`. Pass `className` to add your own class to the root `<article>`; every other `<article>` attribute is forwarded.
+Tokens read: `--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-border`, `--tui-color-muted`, `--tui-color-negative`, `--tui-color-positive`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-color-surface-raised`, `--tui-color-text`, `--tui-color-warning`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-family`, `--tui-font-size-sm`, `--tui-font-size-xl`, `--tui-font-weight-semibold`, `--tui-motion-effects-default`, `--tui-motion-effects-fast`, `--tui-motion-spatial-default`, `--tui-motion-spatial-fast`, `--tui-radius-md`, `--tui-radius-sm`, `--tui-scale-pressed`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-target-min`, `--tui-font-size-md`, `--tui-font-size-xs`, `--tui-line-height-tight`. Pass `className` to add your own class to the root `<article>`; every other `<article>` attribute is forwarded.
 
 - The root carries `data-state` (`bookable`, `repriced`, `expired`, `soldOut`), `data-reprice` (`up`, `down`, `changed`) and `data-selected`. Style your own additions on those attributes.
 - Motion: transitions only, keyed on those attributes, so nothing moves on first render. The stripe scales in on `--tui-motion-spatial-default` and changes colour on `--tui-motion-effects-default`. The notice fades on effects-default and slides on `--tui-motion-spatial-fast`. The price colour, the button colours and the selected border crossfade on effects-default. The button's hover layer uses `--tui-motion-effects-fast` and its press scale spatial-fast. Reduced motion (the media query or `data-tui-motion="reduce"` on an ancestor) sets the spatial tokens to `0s` and keeps a short fade. Without `linear()` the tokens fall back to `cubic-bezier`.
@@ -198,6 +211,7 @@ Tokens read: `--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-b
 
 - Without `now`, an Offer never shows as expired. There is no countdown and no timer.
 - A promotional "was" price cannot be expressed on an Offer: `previousPrice` means repricing only (ADR 0008).
+- The loading placeholder matches a one-leg Offer with a fare brand and a baggage line; other shapes shift by their difference.
 - Baggage scoped to a Traveler or a Segment is not shown on the card; the Itinerary shows it.
 - The fare brand's change and refund rules are not shown.
 - The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted.

@@ -1,0 +1,115 @@
+@layer travel-ui {
+  .tui-rating-summary,
+  .tui-rating-summary__placeholder {
+    display: grid;
+    gap: var(--tui-space-3);
+    max-inline-size: 100%;
+    justify-items: start;
+    color: var(--tui-color-text);
+    font-family: var(--tui-font-family);
+  }
+
+  .tui-rating-summary__placeholder {
+    inline-size: 100%;
+  }
+
+  .tui-rating-summary__bars {
+    display: grid;
+    gap: var(--tui-space-2);
+    inline-size: 100%;
+    margin: 0;
+  }
+
+  .tui-rating-summary__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: var(--tui-space-3);
+    font-size: var(--tui-font-size-sm);
+  }
+
+  .tui-rating-summary__label {
+    overflow-wrap: anywhere;
+  }
+
+  .tui-rating-summary__value {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-2);
+    margin: 0;
+    font-variant-numeric: var(--tui-font-numeric);
+  }
+
+  .tui-rating-summary__track {
+    flex: 1 1 auto;
+    min-inline-size: var(--tui-space-6);
+    block-size: var(--tui-space-2);
+    border-radius: var(--tui-radius-full);
+    background: var(--tui-color-border);
+    overflow: hidden;
+  }
+
+  /* The fill starts at the inline start, so it grows from the right in rtl. */
+  .tui-rating-summary__fill {
+    display: block;
+    inline-size: calc(var(--tui-rating-summary-fill) * 100%);
+    block-size: 100%;
+    background: var(--tui-color-accent);
+  }
+
+  .tui-rating-summary__source {
+    margin: 0;
+    font-size: var(--tui-font-size-sm);
+    color: var(--tui-color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .tui-rating-summary__link {
+    color: inherit;
+    text-underline-offset: var(--tui-space-1);
+  }
+
+  .tui-rating-summary__link:focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+
+  /* Loading placeholder: bones copy the font size and line height of the text they stand for. */
+  .tui-rating-summary__bone {
+    display: block;
+    white-space: pre;
+    border-radius: var(--tui-radius-sm);
+    background: var(--tui-color-state-pressed);
+  }
+
+  .tui-rating-summary__bone--score {
+    inline-size: 12ch;
+    padding-block: var(--tui-space-1);
+  }
+
+  .tui-rating-summary__bone--label {
+    inline-size: 70%;
+  }
+
+  .tui-rating-summary__bone--track {
+    block-size: var(--tui-space-2);
+    border-radius: var(--tui-radius-full);
+    font-size: 0;
+  }
+
+  .tui-rating-summary__bone--source {
+    inline-size: 24ch;
+    font-size: var(--tui-font-size-sm);
+  }
+
+  /* Forced colors drop backgrounds: keep the track and the fill visible. */
+  @media (forced-colors: active) {
+    .tui-rating-summary__track {
+      border: 1px solid CanvasText;
+    }
+
+    .tui-rating-summary__fill {
+      background: Highlight;
+    }
+  }
+}
