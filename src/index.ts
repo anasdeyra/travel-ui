@@ -42,6 +42,8 @@ export { RatingSummary } from './molecules/RatingSummary/RatingSummary';
 export type { RatingSummaryMessages, RatingSummaryProps } from './molecules/RatingSummary/RatingSummary';
 
 // Sprint 9: results list
+export { ResultsList } from './organisms/ResultsList/ResultsList';
+export type { ResultsListMessages, ResultsListProps, ResultsSort } from './organisms/ResultsList/ResultsList';
 
 // Sprint 10: search form
 
