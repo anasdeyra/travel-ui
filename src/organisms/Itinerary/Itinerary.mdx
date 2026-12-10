@@ -1,0 +1,174 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './Itinerary.prompt.md?raw';
+import * as Stories from './Itinerary.stories';
+
+<Meta of={Stories} />
+
+# Itinerary
+
+<StatusBadge of={Stories} />
+
+**Level:** Organism · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** show a whole FlightOffer for checkout and confirmation: every Leg with its Connections, the Travelers, scoped baggage and the price breakdown.
+
+## Hypothesis
+
+`<Itinerary>` shows any Normalized `FlightOffer` for checkout and confirmation (every Leg with its Connections, the Travelers, baggage scoped to a Traveler or Segment, the price breakdown) with no provider branch, and a same-layout loading state.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes. Round trip, open-jaw, multi-city, self-transfer, mixed Travelers and scoped baggage all render from the same code. `LoadingToLoaded` proves the placeholder and a one-Leg Itinerary are at most 1 px apart in height. Screen reader speech is a human check (see Known limits).
+
+## Problem
+
+- Checkout and confirmation pages each rebuild the same page: Legs, Connections, Travelers, bags and the price. The result drifts from the search results, and every provider needs its own branch.
+- Baggage is scoped per Traveler or per Segment in the real data (an infant has its own allowance, one Segment has another). A single "bags" line hides that.
+- The page must not jump when the data arrives.
+
+## State of the art
+
+- Airline manage-booking pages and Google Flights' booking step: one block per direction, the Travelers below, the fare rules and the price at the end.
+- Booking.com and Expedia confirmation pages show the passenger list with the baggage next to each passenger.
+- WAI-ARIA APG disclosure: a native `<details>` gives keyboard and expanded state with no script.
+
+We compose `LegSummary` (with `Segment`, `ConnectionInfo` and their atoms), `TravelerRow`, `BaggageAllowance` and `PriceBreakdown`. The direction headings come from `tripKind` in `@travel-ui/core`.
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="Itinerary" />
+
+Files added: `Itinerary.tsx`, `Itinerary.css`, and its dependencies with their CSS files (see ADR 0004): `LegSummary.tsx`, `Segment.tsx`, `ConnectionInfo.tsx`, `StopsIndicator.tsx`, `DateTime.tsx`, `Duration.tsx`, `LocationCode.tsx`, `CarrierLogo.tsx`, `TravelerRow.tsx`, `BaggageAllowance.tsx`, `PriceBreakdown.tsx` and `Price.tsx`, plus the logo files in `public/carriers/`. Optionally add `Itinerary.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`, including the keys of every composed component).
+
+> Airline logos are trademarks of their owners. They are not covered by the travel-ui MIT licence or by any licence from Soaring Symbols. See public/carriers/DISCLAIMER.md before using them. Source: Soaring Symbols 0.6.4.
+
+Pass `logoBaseUrl` when your app serves the logos from another path than `/carriers/`.
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `Itinerary`.
+
+<CopyPrompt prompt={prompt} name="Itinerary" />
+
+## States gallery
+
+### Round trip
+
+<State of={Stories.Default} />
+
+### Open-jaw and multi-city
+
+Round trips and open-jaw trips get "Outbound" and "Return". Three or more Legs get "Flight 1", "Flight 2" and so on.
+
+<State of={Stories.OpenJaw} />
+<State of={Stories.MultiCity} />
+
+### Scoped baggage
+
+The whole-offer allowance is under "Baggage". A Traveler's own allowance sits under that Traveler. A Segment's allowance is labelled with its airports.
+
+<State of={Stories.ScopedBaggage} />
+
+### Mixed Travelers
+
+<State of={Stories.MixedTravelers} />
+
+### Self-transfer
+
+<State of={Stories.SelfTransfer} />
+
+### No price breakdown
+
+<State of={Stories.NoPriceBreakdown} />
+
+### Keyboard
+
+<State of={Stories.KeyboardModel} />
+
+### Loading
+
+<State of={Stories.Loading} />
+<State of={Stories.LoadingToLoaded} />
+
+### Right to left, long translated strings, dark
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Dark} />
+
+## Data contract
+
+`offer` is a `FlightOffer` from `@travel-ui/core`. `priceBreakdown` is optional, and so is `baggage`.
+
+<TypeDef names={['FlightOffer', 'Leg', 'Traveler', 'BaggageAllowance', 'PriceBreakdown']} />
+
+Example fixture, the `offer` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="offer" />
+
+```tsx
+<Itinerary offer={order.offer} headingLevel={2} />
+<Itinerary loading />
+```
+
+- Headings: `tripKind(offer.legs)` decides. Round trip and open-jaw: "Outbound" and "Return". One Leg: "Outbound". Otherwise "Flight N".
+- Baggage: an allowance with `travelerIds` goes under those Travelers. One with only `segmentIds` is listed under "Baggage" with its route. One with neither is the whole offer's. A Segment id the Offer does not contain is ignored.
+- Price: `PriceBreakdown` shows `offer.priceBreakdown` as sent. Nothing is added or rounded.
+
+## Accessibility
+
+### Keyboard
+
+| Key | Action |
+|-----|--------|
+| Tab | Moves to each Leg row, then the price details. The focus ring uses the focus tokens. |
+| Enter, Space | On a Leg row or the price details, opens or closes it. |
+
+The tab order follows the page: Legs, then Travelers, then the price. Every Leg starts open.
+
+### Screen readers
+
+- The root is a `<section>` with no name. Add `aria-labelledby` if you want one. The Legs, Travelers and Baggage have headings at `headingLevel` (default 3), so the page can be navigated by heading.
+- Lists are real lists. Each Leg and the price are native disclosures with their expanded state.
+- No live region: an Itinerary is a static page. While loading, the root has `aria-busy="true"` and a hidden "Loading…" text; the placeholder is `aria-hidden`.
+
+### Known limits
+
+- Speech is not proven by the tests. VoiceOver and NVDA runs are a human step (FR-A4).
+- Headings start at `headingLevel`: pass the level that fits your page, or axe's heading-order check may fail in your app.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives every time, duration, price, weight and plural of the composed components (`Intl.DateTimeFormat`, `Intl.NumberFormat`, `Intl.PluralRules`, `Intl.ListFormat`). An invalid tag falls back to `en`.
+- `messages` is one flat set: `adult`, `adultCount`, `ageUnderOne`, `airportChange`, `airportChangeRoute`, `arrives`, `baggageHeading`, `baseFare`, `carryOn`, `carryOnUnknown`, `carryOnWithWeight`, `checked`, `checkedUnknown`, `checkedWithWeight`, `child`, `childCount`, `connection`, `daysEarlier`, `daysLater`, `departs`, `details`, `discount`, `expired`, `fees`, `flightNumber`, `inbound`, `infant`, `infantCount`, `legHeading`, `loading`, `name`, `notIncluded`, `operatedBy`, `outbound`, `overnight`, `perTraveler`, `perTravelerLine`, `previous`, `priceDetails`, `route`, `selfTransfer`, `selfTransferDetail`, `shortConnection`, `stops`, `taxes`, `terminal`, `terminalChange`, `total`, `travelersHeading`, `unavailable`, `unnamed`. Its own keys are `outbound`, `inbound`, `legHeading`, `travelersHeading`, `baggageHeading`, `route` and `loading`. The English defaults are `Outbound`, `Return`, `Flight {index}`, `Travelers`, `Baggage`, `{from} – {to}` and `Loading…`. The Itinerary passes the set down unchanged.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `Itinerary.messages.ts` (`itineraryLocales`), built from the composed sets.
+- Layout uses logical properties and the same DOM in `rtl`. Traveler and fare brand names are provider text, shown as sent.
+
+## Customization
+
+Tokens read: `--tui-color-state-pressed`, `--tui-color-text`, `--tui-font-family`, `--tui-font-size-md`, `--tui-font-size-sm`, `--tui-font-weight-semibold`, `--tui-line-height-normal`, `--tui-radius-sm`, `--tui-space-1`, `--tui-space-2`, `--tui-space-4`. Pass `className` to add your own class to the root `<section>`; every other `<section>` attribute is forwarded. The composed components keep their own tokens.
+
+- The root carries `data-state` (`loaded` or `loading`).
+- The Itinerary has no motion of its own.
+
+**Do:** pass the heading level that fits your page, and a `logoBaseUrl` that matches where you serve the logos.
+**Don't:** wrap a Leg in a link or button (the row is already a button), or add a live region for the price.
+
+## Limits
+
+- One Offer only. Comparing Offers is `OfferComparison`.
+- Baggage shows what the model has: counts and weights. Fees for extra bags are not in the model.
+- The loading placeholder has the height of one open Leg, one Traveler and one baggage line. An Itinerary with more content moves the page when it arrives.
+- A Segment allowance that also has `travelerIds` is shown under the Traveler only.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted.
+
+## Conclusion
+
+Hypothesis accepted. One `offer` prop renders any round trip, open-jaw, multi-city or self-transfer Offer with scoped baggage and the price breakdown, with headings, keyboard and a same-layout loading state. Known limits: speech not yet checked with a screen reader, a fixed-height placeholder, translations pending native review.

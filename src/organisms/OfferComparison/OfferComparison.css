@@ -1,0 +1,223 @@
+@layer travel-ui {
+  .tui-offer-comparison {
+    display: grid;
+    gap: var(--tui-space-3);
+    max-inline-size: 100%;
+    color: var(--tui-color-text);
+    font-family: var(--tui-font-family);
+  }
+
+  .tui-offer-comparison__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tui-space-2);
+    min-block-size: var(--tui-target-min);
+    cursor: pointer;
+  }
+
+  .tui-offer-comparison__toggle input {
+    inline-size: var(--tui-space-5);
+    block-size: var(--tui-space-5);
+    accent-color: var(--tui-color-accent);
+  }
+
+  .tui-offer-comparison__toggle:focus-within {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+
+  /* The page never scrolls sideways: the table does, inside this focusable region (axe scrollable-region-focusable). */
+  .tui-offer-comparison__scroll {
+    overflow-x: auto;
+    max-inline-size: 100%;
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-md);
+    background: var(--tui-color-surface-raised);
+  }
+
+  .tui-offer-comparison__scroll:focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+
+  .tui-offer-comparison__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+
+  .tui-offer-comparison__table :is(th, td) {
+    min-inline-size: 9rem;
+    padding: var(--tui-space-2) var(--tui-space-3);
+    border-block-end: 1px solid var(--tui-color-border);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .tui-offer-comparison__table tbody tr:last-child :is(th, td) {
+    border-block-end: 0;
+  }
+
+  .tui-offer-comparison__table thead th {
+    font-weight: var(--tui-font-weight-semibold);
+  }
+
+  .tui-offer-comparison__table thead th[data-selected] {
+    box-shadow: inset 0 calc(-1 * var(--tui-space-1)) 0 var(--tui-color-accent);
+  }
+
+  /* The row headers stay at the inline start while the columns scroll. */
+  .tui-offer-comparison__table :is(thead td, tbody th) {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    min-inline-size: 6rem;
+    background: var(--tui-color-surface-raised);
+    font-size: var(--tui-font-size-sm);
+    font-weight: var(--tui-font-weight-semibold);
+    color: var(--tui-color-muted);
+  }
+
+  .tui-offer-comparison__table td[data-differs] {
+    position: relative;
+    background: var(--tui-color-state-hover);
+  }
+
+  /* A visible marker for a cell that differs: a bar on the inline start, so colour is not the only signal. */
+  .tui-offer-comparison__mark {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--tui-space-1);
+    background: var(--tui-color-accent);
+  }
+
+  .tui-offer-comparison__table tr[hidden] {
+    display: none;
+  }
+
+  .tui-offer-comparison__leg {
+    display: grid;
+    gap: var(--tui-space-1);
+    font-size: var(--tui-font-size-sm);
+  }
+
+  .tui-offer-comparison__times {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tui-space-1);
+    font-size: var(--tui-font-size-md);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+
+  .tui-offer-comparison__times > :nth-child(2)::before {
+    content: '–';
+    margin-inline-end: var(--tui-space-1);
+    font-weight: normal;
+  }
+
+  /* Each bag row shows one of the atom's two items. */
+  .tui-offer-comparison__bag[data-only='carryOn'] [data-kind='checked'],
+  .tui-offer-comparison__bag[data-only='checked'] [data-kind='carryOn'] {
+    display: none;
+  }
+
+  .tui-offer-comparison__pricing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--tui-space-2);
+  }
+
+  .tui-offer-comparison__pricing .tui-price__value {
+    font-size: var(--tui-font-size-xl);
+  }
+
+  /* The notice takes its own line and no height while empty, so it can stay in the DOM and fade in. */
+  .tui-offer-comparison__notice {
+    flex-basis: 100%;
+    font-size: var(--tui-font-size-sm);
+    font-weight: var(--tui-font-weight-semibold);
+    color: var(--tui-color-muted);
+    transition: opacity var(--tui-motion-effects-default);
+  }
+
+  .tui-offer-comparison__pricing[data-reprice='up'] :is(.tui-offer-comparison__notice, .tui-price__value) {
+    color: var(--tui-color-warning);
+  }
+
+  .tui-offer-comparison__pricing[data-reprice='down'] :is(.tui-offer-comparison__notice, .tui-price__value) {
+    color: var(--tui-color-positive);
+  }
+
+  .tui-offer-comparison__select {
+    min-block-size: var(--tui-target-min);
+    padding-block: var(--tui-space-2);
+    padding-inline: var(--tui-space-4);
+    border: 1px solid transparent;
+    border-radius: var(--tui-radius-md);
+    background-color: var(--tui-color-accent);
+    color: var(--tui-color-accent-contrast);
+    font: inherit;
+    font-weight: var(--tui-font-weight-semibold);
+    cursor: pointer;
+    transition:
+      background-color var(--tui-motion-effects-default),
+      box-shadow var(--tui-motion-effects-fast),
+      scale var(--tui-motion-spatial-fast);
+  }
+
+  .tui-offer-comparison__select[aria-pressed='true'] {
+    outline: var(--tui-space-1) solid var(--tui-color-text);
+    outline-offset: calc(-1 * var(--tui-space-1));
+  }
+
+  .tui-offer-comparison__select:focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+
+  @media (hover: hover) {
+    .tui-offer-comparison__select:not([aria-disabled='true']):hover {
+      box-shadow: inset 0 0 0 100vmax var(--tui-color-state-hover);
+    }
+  }
+
+  .tui-offer-comparison__select:not([aria-disabled='true']):active {
+    box-shadow: inset 0 0 0 100vmax var(--tui-color-state-pressed);
+    scale: var(--tui-scale-pressed);
+  }
+
+  .tui-offer-comparison__select[aria-disabled='true'] {
+    background-color: var(--tui-color-border);
+    color: var(--tui-color-muted);
+    cursor: not-allowed;
+  }
+
+  /* Loading (ADR 0010): three bones, no animation, no live region. */
+  .tui-offer-comparison__bones {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(9rem, 1fr));
+    gap: var(--tui-space-3);
+    padding: var(--tui-space-3);
+  }
+
+  .tui-offer-comparison__bone {
+    display: block;
+    min-block-size: 12rem;
+    border-radius: var(--tui-radius-sm);
+    background: var(--tui-color-state-pressed);
+  }
+
+  @media (forced-colors: active) {
+    .tui-offer-comparison__mark {
+      background: Highlight;
+    }
+
+    .tui-offer-comparison__select[aria-disabled='true'] {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}
