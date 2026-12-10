@@ -63,9 +63,9 @@ export type SearchFormProps = Omit<ComponentPropsWithoutRef<'form'>, 'children' 
     maxTravelers?: number | undefined;
   };
 
-const { label: _label, ...autosuggestFields } = autosuggestDefaultMessages;
-
-export const searchFormDefaultMessages: SearchFormMessages = {
+export const searchFormDefaultMessages: SearchFormMessages = /* @__PURE__ */ (() => {
+  const { label: _label, ...autosuggestFields } = autosuggestDefaultMessages;
+  return {
   ...autosuggestFields,
   ...dateRangePickerDefaultMessages,
   ...passengerStepperDefaultMessages,
@@ -86,14 +86,18 @@ export const searchFormDefaultMessages: SearchFormMessages = {
   destinationRequired: 'Choose where you fly to',
   sameOriginDestination: 'Choose a destination other than the origin',
   returnRequired: 'Choose a return date',
-};
+  };
+})();
 
 interface Leg {
+  /** Stable React key: legs are added and removed in the middle. */
+  id: number;
   origin: PlaceSuggestion | null;
   destination: PlaceSuggestion | null;
   date: IsoDate | null;
 }
-const emptyLeg: Leg = { origin: null, destination: null, date: null };
+let legId = 0;
+const newLeg = (over: Partial<Leg> = {}): Leg => ({ id: legId++, origin: null, destination: null, date: null, ...over });
 const TYPES: readonly TripType[] = ['roundTrip', 'oneWay', 'multiCity'];
 
 const swapIcon = (
@@ -111,7 +115,7 @@ const removeIcon = (
 function formatDates(start: IsoDate | null, end: IsoDate | null, locale: string): string {
   if (!start) return '';
   const at = (d: IsoDate) => new Date(`${d}T00:00:00Z`);
-  const options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeZone: 'UTC' };
+  const options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeZone: 'UTC', calendar: 'gregory' };
   const run = (l: string) => {
     const f = new Intl.DateTimeFormat(l, options);
     return end ? f.formatRange(at(start), at(end)) : f.format(at(start));
@@ -145,7 +149,7 @@ export function SearchForm({
   const formRef = useRef<HTMLFormElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
   const [tripType, setTripType] = useState<TripType>(defaultTripType);
-  const [legs, setLegs] = useState<Leg[]>(defaultTripType === 'multiCity' ? [emptyLeg, emptyLeg] : [emptyLeg]);
+  const [legs, setLegs] = useState<Leg[]>(defaultTripType === 'multiCity' ? [newLeg(), newLeg()] : [newLeg()]);
   const [ret, setRet] = useState<IsoDate | null>(null);
   const [travelers, setTravelers] = useState<TravelerCounts>(defaultTravelers ?? { adults: 1, childAges: [], infants: 0 });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -165,7 +169,7 @@ export function SearchForm({
   const changeType = (t: TripType) => {
     setTripType(t);
     setErrors({});
-    if (t === 'multiCity') setLegs((ls) => (ls.length < 2 ? [...ls, { ...emptyLeg, origin: ls[0]?.destination ?? null }] : ls));
+    if (t === 'multiCity') setLegs((ls) => (ls.length < 2 ? [...ls, newLeg({ origin: ls[0]?.destination ?? null })] : ls));
     else setLegs((ls) => ls.slice(0, 1));
     if (t !== 'roundTrip') setRet(null);
   };
@@ -249,7 +253,7 @@ export function SearchForm({
         const dateError = errors[`t${i}`];
         const value = leg.date ? (tripType === 'roundTrip' && ret ? { start: leg.date, end: ret } : { start: leg.date }) : null;
         return (
-          <div key={i} role={multi ? 'group' : undefined} aria-label={multi ? formatMessage(m.flightN, { index: i + 1 }, locale) : undefined} className="tui-search-form__leg">
+          <div key={leg.id} role={multi ? 'group' : undefined} aria-label={multi ? formatMessage(m.flightN, { index: i + 1 }, locale) : undefined} className="tui-search-form__leg">
             {multi && (
               <div className="tui-search-form__leg-head" aria-hidden="true">
                 <span className="tui-search-form__leg-title">{formatMessage(m.flightN, { index: i + 1 }, locale)}</span>
@@ -333,7 +337,7 @@ export function SearchForm({
           aria-disabled={legs.length >= maxLegs ? 'true' : undefined}
           onClick={() => {
             if (legs.length >= maxLegs) return;
-            setLegs((ls) => [...ls, { ...emptyLeg, origin: ls[ls.length - 1]?.destination ?? null }]);
+            setLegs((ls) => [...ls, newLeg({ origin: ls[ls.length - 1]?.destination ?? null })]);
           }}
         >
           {m.addFlight}

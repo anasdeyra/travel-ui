@@ -82,7 +82,7 @@ const own = {
     originRequired: '出発地を選択してください',
     destinationRequired: '目的地を選択してください',
     sameOriginDestination: '出発地とは別の目的地を選択してください',
-    returnRequired: '復路の日付を選択してください',
+    returnRequired: '帰りの日を選んでください',
   },
 } satisfies Record<'fr' | 'de' | 'ar' | 'ja', Own>;
 

@@ -86,10 +86,6 @@
     transition: background-color var(--tui-motion-effects-fast);
   }
 
-  .tui-search-form__swap-icon {
-    transform: scaleX(1);
-  }
-
   .tui-search-form__swap-icon:dir(rtl) {
     scale: -1 1;
   }

@@ -130,6 +130,28 @@ export const MultiCity = meta.story({
   },
 });
 
+export const RemoveMiddleLeg = meta.story({
+  args: { defaultTripType: 'multiCity' },
+  play: async ({ canvasElement }) => {
+    const add = () => userEvent.click(within(canvasElement).getByRole('button', { name: 'Add flight' }));
+    await add();
+    await add();
+    await place(canvasElement, 'To', 0, 'par', CDG);
+    await place(canvasElement, 'To', 1, 'new', JFK);
+    await place(canvasElement, 'To', 2, 'bos', BOS);
+    await place(canvasElement, 'To', 3, 'par', CDG);
+    await expect(canvasElement.querySelectorAll('.tui-search-form__leg')).toHaveLength(4);
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Remove flight 3' }));
+    await expect(canvasElement.querySelectorAll('.tui-search-form__leg')).toHaveLength(3);
+    // The other flights keep their text, and the removed one is gone.
+    const to = inputs(canvasElement, 'To');
+    await expect(to[0]!.value).toMatch(/Charles de Gaulle/);
+    await expect(to[1]!.value).toMatch(/Kennedy/);
+    await expect(to[2]!.value).toMatch(/Charles de Gaulle/);
+    await expect(within(canvasElement).queryByDisplayValue(/Boston/)).toBeNull();
+  },
+});
+
 export const OpenJaw = meta.story({
   args: { defaultTripType: 'multiCity' },
   play: async ({ canvasElement, args }) => {

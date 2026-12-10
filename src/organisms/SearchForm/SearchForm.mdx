@@ -67,6 +67,7 @@ An empty round trip, then a full submit by mouse and keyboard, then a one-way se
 Each flight starts no earlier than the one before. An open-jaw is a two-flight multi-city.
 
 <State of={Stories.MultiCity} />
+<State of={Stories.RemoveMiddleLeg} />
 <State of={Stories.OpenJaw} />
 <State of={Stories.MaxLegs} />
 
@@ -120,7 +121,7 @@ Example fixture, the `suggestions` prop of the `Default` story (the form passes 
 
 ### Keyboard
 
-Tab order: trip type radios (one stop, arrow keys move inside) → origin → swap → destination → dates summary → travelers summary → Search. Multi-city repeats origin, swap, destination and dates per flight, then Add flight, then travelers.
+Tab order: trip type radios (one stop, arrow keys move inside) → origin → swap → destination → dates summary → travelers summary → Search. Multi-city repeats origin, swap, destination, dates and Remove flight (from the third flight on) per flight, then Add flight, then travelers.
 
 - Enter or Space on a summary toggles the section. Inside, the date grid and the traveler spinbuttons keep their own keys.
 - Enter in a place field with an active option selects it and does not submit. Enter anywhere else submits.
