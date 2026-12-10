@@ -1,0 +1,161 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './TravelerRow.prompt.md?raw';
+import * as Stories from './TravelerRow.stories';
+
+<Meta of={Stories} />
+
+# TravelerRow
+
+<StatusBadge of={Stories} />
+
+**Level:** Molecule · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** show one Traveler: full name, type and age.
+
+## Hypothesis
+
+`<TravelerRow>` renders any Normalized `Traveler` (any type, any name length or script, missing names or age, infant under one) with the full name never truncated, in every reference locale and direction.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes.
+
+## Problem
+
+- A booking has mixed Travelers: adults, children and infants, each with a different age rule.
+- Names are long, in other scripts, or not known yet. A name that is cut with an ellipsis can no longer be checked against the passport.
+- Name order depends on the locale: Japanese puts the family name first.
+- An infant under one year has no useful age in years.
+
+## State of the art
+
+- Airline manage-booking pages show the name in full, never truncated, because it must match the passport. They show the type, and the age for children and infants.
+- Japanese UIs put the family name first.
+- `Intl.NumberFormat` with the unit `year` gives "8 years" in every locale with no message of our own.
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="TravelerRow" />
+
+Files added: `TravelerRow.tsx`, `TravelerRow.css`, and optionally `TravelerRow.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). It has no composed components and needs nothing else. The package name is a working name; see ADR 0004.
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `TravelerRow`.
+
+<CopyPrompt prompt={prompt} name="TravelerRow" />
+
+## States gallery
+
+### Adult
+
+<State of={Stories.Default} />
+
+### Child
+
+<State of={Stories.Child} />
+
+### Infant
+
+<State of={Stories.Infant} />
+
+### Infant under one year
+
+Age 0 shows a message, because "0 years" is not what a traveler expects.
+
+<State of={Stories.InfantUnderOne} />
+
+### Long name
+
+The full name wraps and is never cut.
+
+<State of={Stories.LongName} />
+
+### Missing name
+
+With an index the row reads "Traveler 2". Without one it shows the type label alone.
+
+<State of={Stories.MissingName} />
+<State of={Stories.MissingNameNoIndex} />
+
+### No age
+
+<State of={Stories.NoAge} />
+
+### Other scripts and name order
+
+<State of={Stories.ArabicName} />
+<State of={Stories.JapaneseNameOrder} />
+
+### Right to left, long translated strings, dark
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Dark} />
+
+### A list of Travelers
+
+<State of={Stories.MixedTravelers} />
+
+## Data contract
+
+<TypeDef names={['Traveler', 'TravelerType']} />
+
+Example fixture, the `traveler` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="traveler" />
+
+```tsx
+<TravelerRow traveler={booking.travelers[1]} index={2} />
+```
+
+- Name: `givenName` and `familyName` go through the `name` template. One part alone shows that part. No name shows the `unnamed` template with `index`, or the type label alone without `index`.
+- Age: an integer of 1 or more shows as an `Intl` unit ("8 years"). Age 0 shows `ageUnderOne`. A missing, negative or fractional age is left out.
+
+## Accessibility
+
+### Keyboard
+
+No interactive parts: nothing to focus.
+
+### Screen readers
+
+- Plain text in DOM order: name, type, age. No hidden text is needed.
+- No landmark, no heading and no live region. The context (a list, an order page) owns them.
+- Colour is never the only signal: type and age are text. Axe checks the contrast in both schemes.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this molecule.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the age text (`Intl.NumberFormat`). An invalid tag falls back to `en`.
+- `messages` has six entries: `adult`, `child`, `infant`, `name` (`{given}`, `{family}`), `unnamed` (`{index}`) and `ageUnderOne`. Each sentence with variables is one template, so a translation can reorder it.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `TravelerRow.messages.ts` (`travelerRowLocales`). The `ja` set puts the family name first. No key is plural, so Arabic needs no extra categories.
+- Layout uses logical properties and the same DOM in `rtl`. The separator before the age is a CSS line, not a glyph.
+
+## Customization
+
+Tokens read: `--tui-color-text`, `--tui-color-muted`, `--tui-font-size-sm`, `--tui-font-weight-semibold`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`. Pass `className` to add your own class to the root `<div>`; every other `<div>` attribute is forwarded.
+
+**Do:** pass `givenName` and `familyName` separately and let the `name` template order them.
+**Don't:** truncate the name with an ellipsis, or build the full name string yourself.
+
+## Limits
+
+- No middle names, titles or name suffixes: the model has a given name and a family name.
+- The name is shown as sent. It is never transliterated or case-changed.
+- Date of birth is not shown: the model carries an age only.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
+
+## Conclusion
+
+Hypothesis accepted. Any Traveler renders with the full name intact, the type and the age through `Intl`, in every reference locale and direction. Known limits: no middle names or titles, messages pending native review.
