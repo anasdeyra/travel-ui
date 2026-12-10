@@ -34,6 +34,12 @@ export { RoomOption } from './molecules/RoomOption/RoomOption';
 export type { RoomOptionMessages, RoomOptionProps } from './molecules/RoomOption/RoomOption';
 
 // Sprint 7: search field organisms
+export { Autosuggest } from './organisms/Autosuggest/Autosuggest';
+export type { AutosuggestMessages, AutosuggestProps } from './organisms/Autosuggest/Autosuggest';
+export { DateRangePicker } from './organisms/DateRangePicker/DateRangePicker';
+export type { DateRangePickerMessages, DateRangePickerProps } from './organisms/DateRangePicker/DateRangePicker';
+export { PassengerStepper } from './organisms/PassengerStepper/PassengerStepper';
+export type { PassengerStepperMessages, PassengerStepperProps } from './organisms/PassengerStepper/PassengerStepper';
 
 // Sprint 8: filters and rating summary
 

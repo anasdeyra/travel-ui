@@ -1,0 +1,159 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './DateRangePicker.prompt.md?raw';
+import * as Stories from './DateRangePicker.stories';
+
+<Meta of={Stories} />
+
+# DateRangePicker
+
+<StatusBadge of={Stories} />
+
+**Level:** Organism · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** picks a date range or one date on an Intl month grid, keyboard-first, in every reference locale and direction, with no clock reads.
+
+## Hypothesis
+
+`<DateRangePicker>` picks a departure and return (or check-in and check-out) range, or one date, on a month grid built from `Intl` only, with the APG date-grid keyboard model, correct week start and mirroring in every reference locale and direction, and no clock reads.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes. The component is 3.3 kB min+gzip alone (budget 12 kB).
+
+## Problem
+
+- Date pickers are the most rebuilt field in travel and the most often inaccessible: a canvas of clickable divs, no keyboard model, a week that always starts on Sunday.
+- A range has two clicks, a start and an end, and the second click can be before the first.
+- Flights say departure and return; stays say check-in and check-out and count nights.
+- "Today" decides which days are past. Reading the clock inside the component makes it untestable and wrong across time zones.
+
+## State of the art
+
+- The APG date picker dialog and grid define the keys: arrows move by a day or a week, Home and End by a week, Page Up and Page Down by a month, Shift with them by a year.
+- Travel sites show two months side by side, shade the range, and say the number of nights.
+- `Intl.Locale` gives the first day of the week and `Intl.DateTimeFormat` the month names, weekday names and `formatRange`, so no calendar library is needed.
+- The consumer passes `min` (today). The component never calls the clock.
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="DateRangePicker" />
+
+Files added: `DateRangePicker.tsx`, `DateRangePicker.css`, and optionally `DateRangePicker.messages.ts` (reference messages for `fr`, `de`, `ar` and `ja`). It composes no other component and needs nothing else. The package name is a working name; see ADR 0004.
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `DateRangePicker`.
+
+<CopyPrompt prompt={prompt} name="DateRangePicker" />
+
+## States gallery
+
+### Default
+
+Past days are `aria-disabled` and ignore clicks.
+
+<State of={Stories.Default} />
+
+### Range selection and selected
+
+Two clicks make a range; a click before the start restarts it.
+
+<State of={Stories.RangeSelection} />
+<State of={Stories.RangeSelected} />
+
+### Single date and stay
+
+<State of={Stories.SingleDate} />
+<State of={Stories.Stay} />
+
+### Limits: min and max, long range, leap year
+
+<State of={Stories.MinMax} />
+<State of={Stories.LongRange} />
+<State of={Stories.LeapYear} />
+
+### Keyboard
+
+<State of={Stories.KeyboardModel} />
+
+### Validation
+
+<State of={Stories.ValidationError} />
+
+### Right to left, long translated strings, dark
+
+In `ar` the arrows are mirrored and the week starts on Saturday; in `de` it starts on Monday.
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Dark} />
+
+## Data contract
+
+`value` and `defaultValue` are a `DateRange`: `start` and, for a complete range, `end`, both `IsoDate` calendar dates (`YYYY-MM-DD`). `min` is required and is "today" from your app.
+
+<TypeDef names={['DateRange', 'IsoDate']} />
+
+Example fixture, the `defaultValue` prop of the `RangeSelected` story:
+
+<Fixture of={Stories.RangeSelected} arg="defaultValue" />
+
+```tsx
+<DateRangePicker min={today} value={range} onChange={setRange} />
+<DateRangePicker min={today} kind="stay" />
+```
+
+- Selection: in `range` mode the first click sets `start`; a second click on or after it sets `end`; a click before the start restarts. In `single` mode every click sets `start` only. `onChange` is called on every selection.
+- Disabled: days before `min` or after `max` are `aria-disabled` and ignored on click, but stay focusable.
+- Validation: `invalid` shows `dateRequired` under the grids; `errorMessage` replaces it. Both grids get `aria-describedby`.
+
+## Accessibility
+
+### Keyboard
+
+- Arrow Left and Right move a day (swapped in right-to-left), Arrow Up and Down a week, Home and End to the start and end of the locale week, Page Up and Page Down a month, Shift with them a year. Moving past the visible months shifts the view.
+- Enter and Space select the focused day. Only one day is in the tab order (roving tabindex); focus moves only after a key press in the grid, never on render.
+- The previous and next month buttons are regular buttons.
+
+### Screen readers
+
+- Each month is a `grid` named by its heading, with column headers (the long weekday name is spoken, the short one is visual only) and `gridcell` days. Selected and in-range days have `aria-selected`.
+- A day's name is its full date; the first and last day of a range add the role ("Departure", "Return", "Check-in", "Check-out").
+- One `role="status"` region says what to do next ("Choose a return date"), then the range and the number of nights.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA, TalkBack) is required for organisms (FR-A4) and has not been done yet: the roles and states follow the APG patterns, and the `play` tests check them in the DOM.
+- Disabled days stay focusable so a keyboard user can find out why they cannot be chosen; the day says nothing more than its date.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the month and weekday names and the range text (`Intl.DateTimeFormat`, Gregorian calendar, UTC), the digits (`Intl.NumberFormat`) and the first day of the week (`Intl.Locale`, Monday when the runtime cannot say). An invalid tag falls back to `en`.
+- `messages` has these entries: `departureDate`, `returnDate`, `checkIn`, `checkOut`, `previousMonth`, `nextMonth`, `chooseDeparture`, `chooseReturn`, `chooseCheckIn`, `chooseCheckOut`, `nightCount`, `dateWithRole`, `dateRequired`. Each sentence with variables is one template, so a translation can reorder it. Plural entries use the `Intl.PluralRules` categories of the locale.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `DateRangePicker.messages.ts` (`dateRangePickerLocales`). Arabic plurals carry all six categories.
+- Layout uses logical properties and the same DOM in `rtl`.
+
+## Customization
+
+Tokens read: `--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-border`, `--tui-color-muted`, `--tui-color-negative`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-color-surface`, `--tui-color-text`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-family`, `--tui-font-size-sm`, `--tui-font-size-xs`, `--tui-font-weight-medium`, `--tui-font-weight-semibold`, `--tui-motion-effects-fast`, `--tui-radius-full`, `--tui-radius-sm`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-5`, `--tui-target-min`. Pass `className` to add your own class to the root `<div>`; every other `<div>` attribute is forwarded.
+
+**Do:** pass `min` from your own clock and update it when the day changes.
+**Don't:** read the clock for "today" inside a wrapper that remounts the picker, or format the dates yourself for the status text.
+
+## Limits
+
+- Gregorian grid only: other calendars show Gregorian dates in the locale's digits.
+- No price per day.
+- No range preview on hover.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
+
+## Conclusion
+
+Hypothesis accepted. A range, a single date or a stay is picked on an Intl grid with the APG keys, the right week start and mirroring, and no clock reads. Known limits: Gregorian only, no day prices, no hover preview; messages pending native review.

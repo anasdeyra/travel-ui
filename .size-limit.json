@@ -208,5 +208,41 @@
       "react-dom",
       "react/jsx-runtime"
     ]
+  },
+  {
+    "name": "Autosuggest organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ Autosuggest }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "DateRangePicker organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ DateRangePicker }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "PassengerStepper organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ PassengerStepper }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
   }
 ]
