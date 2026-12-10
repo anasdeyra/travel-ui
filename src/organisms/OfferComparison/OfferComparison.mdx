@@ -1,0 +1,176 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './OfferComparison.prompt.md?raw';
+import * as Stories from './OfferComparison.stories';
+
+<Meta of={Stories} />
+
+# OfferComparison
+
+<StatusBadge of={Stories} />
+
+**Level:** Organism · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** compare up to 3 FlightOffers side by side, including fare brand rules and baggage, with a differences-only view and the same Select rules as OfferCard.
+
+## Hypothesis
+
+A traveler can compare up to 3 `FlightOffer`s side by side, including Fare brand change and refund rules and baggage, with differences surfaced in one toggle, and select one with the same state rules as `OfferCard`.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes. The toggle, the keyboard selection, a repriced column, a sold-out column and the 375 px scroll region are all proven by `play` tests. The "under 10 seconds" claim is a human measurement, not a CI check (see Limits).
+
+## Problem
+
+- Fare brands (Light, Classic, Flex) look the same in a list of cards. What differs is the bags and the change and refund rules, buried in each card.
+- Comparison tables are wide. On a phone they either break the page or hide the labels.
+- Each column can reprice or sell out while the traveler reads it, and the Select button must keep focus when it does.
+
+## State of the art
+
+- Airline fare-family tables: one column per brand, one row per rule (bags, changes, refunds), the price at the top, a Select button at the bottom.
+- Kayak and Google Flights compare views: a "show differences only" switch to cut the table down.
+- WAI-ARIA APG table pattern: a `<table>` with `<caption>`, column headers `scope="col"` and row headers `scope="row"`. A table that scrolls needs a focusable, named region (axe `scrollable-region-focusable`).
+
+We compose `Price`, `AvailabilityBadge`, `BaggageAllowance`, `StopsIndicator`, `DateTime` and `Duration`. The state of each column comes from `offerState` and `repriceDirection` in `@travel-ui/core` (ADR 0008).
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="OfferComparison" />
+
+Files added: `OfferComparison.tsx`, `OfferComparison.css`, and its dependencies with their CSS files (see ADR 0004): `Price.tsx`, `AvailabilityBadge.tsx`, `BaggageAllowance.tsx`, `StopsIndicator.tsx`, `DateTime.tsx`, `Duration.tsx` and `LocationCode.tsx`. Optionally add `OfferComparison.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`, including the keys of every composed component). It shows no carrier logo, so it needs no logo files.
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `OfferComparison`.
+
+<CopyPrompt prompt={prompt} name="OfferComparison" />
+
+## States gallery
+
+### Three fare brands
+
+<State of={Stories.Default} />
+
+### Differences only
+
+Press Space on the checkbox: the rows that are the same in every column are hidden. The columns stay.
+
+<State of={Stories.DifferencesOnly} />
+<State of={Stories.AllSameBaggage} />
+
+### Select
+
+<State of={Stories.SelectOffer} />
+
+### Repriced and sold out
+
+<State of={Stories.RepricedColumn} />
+<State of={Stories.SoldOutColumn} />
+
+### Two offers, more than three, no brand name, round trip
+
+<State of={Stories.TwoOffers} />
+<State of={Stories.MoreThanThree} />
+<State of={Stories.UnbrandedColumns} />
+<State of={Stories.DifferentConnection} />
+<State of={Stories.RoundTrip} />
+
+### Phone
+
+<State of={Stories.Phone} />
+
+### Loading
+
+<State of={Stories.Loading} />
+
+### Right to left, long translated strings, dark
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Dark} />
+
+## Data contract
+
+`offers` is a list of `FlightOffer` from `@travel-ui/core`. Only the first three are shown. `fareBrand` carries the name and the change and refund rules.
+
+<TypeDef names={['FlightOffer', 'FareBrand', 'FareRule', 'BaggageAllowance']} />
+
+Example fixture, the `offers` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="offers" />
+
+```tsx
+<OfferComparison offers={offers} now={now} onSelectOffer={choose} selectedOfferId={chosenId} />
+```
+
+- Columns: the fare brand name, or "Offer N". Rows: price, one per Leg index, carry-on, checked bags, changes, refunds, availability, Select.
+- A row is "the same" when its value is equal in every column. The price and Select rows are never hidden. A missing rule shows "Not specified", never "Not allowed".
+- Baggage: the first allowance with neither `travelerIds` nor `segmentIds`. Scoped allowances belong to the Itinerary.
+- State: `offerState(offer, now)`. Precedence: sold out, expired, repriced, bookable.
+
+## Accessibility
+
+### Keyboard
+
+| Key | Action |
+|-----|--------|
+| Tab | Moves to the checkbox, the table's scroll region, then each Select button in column order. |
+| Space | On the checkbox, toggles differences only. |
+| Arrow keys | On the scroll region, scroll the table. |
+| Enter, Space | On Select, selects the Offer. |
+
+A sold-out or expired Select button stays in the tab order with `aria-disabled="true"` and ignores activation.
+
+### Screen readers
+
+- A real `<table>` with a caption, column headers (`scope="col"`) and row headers (`scope="row"`), so table navigation reads each cell with its column and row.
+- The scroll region is named by the caption and focusable, so a keyboard user can scroll it.
+- Each column has one `role="status"` region, its price block, always rendered. A reprice is announced once, in that column only. Select is described by it, so three Select buttons differ and a disabled one says why.
+- A cell that differs from the others has a visible bar and the hidden text "Differs".
+- While loading: `aria-busy="true"`, a hidden "Loading…" text and an `aria-hidden` placeholder. No live region.
+
+### Known limits
+
+- Speech is not proven by the tests. VoiceOver and NVDA runs are a human step (FR-A4).
+- Hiding rows with the checkbox does not announce how many rows are left.
+- The loading placeholder has the loaded table's rows and columns, but each bone is one line high: it is shorter than a loaded table whose Leg, bag and price cells wrap to several lines.
+- The Select row header is visually hidden (the button already shows the name), so a screen reader reads "Select" twice.
+- The trip type (Outbound / Return) is used only when every Offer has the same number of Legs; otherwise the rows read "Flight 1", "Flight 2".
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the price (`Intl.NumberFormat`), the times and durations (`Intl.DateTimeFormat`, `Intl.NumberFormat`), the stops, the remaining count and the bag counts (`Intl.PluralRules`). An invalid tag falls back to `en`.
+- `messages` is one flat set: `available`, `caption`, `carryOn`, `carryOnUnknown`, `carryOnWithWeight`, `checked`, `checkedUnknown`, `checkedWithWeight`, `daysEarlier`, `daysLater`, `differencesOnly`, `differs`, `expired`, `inbound`, `included`, `legHeading`, `limited`, `limitedUnknown`, `loading`, `notAllowed`, `notSpecified`, `offerN`, `onRequest`, `outbound`, `overnight`, `previous`, `priceChanged`, `priceDown`, `priceUp`, `rowAvailability`, `rowCarryOn`, `rowChange`, `rowChecked`, `rowPrice`, `rowRefund`, `select`, `soldOut`, `stops`, `unavailable`, `withFee`. Its own keys are `caption`, `offerN`, `differencesOnly`, `differs`, `rowPrice`, `rowCarryOn`, `rowChecked`, `rowChange`, `rowRefund`, `rowAvailability`, `included`, `withFee`, `notAllowed`, `notSpecified`, `outbound`, `inbound`, `legHeading`, `priceUp`, `priceDown`, `priceChanged`, `select` and `loading`. The shared keys have the same text as in `OfferCard` and `Itinerary`.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `OfferComparison.messages.ts` (`offerComparisonLocales`), built from the composed sets.
+- Layout uses logical properties and the same DOM in `rtl`. The sticky row-header column sits on the inline start.
+
+## Customization
+
+Tokens read: `--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-border`, `--tui-color-muted`, `--tui-color-positive`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-color-surface-raised`, `--tui-color-text`, `--tui-color-warning`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-family`, `--tui-font-size-md`, `--tui-font-size-sm`, `--tui-font-size-xl`, `--tui-font-weight-semibold`, `--tui-motion-effects-default`, `--tui-motion-effects-fast`, `--tui-motion-spatial-fast`, `--tui-radius-md`, `--tui-radius-sm`, `--tui-scale-pressed`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-space-5`, `--tui-target-min`. Pass `className` to add your own class to the root `<div>`; every other `<div>` attribute is forwarded.
+
+- The root carries `data-state` (`loaded` or `loading`). A row carries `data-same`, a cell `data-differs`, a price block `data-reprice` (`up`, `down`, `changed`), a column header `data-selected`.
+- Motion: transitions only, on colour and the button press. Reduced motion is handled by the tokens.
+
+**Do:** pass `now` from one clock in your app, and `selectedOfferId` for the Offer the traveler picked.
+**Don't:** use `disabled` on Select, hide the table's scroll region, or add a live region for a reprice.
+
+## Limits
+
+- Three offers at most: more are cut, in the order received.
+- Whole-offer baggage only. Allowances scoped to a Traveler or Segment are not compared.
+- The fare rules are the model's three values (included, for a fee, not allowed). Fee amounts are not in the model.
+- Without `now`, an Offer never shows as expired.
+- The "under 10 seconds" claim is not measured in CI. It is a manual check in Sprint 13.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted.
+
+## Conclusion
+
+Hypothesis accepted for the build: three brands compare by baggage, rules and price in one table, the toggle hides what is the same, and Select follows the `OfferCard` state rules. The 10-second claim stays open until the Sprint 13 manual check. Known limits: three offers, whole-offer baggage, speech not yet checked, translations pending native review.

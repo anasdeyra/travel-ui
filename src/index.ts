@@ -56,4 +56,8 @@ export { SearchForm } from './organisms/SearchForm/SearchForm';
 export type { SearchFormMessages, SearchFormProps } from './organisms/SearchForm/SearchForm';
 
 // Sprint 11: itinerary and comparison
+export { Itinerary } from './organisms/Itinerary/Itinerary';
+export type { ItineraryMessages, ItineraryProps } from './organisms/Itinerary/Itinerary';
+export { OfferComparison } from './organisms/OfferComparison/OfferComparison';
+export type { OfferComparisonMessages, OfferComparisonProps } from './organisms/OfferComparison/OfferComparison';
 
