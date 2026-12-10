@@ -186,6 +186,18 @@
     ]
   },
   {
+    "name": "ResultsList organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ ResultsList }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
     "name": "TravelerRow molecule alone (JS, min+gzip, core bundled)",
     "path": "dist/index.js",
     "import": "{ TravelerRow }",
