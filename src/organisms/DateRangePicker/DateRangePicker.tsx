@@ -118,6 +118,14 @@ const fmt = (locale: string, options: Intl.DateTimeFormatOptions) => {
   }
 };
 
+const numberFormat = (locale: string, options?: Intl.NumberFormatOptions) => {
+  try {
+    return new Intl.NumberFormat(locale, options);
+  } catch {
+    return new Intl.NumberFormat(DEFAULT_LOCALE, options);
+  }
+};
+
 /** A month grid date picker for a range or one date. `Intl` only, the APG date grid, no clock reads (`min` is "today"). */
 export function DateRangePicker({
   min,
@@ -164,7 +172,7 @@ export function DateRangePicker({
     setFocus(d);
     if (disabled(d)) return;
     const next: DateRange =
-      mode === 'range' && range && range.end === undefined && d >= range.start ? { start: range.start, end: d } : { start: d };
+      mode === 'range' && range && range.end === undefined && (stay ? d > range.start : d >= range.start) ? { start: range.start, end: d } : { start: d };
     setInner(next);
     onChange?.(next);
   };
@@ -205,7 +213,7 @@ export function DateRangePicker({
   const titleFmt = fmt(locale, { month: 'long', year: 'numeric' });
   const shortFmt = fmt(locale, { weekday: 'short' });
   const longFmt = fmt(locale, { weekday: 'long' });
-  const numFmt = new Intl.NumberFormat(locale);
+  const numFmt = numberFormat(locale);
   const startRole = stay ? m.checkIn : m.departureDate;
   const endRole = stay ? m.checkOut : m.returnDate;
 

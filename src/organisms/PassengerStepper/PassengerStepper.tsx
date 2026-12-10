@@ -85,6 +85,14 @@ const icon = (d: string) => (
   </svg>
 );
 
+const numberFormat = (locale: string, options?: Intl.NumberFormatOptions) => {
+  try {
+    return new Intl.NumberFormat(locale, options);
+  } catch {
+    return new Intl.NumberFormat(DEFAULT_LOCALE, options);
+  }
+};
+
 /** Sets adults, children with ages, infants and rooms within the consumer's limits (APG spinbutton per row). */
 export function PassengerStepper({
   value,
@@ -106,7 +114,7 @@ export function PassengerStepper({
   const counts = value ?? inner;
   const { adults, childAges, infants, rooms } = counts;
   const children = childAges.length;
-  const num = new Intl.NumberFormat(locale);
+  const num = numberFormat(locale);
   const isInvalid = Boolean(invalid || errorMessage);
   const errorId = `${id}-error`;
 
@@ -147,7 +155,7 @@ export function PassengerStepper({
   };
 
   const ageText = (age: number) =>
-    age === 0 ? m.ageUnderOne : new Intl.NumberFormat(locale, { style: 'unit', unit: 'year', unitDisplay: 'long' }).format(age);
+    age === 0 ? m.ageUnderOne : numberFormat(locale, { style: 'unit', unit: 'year', unitDisplay: 'long' }).format(age);
   const ages = Array.from({ length: Math.max(0, childAgeRange.max - childAgeRange.min + 1) }, (_, i) => childAgeRange.min + i);
   const note_ = note === 'max' ? formatPlural(m.maxTravelersNote, maxTravelers, locale) : note === 'infants' ? m.infantsNote : '';
 

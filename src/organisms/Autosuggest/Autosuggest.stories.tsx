@@ -1,4 +1,5 @@
 import type { Decorator } from '@storybook/react-vite';
+import { useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
@@ -106,6 +107,37 @@ export const KeyboardModel = meta.story({
     await expect(input).toHaveValue('');
     await expect(args.onChange).toHaveBeenLastCalledWith(null);
     await oneRegion(canvasElement);
+  },
+});
+
+export const EditedTextKeepsSelection = meta.story({
+  args: { defaultValue: placeSuggestions.cdg },
+  decorators: [room],
+  play: async ({ canvasElement }) => {
+    const { input } = parts(canvasElement);
+    await userEvent.type(input, 'Lyon');
+    await userEvent.tab();
+    // The text never disagrees with the selected place.
+    await expect(input).toHaveValue('Paris Charles de Gaulle (CDG)');
+  },
+});
+
+export const ActiveResetOnNewSuggestions = meta.story({
+  decorators: [room],
+  render: (args) => {
+    const [list, setList] = useState(parisResults);
+    return <Autosuggest {...args} suggestions={list} onInputChange={(t) => setList(t.length > 3 ? hotelResults.slice(0, 1) : parisResults)} />;
+  },
+  play: async ({ canvasElement }) => {
+    const { input } = parts(canvasElement);
+    await userEvent.type(input, 'par');
+    await waitFor(() => expect(parts(canvasElement).options).toHaveLength(3));
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+    await expect(input).toHaveAttribute('aria-activedescendant');
+    await userEvent.type(input, 'i');
+    await waitFor(() => expect(parts(canvasElement).options).toHaveLength(1));
+    await expect(input).not.toHaveAttribute('aria-activedescendant');
+    await expect(parts(canvasElement).listbox).toHaveAttribute('aria-labelledby', canvasElement.querySelector('label')!.id);
   },
 });
 

@@ -105,10 +105,16 @@ export function Autosuggest({
   const [seen, setSeen] = useState(selected);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [seenList, setSeenList] = useState(suggestions);
   // A controlled value that changed from outside (e.g. a swap) replaces the text.
   if (value !== undefined && value !== seen) {
     setSeen(value);
     setText(labelOf(value));
+  }
+  // New suggestions replace the options: an old index must not point at a missing one.
+  if (suggestions !== seenList) {
+    setSeenList(suggestions);
+    setActive(-1);
   }
 
   const n = suggestions.length;
@@ -193,7 +199,7 @@ export function Autosuggest({
 
   return (
     <div {...rest} className={className ? `tui-autosuggest ${className}` : 'tui-autosuggest'}>
-      <label className="tui-autosuggest__label" htmlFor={`${id}-input`}>
+      <label id={`${id}-label`} className="tui-autosuggest__label" htmlFor={`${id}-input`}>
         {m.label}
       </label>
       <input
@@ -212,7 +218,11 @@ export function Autosuggest({
         value={text}
         onChange={onInput}
         onKeyDown={onKeyDown}
-        onBlur={() => setOpen(false)}
+        onBlur={() => {
+          setOpen(false);
+          // An edited text no longer matches the selected place: restore the label so the two never disagree.
+          if (selected && text !== labelOf(selected)) setText(labelOf(selected));
+        }}
       />
       {isInvalid ? (
         <p id={errorId} className="tui-autosuggest__error">
@@ -236,7 +246,7 @@ export function Autosuggest({
       ) : null}
       {listed ? (
         <div className="tui-autosuggest__popup">
-          <ul role="listbox" id={listboxId} className="tui-autosuggest__list" aria-labelledby={`${id}-input`}>
+          <ul role="listbox" id={listboxId} className="tui-autosuggest__list" aria-labelledby={`${id}-label`}>
             {suggestions.map((place, i) => (
               <li
                 key={place.id}
