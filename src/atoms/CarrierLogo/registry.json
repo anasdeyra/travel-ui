@@ -1,5 +1,5 @@
 {
-  "$comment": "Extras for CarrierLogo that the import graph cannot show (ADR 0004). Read by the CLI from Sprint 7.",
+  "$comment": "Extras for CarrierLogo that the import graph cannot show (ADR 0004). Read by the CLI from Sprint 12.",
   "assets": {
     "from": "assets/carriers",
     "files": ["{IATA}.svg", "{IATA}-dark.svg"],

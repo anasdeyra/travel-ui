@@ -216,35 +216,57 @@ Built now, with 9 real components to test it on, so molecules and organisms land
 4. Judge the state stripe and notice motion by eye, including reduced motion (FR-M3).
 5. Optional: native review of the new messages. Watch `priceUp` and `priceDown` (traveler-facing claims) and the ja name order.
 
-## Sprint 7: Registry CLI (L)
+## Sprint 7: Search field organisms (L)
 
-Moved after the molecules so the component dependency graph is real. Implements the CLI in the existing `packages/cli` stub, following [CLI.md](./CLI.md): `add`, `diff`, `update`, install-directory choice, per-component dependency metadata (FR-C4), no silent overwrite of consumer edits (PRD §6.1).
+The three field components `SearchForm` composes, built first so the form is assembly, not invention. Each is an interactive organism (`"use client"`), keyboard-first, RTL-safe and uses `Intl` only. See [ADR 0009](./adr/0009-search-and-filter-organisms.md).
 
-**Exit:** in a clean Vite and a clean Next.js project, `npx @travel-ui/cli add Price` (working name, see ADR 0004) renders a component in under 5 minutes with no config change (PRD §5); `add OfferCard` pulls in only what it composes.
+| Component | Notes |
+|-----------|-------|
+| `Autosuggest` | Combobox keyboard model, announced result count, loading, empty and error states (FR-C7). Suggestions arrive from the consumer; no network code. |
+| `DateRangePicker` | Departure and return, or check-in and check-out; month grid from `Intl`; one-way (single date) mode; RTL; long ranges. |
+| `PassengerStepper` | Adults, children with ages, infants and rooms; min and max limits; one accessible value per control. |
 
-## Sprint 8: ResultsList (L)
+**Exit:** all three Accepted or Rejected with recorded limits; keyboard models tested in `play` functions (FR-A1); RTL and long-string stories pass.
 
-Large list with sort, focus retention, live-region result counts, keyboard model, reorder animation. Hardest performance target.
-
-**Exit:** 200-Offer fixture, no interaction > 100 ms in CI; keyboard model tested in a `play` function (FR-A1).
-
-## Sprint 9: SearchForm (L)
-
-Origin and destination, date grid, Traveler counts, round-trip and Open-jaw. Largest keyboard surface.
-
-**Exit:** keyboard model tested; RTL and long-string stories pass; date input uses `Intl` only.
-
-## Sprint 10: Itinerary and OfferComparison (L)
-
-`Itinerary` (Legs, Connections, Travelers) and `OfferComparison` (up to 3 Offers, Fare brand differences).
-
-**Exit:** 20 of 20 components Accepted or Rejected with recorded limits.
-
-## Sprint 11: Release hardening (M)
+## Sprint 8: Filters, rating summary and loading states (M)
 
 | Work | Requirement |
 |------|-------------|
-| Manual VoiceOver (Safari) and NVDA (Firefox) pass on all four organisms, recorded in their `*.mdx`. | FR-A4 |
+| `FilterChips`: toggle chips with selected state and counts, price buckets, announced result change. | FR-C6, FR-A3 |
+| `RatingSummary`: score, review count, rating bars, link to third-party reviews. | |
+| Loading state (skeleton placeholder, same layout, `aria-busy`) added to `OfferCard` and `RoomOption`; each existing component's `*.mdx` gets a loading story. | FR-C7 |
+
+**Exit:** `FilterChips` and `RatingSummary` Accepted or Rejected with recorded limits; `OfferCard` and `RoomOption` loading stories pass axe and show zero layout shift.
+
+## Sprint 9: ResultsList (L)
+
+Large list with sort, focus retention, live-region result counts, keyboard model, reorder animation, and a loading state (FR-C7). Hardest performance target. Hosts `FilterChips` (Sprint 8) and announces the filtered result count.
+
+**Exit:** 200-Offer fixture, no interaction > 100 ms in CI; keyboard model tested in a `play` function (FR-A1).
+
+## Sprint 10: SearchForm (L)
+
+Composes `Autosuggest`, `DateRangePicker` and `PassengerStepper` (Sprint 7) with the trip-type toggle (round trip, one way, multi-city), swap button, round-trip and Open-jaw. Largest keyboard surface.
+
+**Exit:** keyboard model tested; RTL and long-string stories pass; date input uses `Intl` only; the three field components are reused, not rebuilt.
+
+## Sprint 11: Itinerary and OfferComparison (L)
+
+`Itinerary` (Legs, Connections, Travelers) and `OfferComparison` (up to 3 Offers, Fare brand differences).
+
+**Exit:** 25 of 25 components Accepted or Rejected with recorded limits.
+
+## Sprint 12: Registry CLI (L)
+
+Deliberately the last build sprint, just before release hardening: the CLI copies components and their dependencies, so it is built once all 25 components exist and the dependency graph is final. Implements the CLI in the existing `packages/cli` stub, following [CLI.md](./CLI.md): `add`, `diff`, `update`, install-directory choice, per-component dependency metadata (FR-C4), no silent overwrite of consumer edits (PRD §6.1).
+
+**Exit:** in a clean Vite and a clean Next.js project, `npx @travel-ui/cli add Price` (working name, see ADR 0004) renders a component in under 5 minutes with no config change (PRD §5); `add OfferCard` pulls in only what it composes.
+
+## Sprint 13: Release hardening (M)
+
+| Work | Requirement |
+|------|-------------|
+| Manual VoiceOver (Safari) and NVDA (Firefox) pass on all eight organisms, recorded in their `*.mdx`. | FR-A4 |
 | Finish the landing page with real components. | FR-D2 |
 | Full SRD §9 audit: inventory, CI gate, page sections, toolbar, `llms.txt`, size budgets. | SRD §9 |
 | Browser fallbacks checked (`linear()`, `light-dark()`) in last-two-versions Chrome, Edge, Firefox, Safari, iOS Safari. | NFR-4 |
@@ -261,14 +283,14 @@ These block or reshape sprints. A recommendation is given for each.
 | ID | Decision | Blocks | Recommendation |
 |----|----------|--------|----------------|
 | D1 | ~~Registry CLI and shared npm package in v1?~~ **Decided: yes.** Added to SRD §9 criterion 6. | | Done |
-| D2 | Registry CLI command set and install-directory resolution. **Decided:** `add`, `diff` and `update`, with the directory in `travel-ui.json` written on first `add`. See [CLI.md](./CLI.md). | Sprint 7 | Done |
+| D2 | Registry CLI command set and install-directory resolution. **Decided:** `add`, `diff` and `update`, with the directory in `travel-ui.json` written on first `add`. See [CLI.md](./CLI.md). | Sprint 12 | Done |
 | D3 | `CarrierLogo` source. **Decided:** bundle SVGs downloaded from [Soaring Symbols](https://github.com/soaring-symbols/soaring-symbols) into the repo. Keep its disclaimer (logos belong to the airlines, not covered by the MIT licence) in the docs page and the registry entry. | Sprint 2 | Done. Trademark risk recorded in [ADR 0005](./adr/0005-carrier-logos-from-soaring-symbols.md). |
 | D4 | Phase 2 docs app framework. | After v1 | Defer, per SRD §10.3. |
-| D5 | npm package names (`@travel-ui/*` are working names; unscoped `travel-ui` is taken). | Sprint 7 | Decide before Sprint 7; check `@travel-ui` org availability on npm. |
+| D5 | npm package names (`@travel-ui/*` are working names; unscoped `travel-ui` is taken). | Sprint 12 | Decide before Sprint 12; check `@travel-ui` org availability on npm. |
 
 ## Risks
 
-- **Sprints 8 to 10 carry the risk.** Organisms have the hardest hypotheses and the manual screen reader pass. If scope must be cut, defer `OfferComparison` to v1.1 with `SeatMap`.
+- **Sprints 7 to 11 carry the risk.** Organisms have the hardest hypotheses and the manual screen reader pass. If scope must be cut, defer `OfferComparison` to v1.1 with `SeatMap`.
 - **Logo licensing.** Airline logos are trademarks and many public sets have unclear licences. Redistributing them inside consumer repos is the risk. If the licence does not allow it, fall back to text-only and keep the download script as an opt-in for consumers.
 - **Token renames are breaking** (ADR 0003 consequences). Finish the token set in Sprint 0 and treat later renames as costly.
-- **Docs site before molecules** (Sprint 4) means the landing page is incomplete until Sprint 11. Accepted trade: the page template is proven early.
+- **Docs site before molecules** (Sprint 4) means the landing page is incomplete until Sprint 13. Accepted trade: the page template is proven early.

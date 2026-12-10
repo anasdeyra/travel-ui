@@ -205,5 +205,5 @@ The roadmap, with exit criteria per sprint, lives in [docs/SPRINTS.md](./SPRINTS
 
 1. Browser support target: decided, see [SRD](./SRD.md) NFR-4 (last two versions of Chrome, Edge, Firefox and Safari, with graceful fallbacks).
 2. Should provider adapters (e.g. Amadeus NDC → normalized model) live in this repo as separate packages later? Still open.
-3. Package name and npm scope for publishing: open. `@travel-ui/core` and `@travel-ui/cli` are working names; decide before Sprint 7 (see [ADR 0004](./adr/0004-package-and-registry-layout.md)).
+3. Package name and npm scope for publishing: open. `@travel-ui/core` and `@travel-ui/cli` are working names; decide before Sprint 12 (see [ADR 0004](./adr/0004-package-and-registry-layout.md)).
 4. License: MIT.

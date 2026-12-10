@@ -16,7 +16,7 @@ Install a component directly into your project:
 npx @travel-ui/cli add Price
 ```
 
-The package name is a working name, TBD before Sprint 7; see [ADR 0004](./docs/adr/0004-package-and-registry-layout.md). Not published yet.
+The package name is a working name, TBD before Sprint 12; see [ADR 0004](./docs/adr/0004-package-and-registry-layout.md). Not published yet.
 
 Import and use it like any other local React component:
 
@@ -40,7 +40,7 @@ See the [component inventory](./docs/COMPONENTS.md) for status and the [SRD](./d
 
 ## Repository layout
 
-The repository uses npm workspaces. `packages/core` holds the shared Normalized data model types and helpers (`@travel-ui/core`), and `packages/cli` holds the registry CLI (`@travel-ui/cli`, a stub until Sprint 7). The repository root is the Storybook lab and the component source. See [ADR 0004](./docs/adr/0004-package-and-registry-layout.md) and the [CLI spec](./docs/CLI.md).
+The repository uses npm workspaces. `packages/core` holds the shared Normalized data model types and helpers (`@travel-ui/core`), and `packages/cli` holds the registry CLI (`@travel-ui/cli`, a stub until Sprint 12). The repository root is the Storybook lab and the component source. See [ADR 0004](./docs/adr/0004-package-and-registry-layout.md) and the [CLI spec](./docs/CLI.md).
 
 ## Licence
 

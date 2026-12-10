@@ -25,9 +25,33 @@ Status values: `Planned`, `In progress`, `Accepted`, `Rejected`. A component fli
 
 ## Planned (build order)
 
-v1 targets 20 components. See [SRD §3](./SRD.md#3-v1-component-set) for the problem each one removes.
+v1 targets 25 components. See [SRD §3](./SRD.md#3-v1-component-set) for the problem each one removes.
 
 1. Atoms: `Price`, `DateTime`, `Duration`, `LocationCode`, `CarrierLogo`, `Rating`, `AvailabilityBadge`, `BaggageAllowance`, `StopsIndicator`
-2. Molecules: `Segment`, `LegSummary`, `ConnectionInfo`, `PriceBreakdown`, `OfferCard`, `TravelerRow`, `RoomOption`
-3. Organisms: `ResultsList`, `SearchForm`, `Itinerary`, `OfferComparison`
+2. Molecules: `Segment`, `LegSummary`, `ConnectionInfo`, `PriceBreakdown`, `OfferCard`, `TravelerRow`, `RoomOption`, `RatingSummary`
+3. Organisms: `Autosuggest`, `DateRangePicker`, `PassengerStepper`, `FilterChips`, `ResultsList`, `SearchForm`, `Itinerary`, `OfferComparison`
 4. Deferred to v1.1: `SeatMap`
+
+## Candidates from market research
+
+Components that comparable kits and travel UX research list, mapped to this inventory. The v1 set is the 25 components above ([ADR 0009](./adr/0009-search-and-filter-organisms.md)). Generic primitives stay out of scope unless a travel-specific problem justifies them (PRD §3).
+
+| Candidate | What it covers | Mapping |
+|-----------|----------------|---------|
+| Search form (trip-type toggle, origin/destination, swap button) | Flights search home with a Round trip / One way / Multi-city toggle. | v1: `SearchForm` (#23), Sprint 10. |
+| Autosuggest (airport, city, property) | Typeahead for places. | v1: `Autosuggest` (#18), Sprint 7. |
+| Date picker and range calendar | Single date, range and scrollable calendar. | v1: `DateRangePicker` (#19), Sprint 7. A single-date picker and a scrollable calendar are not in v1. |
+| Passenger / guest / room stepper | Traveler counts and room selection. | v1: `PassengerStepper` (#20), Sprint 7. |
+| Price and price range slider | Price display and a range filter. | Price display: done (`Price`). A range slider is not in v1; `FilterChips` offers price buckets. |
+| Filter chips and filter panel | Popular, industry-specific filters. | v1: `FilterChips` (#21), Sprint 8. A filter panel and a bottom sheet are not in v1. |
+| Flight result card (leg, times, duration, stops, fares) | One flight result with sort by Cheapest, Best, Fastest. | v1: `OfferCard` and `LegSummary` (done); sorting belongs to `ResultsList` (Sprint 9). |
+| Hotel / property card | Image, location and amenities side by side. | Not in v1. `RoomOption` covers the room level only. |
+| Tour / experience card and details block | Duration, price, meeting point and a map. | Not in v1. |
+| Itinerary timeline | Trip timeline with terminals and a fare breakdown. | v1: `Itinerary` (#24, Sprint 11) with `LegSummary` and `ConnectionInfo`. |
+| Fare breakdown / price summary | Fare lines, baggage rules, change and cancellation rules before checkout. | v1: `PriceBreakdown` (done). Fare rules display is a known limit of `OfferCard`. |
+| Skeleton loader | Placeholder while data loads. | v1 as a state, not a component (FR-C7). Added to `OfferCard` and `RoomOption` in Sprint 8. |
+| Bottom sheet | Mobile overlay for filters and steppers. | Not in v1 (generic primitive). |
+| Seat map | Available, selected, taken and emergency-exit seats, sticky Confirm bar. | Deferred to v1.1 (SRD §3.3). Expensive to build. |
+| Boarding pass / ticket | Ticket with a QR boarding pass. | Not in v1. |
+| Map with markers | Property, route or meeting-point map. | Not in v1. |
+| Rating and reviews summary | Star rating, rating bar, link to third-party reviews. | v1: `Rating` (done) and `RatingSummary` (#17), Sprint 8. |

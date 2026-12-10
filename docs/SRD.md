@@ -9,7 +9,7 @@
 
 The PRD says what travel-ui is and why. This SRD says what v1 must do, in testable terms:
 
-1. **The v1 component set:** 20 travel-specific components, each accessible, localizable and animated by default.
+1. **The v1 component set:** 25 travel-specific components, each accessible, localizable and animated by default.
 2. **The documentation site:** an intuitive, interactive public site where every component has live demos, copyable code, a copyable AI prompt and complete docs.
 
 Repo layout: npm workspaces (`packages/core`, `packages/cli`) from Sprint 0; components stay in `src/` (ADR 0004).
@@ -35,7 +35,7 @@ Out of scope for v1: everything in PRD §3 (non-goals), a translated docs site, 
 
 ## 3. v1 component set
 
-v1 targets 20 components. All are travel-specific; generic primitives (button, modal, select) stay out of scope (PRD §3). Build order follows CONTRIBUTING.md: the atoms that cause the most bugs first, complex organisms last.
+v1 targets 25 components. All are travel-specific; generic primitives (button, modal, select, bottom sheet, standalone skeleton) stay out of scope (PRD §3). Loading placeholders are a state of the components that wait on data, not a component (FR-C7, [ADR 0009](./adr/0009-search-and-filter-organisms.md)). Build order follows CONTRIBUTING.md: the atoms that cause the most bugs first, complex organisms last.
 
 ### 3.1 Atoms (9)
 
@@ -51,7 +51,7 @@ v1 targets 20 components. All are travel-specific; generic primitives (button, m
 | 8 | `BaggageAllowance` | Carry-on and checked bag rules shown as raw provider text. |
 | 9 | `StopsIndicator` | "Nonstop", "1 stop", "2+ stops" and overnight-connection warnings formatted per app. |
 
-### 3.2 Molecules (7)
+### 3.2 Molecules (8)
 
 | # | Component | Composes | Removes this problem |
 |---|-----------|----------|----------------------|
@@ -62,17 +62,22 @@ v1 targets 20 components. All are travel-specific; generic primitives (button, m
 | 14 | `OfferCard` | `LegSummary`, `Price`, `AvailabilityBadge`, `BaggageAllowance` | Expired, repriced and sold-out Offers with no designed state. |
 | 15 | `TravelerRow` | — | Mixed Traveler types, long names and missing optional data. |
 | 16 | `RoomOption` | `Price`, `AvailabilityBadge`, `Rating` | Hotel room and rate plans with cancellation and board rules. |
+| 17 | `RatingSummary` | `Rating` | Score, review count, rating bars and the link to third-party reviews rebuilt per page. |
 
 OfferCard and RoomOption read the Offer state, reprice direction and Open-jaw from `@travel-ui/core` (`offerState`, `repriceDirection`, `isOpenJaw`), never from a rule of their own. RoomOption prints its free-cancellation deadline with core `formatPlaceLocalTime` inside one message, so it does not compose `DateTime`. See [ADR 0008](./adr/0008-commerce-molecules.md).
 
-### 3.3 Organisms (4)
+### 3.3 Organisms (8)
 
 | # | Component | Removes this problem |
 |---|-----------|----------------------|
-| 17 | `ResultsList` | Large lists of Offers that lag, lose focus on sort, or announce nothing to screen readers. |
-| 18 | `SearchForm` | Origin and destination, dates, Traveler counts and round-trip or Open-jaw input rebuilt per app. |
-| 19 | `Itinerary` | Full trip view (Legs, Connections, Travelers) for checkout and confirmation pages. |
-| 20 | `OfferComparison` | Comparing up to 3 Offers side by side, including Fare brand differences. |
+| 18 | `Autosuggest` | Airport, city and property typeahead with no combobox keyboard model, no announced result count and no handling of slow or empty suggestions. |
+| 19 | `DateRangePicker` | Departure and return (or check-in and check-out) selection that breaks in RTL, other calendars and long ranges. |
+| 20 | `PassengerStepper` | Traveler and room counts (adults, children with ages, infants, rooms) with no limits or accessible value. |
+| 21 | `FilterChips` | Result filters (stops, airlines, price, amenities) with no selected state, no count and no announced result change. |
+| 22 | `ResultsList` | Large lists of Offers that lag, lose focus on sort, or announce nothing to screen readers. |
+| 23 | `SearchForm` | Origin and destination, dates, Traveler counts and round-trip or Open-jaw input rebuilt per app. Composes `Autosuggest`, `DateRangePicker` and `PassengerStepper`. |
+| 24 | `Itinerary` | Full trip view (Legs, Connections, Travelers) for checkout and confirmation pages. |
+| 25 | `OfferComparison` | Comparing up to 3 Offers side by side, including Fare brand differences. |
 
 **Deferred to v1.1:** `SeatMap`. Its hypothesis (any layout, no provider-specific branches) is the hardest to prove and must not block v1.
 
@@ -84,6 +89,7 @@ OfferCard and RoomOption read the Offer state, reprice direction and Open-jaw fr
 - **FR-C4** Each component must be installable on its own through the registry, pulling in only the components and utilities it composes.
 - **FR-C5** Each component must render correctly in light and dark color schemes, in LTR and RTL, and with reduced motion.
 - **FR-C6** Interactive components must expose their state (selected, expanded, disabled, loading) both visually and through ARIA.
+- **FR-C7** A component that renders data it may wait for (`OfferCard`, `RoomOption`, `RatingSummary`, `Autosuggest`, `ResultsList`, `Itinerary`, `OfferComparison`) must have a loading state: a placeholder with the same layout as the loaded component (no layout shift), `aria-busy="true"`, and no motion under reduced motion. It is a state of the component, not a separate component.
 
 ## 4. Visual design and motion
 
@@ -199,7 +205,7 @@ Every component page must contain, in this order:
 
 v1 ships when all of the following are true:
 
-1. All 20 components in §3 are marked Accepted in the inventory, or Rejected with recorded limits.
+1. All 25 components in §3 are marked Accepted in the inventory, or Rejected with recorded limits.
 2. The CI gate is green: interactions, axe, visual regression, 200-Offer list performance.
 3. Every component page has the sections FR-P1 to FR-P11.
 4. The site is live on GitHub Pages with the FR-D4 toolbar, `llms.txt` and `llms-full.txt`.

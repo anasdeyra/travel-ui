@@ -1,6 +1,6 @@
 # Registry CLI spec
 
-> Specification for the travel-ui registry CLI. Spec only: the CLI is implemented in Sprint 7 in `packages/cli`.
+> Specification for the travel-ui registry CLI. Spec only: the CLI is implemented in Sprint 12 in `packages/cli`.
 
 - **Status:** Draft (2026-12-09)
 - **Related:** [PRD §6.1](./PRD.md), [SRD](./SRD.md), [ADR 0004](./adr/0004-package-and-registry-layout.md), [SPRINTS](./SPRINTS.md)
@@ -9,7 +9,7 @@
 
 The CLI installs component source files into a consumer's repository, resolves the components they compose, and lets the consumer inspect and adopt upstream changes explicitly.
 
-The package is `@travel-ui/cli` (working name, TBD before Sprint 7; see ADR 0004). The examples below use `npx @travel-ui/cli`.
+The package is `@travel-ui/cli` (working name, TBD before Sprint 12; see ADR 0004). The examples below use `npx @travel-ui/cli`.
 
 Non-goals:
 
@@ -56,7 +56,7 @@ A consumer imports a component as `import { Price } from "@/components/travel-ui
 
 ```json
 {
-  "$schema": "<schema URL, decided in Sprint 7>",
+  "$schema": "<schema URL, decided in Sprint 12>",
   "dir": "src/components/travel-ui",
   "components": {
     "Price": {
@@ -93,7 +93,7 @@ Some components need static files that imports cannot show. They are declared in
 - A requested code with no bundled mark (for example `UL`) is reported as "no logo, text fallback" and skipped. It is not an error (exit 0).
 - Re-running with a different `--carriers` list replaces the code lists. The CLI never deletes files in `public/carriers/`: files no longer listed are reported as unused.
 - Without the flag, everything is copied and `carrierCodes.ts` is the bundled one.
-- How assets take part in `diff` and `update` hashing is decided in Sprint 7.
+- How assets take part in `diff` and `update` hashing is decided in Sprint 12.
 
 ## 9. Supported frameworks
 
@@ -113,7 +113,7 @@ Without a TTY the CLI never prompts. If the install directory is not set by `--d
 
 ## 11. Acceptance
 
-From the Sprint 7 exit criteria:
+From the Sprint 12 exit criteria:
 
 - In a clean Vite project and a clean Next.js project, `npx @travel-ui/cli add Price` renders the component in under 5 minutes with no config change.
 - `add OfferCard` pulls in only the components it composes.

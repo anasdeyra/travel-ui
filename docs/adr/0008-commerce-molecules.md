@@ -36,7 +36,7 @@ Sprint 6 builds `PriceBreakdown`, `OfferCard`, `TravelerRow` and `RoomOption` ([
     - **Expired:** the Availability badge is hidden, so the card never says an expired Offer can be booked.
     - **Forced colors:** the selected border becomes `Highlight` (2px) and an `aria-disabled` Select gets `GrayText` text and border, because the UA forces the colours that carry those states otherwise.
     - No dimming by `opacity` or a veil: it fails text contrast. Reduced motion needs nothing in the components: the tokens set spatial motion to `0s` (FR-M4).
-14. **ResultsList note.** ResultsList (Sprint 8) owns the result-count region (FR-A3). It must not echo per-card reprices in it: each card already announces its own.
+14. **ResultsList note.** ResultsList (Sprint 9) owns the result-count region (FR-A3). It must not echo per-card reprices in it: each card already announces its own.
 
 ## Alternatives
 

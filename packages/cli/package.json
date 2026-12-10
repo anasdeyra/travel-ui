@@ -2,7 +2,7 @@
   "name": "@travel-ui/cli",
   "version": "0.0.0",
   "private": true,
-  "description": "Registry CLI for travel-ui (add, diff, update). Stub until Sprint 7; spec in docs/CLI.md. Working name, TBD before Sprint 7; see ADR 0004.",
+  "description": "Registry CLI for travel-ui (add, diff, update). Stub until Sprint 12; spec in docs/CLI.md. Working name, TBD before Sprint 12; see ADR 0004.",
   "license": "MIT",
   "type": "module",
   "exports": {
