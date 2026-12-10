@@ -89,6 +89,18 @@ A harness plays the consumer: a chip swaps the Offers, and the region changes on
 
 <State of={Stories.FilterChange} />
 
+A filter that removes the focused card hands focus to the new active card instead of dropping it to the page.
+
+<State of={Stories.FilterRemovesFocusedCard} />
+
+Select buttons that appear after the first render (`onSelectOffer` set later) join the roving model: only the active card's controls are tab stops.
+
+<State of={Stories.SelectAddedLater} />
+
+A controlled `sort` whose parent ignores `onSortChange` changes nothing and leaves no animation behind.
+
+<State of={Stories.ControlledSortIgnored} />
+
 ### Loading and refreshing
 
 <State of={Stories.Loading} />
@@ -152,7 +164,7 @@ Arrow keys inside a card's own controls are left alone.
 ### Screen readers
 
 - The feed is `role="feed"` with `article` children carrying `aria-posinset` and `aria-setsize`; `aria-busy` is set while loading. With no Offers it has no role.
-- The result count is the list's status region (`role="status"`, always rendered). The chips have none. The OfferCard pricing block stays each card's own region.
+- The result count is the list's status region (`role="status"`, always rendered). The chips have none. Each OfferCard keeps its own `role="status"` on its pricing block, so the count region is the only live region the list adds. A sort moves nodes without touching any region, so it announces nothing.
 - The sort is a `fieldset` with a `legend` and native radios; changing it does not change the count text.
 - The active card is tracked by Offer id, so after a sort the same Offer is the tab stop.
 

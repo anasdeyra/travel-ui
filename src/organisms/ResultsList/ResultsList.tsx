@@ -3,7 +3,7 @@
 import { compareMoney, DEFAULT_LOCALE, elapsedMinutes, formatPlural, mergeMessages, parseIsoDuration } from '@travel-ui/core';
 import type { FilterGroup, FlightOffer, LocaleProps } from '@travel-ui/core';
 import { memo, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { ComponentPropsWithoutRef, KeyboardEvent } from 'react';
+import type { ComponentPropsWithoutRef, FocusEvent, KeyboardEvent } from 'react';
 
 import { OfferCard } from '../../molecules/OfferCard/OfferCard';
 import type { OfferCardMessages } from '../../molecules/OfferCard/OfferCard';
@@ -70,7 +70,8 @@ const SORTS = [
   ['duration', 'sortFastest'],
 ] as const satisfies readonly (readonly [ResultsSort, keyof ResultsListMessages])[];
 
-const Card = memo(OfferCard);
+// PURE: a module-scope call would otherwise keep OfferCard (and everything it imports) in every bundle that imports the package.
+const Card = /*#__PURE__*/ memo(OfferCard);
 
 function totalMinutes(offer: FlightOffer): number | undefined {
   let sum = 0;
@@ -98,13 +99,24 @@ function sortOffers(offers: readonly FlightOffer[], sort: ResultsSort): readonly
 
 const CARDS = ':scope > [data-offer-id]';
 const set = (el: HTMLElement, name: string, value: string) => el.getAttribute(name) !== value && el.setAttribute(name, value);
-const TABBABLE = 'summary, button';
-/** Roving tabindex: only the active card, and its own controls, are tab stops. */
+const TABBABLE = 'summary, button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+/** Roving tabindex: only the active card, and its own controls, are tab stops. Always re-queried: controls can appear after the first render. */
 function rove(card: HTMLElement, on: boolean) {
-  const value = on ? '0' : '-1';
-  if (card.getAttribute('tabindex') === value) return; // already set: skip the style invalidation of 200 cards
-  card.setAttribute('tabindex', value);
-  card.querySelectorAll<HTMLElement>(TABBABLE).forEach((el) => (on ? el.removeAttribute('tabindex') : (el.tabIndex = -1)));
+  set(card, 'tabindex', on ? '0' : '-1');
+  if (on) {
+    card.querySelectorAll<HTMLElement>('[data-roved]').forEach((el) => {
+      const original = el.dataset['roved']!;
+      if (original) el.setAttribute('tabindex', original);
+      else el.removeAttribute('tabindex');
+      delete el.dataset['roved'];
+    });
+  } else {
+    card.querySelectorAll<HTMLElement>(TABBABLE).forEach((el) => {
+      if (el.dataset['roved'] !== undefined) return; // already parked: keep the original value
+      el.dataset['roved'] = el.getAttribute('tabindex') ?? '';
+      el.tabIndex = -1;
+    });
+  }
 }
 const NAV = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 } as const;
 
@@ -138,7 +150,8 @@ export function ResultsList({
   const sorted = useMemo(() => sortOffers(offers, current), [offers, current]);
   const feed = useRef<HTMLDivElement>(null);
   const active = useRef<string | undefined>(undefined);
-  const before = useRef<Map<string, number> | undefined>(undefined);
+  const before = useRef<{ sort: ResultsSort; tops: Map<string, number> } | undefined>(undefined);
+  const focused = useRef<HTMLElement | undefined>(undefined);
   const empty = !loading && offers.length === 0;
 
   const changeSort = (next: ResultsSort) => {
@@ -146,7 +159,8 @@ export function ResultsList({
     if (root) {
       // Read every position in one pass, before React reorders the nodes. Relative to the feed, so a scroll does not matter.
       const top = root.getBoundingClientRect().top;
-      before.current = new Map(Array.from(root.querySelectorAll<HTMLElement>(CARDS), (c) => [c.dataset['offerId']!, c.getBoundingClientRect().top - top]));
+      const tops = new Map(Array.from(root.querySelectorAll<HTMLElement>(CARDS), (c): [string, number] => [c.dataset['offerId']!, c.getBoundingClientRect().top - top]));
+      before.current = { sort: next, tops };
     }
     if (sort === undefined) setInnerSort(next);
     onSortChange?.(next);
@@ -157,14 +171,21 @@ export function ResultsList({
     if (!root) return;
     const cards = Array.from(root.querySelectorAll<HTMLElement>(CARDS));
     const activeId = cards.some((c) => c.dataset['offerId'] === active.current) ? active.current : cards[0]?.dataset['offerId'];
+    const old = before.current;
+    before.current = undefined;
+    active.current = activeId;
+    // A filter removed the focused card: focus fell to <body>. Hand it to the new active card.
+    if (focused.current && !focused.current.isConnected && (!document.activeElement || document.activeElement === document.body)) {
+      focused.current = undefined;
+      cards.find((c) => c.dataset['offerId'] === activeId)?.focus();
+    }
     cards.forEach((c, i) => {
       set(c, 'aria-posinset', String(i + 1));
       set(c, 'aria-setsize', String(cards.length));
       rove(c, c.dataset['offerId'] === activeId);
     });
-    const old = before.current;
-    before.current = undefined;
-    if (!old) return;
+    // A controlled parent may ignore onSortChange: then no reorder is coming, and the snapshot must not animate a later render.
+    if (!old || old.sort !== current) return;
     // FLIP: all reads first, then all writes, so 200 cards cost one layout. Only cards that start or end on screen move:
     // an off-screen card has nothing to show, and animating 200 at once costs more than the 100 ms budget.
     const top = root.getBoundingClientRect().top;
@@ -172,7 +193,7 @@ export function ResultsList({
     const onScreen = (y: number, h: number) => y + h > 0 && y < window.innerHeight;
     const moved = cards.filter((c, i) => {
       const rect = rects[i]!;
-      const delta = (old.get(c.dataset['offerId']!) ?? 0) - (rect.top - top);
+      const delta = (old.tops.get(c.dataset['offerId']!) ?? 0) - (rect.top - top);
       if (!delta || !(onScreen(rect.top, rect.height) || onScreen(rect.top + delta, rect.height))) return false;
       c.style.transition = 'none';
       c.style.transform = `translateY(${delta}px)`;
@@ -200,10 +221,11 @@ export function ResultsList({
     cards[Math.min(Math.max(target, 0), last)]?.focus();
   };
 
-  const onFocus = (event: React.FocusEvent<HTMLDivElement>) => {
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
     const card = (event.target as HTMLElement).closest<HTMLElement>('[data-offer-id]');
     if (!card || card.parentElement !== event.currentTarget) return;
     active.current = card.dataset['offerId'];
+    focused.current = card;
     event.currentTarget.querySelectorAll<HTMLElement>(CARDS).forEach((c) => rove(c, c === card));
   };
 
