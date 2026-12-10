@@ -1,0 +1,172 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './FilterChips.prompt.md?raw';
+import * as Stories from './FilterChips.stories';
+
+<Meta of={Stories} />
+
+# FilterChips
+
+<StatusBadge of={Stories} />
+
+**Level:** Organism · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** toggle chips for stops, airlines, price buckets and amenities with counts, pressed state and an announced result count.
+
+## Hypothesis
+
+`<FilterChips>` renders any set of result filters (stops, airlines, price buckets, amenities) as toggle chips with a pressed state and counts, and announces the result count after each change, with no knowledge of how the consumer filters.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes. `ToggleAndAnnounce` proves the region changes once per toggle. Actual speech is a human check (see Known limits).
+
+## Problem
+
+- Filter UIs are hand-built per project: a checkbox list that is too long on a phone, a chip row with no pressed state for a screen reader, a count that is read as a bare number.
+- A count of 0 is usually removed, so the chip jumps away under the traveler, or left clickable and leads to an empty list.
+- The result count after a change is the one thing the traveler needs to hear, and it is often silent.
+
+## State of the art
+
+- Google Flights and Kayak: a row of chips (stops, airlines, price) that open menus, with the count of results.
+- Booking.com: toggle filters with a count at the end of each, and the number of results above the list.
+- WAI-ARIA APG: a toggle button uses `aria-pressed`; a group of related controls is a `fieldset` with a `legend` or a named group. Tab moves between buttons; roving focus is for toolbars, not filters.
+- WAI-ARIA: `role="status"` for the result count, a region that exists before it changes.
+
+Chips only, no panel and no bottom sheet (ADR 0009). The component does not filter: facets and counts are server data, so the selection goes out and the consumer sends back `groups` and `resultCount`.
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="FilterChips" />
+
+Files added: `FilterChips.tsx`, `FilterChips.css`, and optionally `FilterChips.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`). It composes no other component and needs nothing else. The file starts with `'use client';`. The package name is a working name; see ADR 0004.
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `FilterChips`.
+
+<CopyPrompt prompt={prompt} name="FilterChips" />
+
+## States gallery
+
+### Default
+
+<State of={Stories.Default} />
+
+### Selected
+
+<State of={Stories.Selected} />
+
+### Toggle and announce
+
+A harness plays the consumer: it keeps the selection and sends back a result count.
+
+<State of={Stories.ToggleAndAnnounce} />
+
+### Zero count
+
+The chip is `aria-disabled`, stays focusable and ignores clicks.
+
+<State of={Stories.ZeroCount} />
+
+### Clear all
+
+Focus moves to the first chip, because the clear button disappears.
+
+<State of={Stories.ClearAll} />
+
+### Price buckets and mixed currencies
+
+<State of={Stories.PriceBuckets} />
+<State of={Stories.MixedCurrency} />
+
+### No region
+
+Without `resultCount` there is no live region: the list that owns the count announces it.
+
+<State of={Stories.NoRegion} />
+
+### Keyboard model
+
+<State of={Stories.KeyboardModel} />
+
+### Right to left, long translated strings, dark
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Dark} />
+
+## Data contract
+
+<TypeDef names={['FilterGroup', 'FilterOption', 'FilterValue', 'FilterKind', 'Carrier', 'Money']} />
+
+Example fixture, the `groups` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="groups" />
+
+```tsx
+<FilterChips groups={facets} value={selected} onChange={setSelected} resultCount={results.length} />
+```
+
+- Labels: stops through a plural message, a carrier by its `name` (or its IATA code), a price bucket through `formatMoney` and the `priceFrom`, `priceUpTo` or `priceBetween` template, an amenity by its `label` as sent.
+- Counts: `count` is shown as a number, and spoken as "42 results". An option with no `count` shows none.
+- Selection: option ids, controlled with `value` or uncontrolled with `defaultValue`. The component never removes an id by itself when `groups` change.
+
+## Accessibility
+
+### Keyboard
+
+| Key | Action |
+|-----|--------|
+| Tab, Shift+Tab | Moves between the chips and the clear button, in DOM order. No roving focus. |
+| Enter, Space | Toggles the focused chip, or clears all. |
+
+A chip with count 0 stays in the tab order with `aria-disabled="true"` and ignores activation.
+
+### Screen readers
+
+- One `<fieldset>` per group with a `<legend>`; each chip is a button with `aria-pressed`.
+- The visible count is `aria-hidden`; a hidden sibling says it as a sentence ("42 results"), so a bare number is never read.
+- The result count is the only live region (`role="status"`), always rendered when `resultCount` is set. Without it there is no region.
+- The check icon is decorative; `aria-pressed` carries the state.
+- After "Clear filters", focus moves to the first chip.
+- In forced-colors mode a pressed chip gets a `Highlight` border and an `aria-disabled` chip `GrayText`.
+
+### Known limits
+
+- Speech is not proven by the tests, which check the DOM of the region. VoiceOver and NVDA runs are a human step (FR-A4).
+- Switching `locale` changes the region text, so it is announced again.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the counts and prices (`Intl.NumberFormat` through `formatMessage` and `formatMoney`) and the plural forms (`Intl.PluralRules`). An invalid tag falls back to `en`.
+- `messages` has eleven keys: `stopsGroup`, `carrierGroup`, `priceGroup`, `amenityGroup`, `stops` (plural), `stopsOrMore` (plural), `priceFrom` (`{min}`), `priceUpTo` (`{max}`), `priceBetween` (`{min}`, `{max}`), `clear` and `results` (plural). Each sentence with variables is one template, so a translation can reorder it.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `FilterChips.messages.ts` (`filterChipsLocales`). The plural sets carry the Arabic categories.
+- Carrier names and amenity labels are provider text, shown as sent.
+- Layout uses logical properties and the same DOM in `rtl`.
+
+## Customization
+
+Tokens read: `--tui-color-accent`, `--tui-color-border`, `--tui-color-muted`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-color-surface-raised`, `--tui-color-text`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-family`, `--tui-font-numeric`, `--tui-font-size-sm`, `--tui-font-weight-semibold`, `--tui-motion-effects-default`, `--tui-motion-effects-fast`, `--tui-motion-spatial-fast`, `--tui-radius-full`, `--tui-scale-pressed`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-target-min`. Pass `className` to add your own class to the root `<div>`; every other `<div>` attribute is forwarded.
+
+**Do:** keep the consumer's facets in sync with `groups` and `resultCount`, so the counts match the list.
+**Don't:** add your own live region for the count while `resultCount` is set, or use `disabled` on a chip.
+
+## Limits
+
+- It filters nothing: the consumer applies the selection and sends back the counts.
+- Chips only. A filter panel, a bottom sheet and a price range slider are not in v1 (ADR 0009).
+- Price buckets are boundaries the consumer chose, in the currency it chose. Nothing is converted.
+- A chip with count 0 is not hidden; the consumer decides whether to drop the option.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
+
+## Conclusion
+
+Hypothesis accepted. Any set of filters renders as chips with a pressed state, counts and an announced result count, with no knowledge of how the consumer filters, in every reference locale and direction. Known limits: no panel, no price slider, speech not tested by a human, messages pending native review.

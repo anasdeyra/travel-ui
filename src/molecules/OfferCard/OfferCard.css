@@ -191,6 +191,68 @@
     cursor: not-allowed;
   }
 
+  /* Loading placeholder: the same grid and gap as the card; bones copy the font size and line height of the text they stand for. */
+  .tui-offer-card__placeholder {
+    display: contents;
+  }
+
+  .tui-offer-card__bone {
+    display: block;
+    inline-size: 100%;
+    white-space: pre;
+    border-radius: var(--tui-radius-sm);
+    background: var(--tui-color-state-pressed);
+  }
+
+  .tui-offer-card__bone--brand {
+    inline-size: 8ch;
+    font-size: var(--tui-font-size-sm);
+  }
+
+  .tui-offer-card__bone--time {
+    inline-size: 6ch;
+    font-size: var(--tui-font-size-xl);
+    line-height: var(--tui-line-height-tight);
+  }
+
+  .tui-offer-card__bone--code {
+    inline-size: 4ch;
+    font-size: var(--tui-font-size-md);
+  }
+
+  .tui-offer-card__bone--small {
+    inline-size: 8ch;
+    font-size: var(--tui-font-size-xs);
+  }
+
+  .tui-offer-card__bone--meta {
+    inline-size: 16ch;
+    font-size: var(--tui-font-size-sm);
+  }
+
+  /* The carrier logo row of the loaded leg: logo size plus its padding. */
+  .tui-offer-card__bone--leg-meta {
+    inline-size: 16ch;
+    min-block-size: calc(24px + var(--tui-space-1));
+    font-size: var(--tui-font-size-sm);
+  }
+
+  .tui-offer-card__bone--total {
+    font-size: var(--tui-font-size-sm);
+  }
+
+  .tui-offer-card__bone--price {
+    inline-size: 10ch;
+    font-size: var(--tui-font-size-xl);
+  }
+
+  .tui-offer-card__bone--button {
+    inline-size: 8ch;
+    min-block-size: var(--tui-target-min);
+    margin-inline-start: auto;
+    padding-block: var(--tui-space-2);
+  }
+
   /* Forced colors replace backgrounds and borders: keep the selected and aria-disabled states visible. */
   @media (forced-colors: active) {
     .tui-offer-card[data-selected] {

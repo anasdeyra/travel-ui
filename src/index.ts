@@ -36,6 +36,10 @@ export type { RoomOptionMessages, RoomOptionProps } from './molecules/RoomOption
 // Sprint 7: search field organisms
 
 // Sprint 8: filters and rating summary
+export { FilterChips } from './organisms/FilterChips/FilterChips';
+export type { FilterChipsMessages, FilterChipsProps } from './organisms/FilterChips/FilterChips';
+export { RatingSummary } from './molecules/RatingSummary/RatingSummary';
+export type { RatingSummaryMessages, RatingSummaryProps } from './molecules/RatingSummary/RatingSummary';
 
 // Sprint 9: results list
 

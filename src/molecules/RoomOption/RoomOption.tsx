@@ -37,17 +37,29 @@ export type RoomOptionMessages = PriceMessages &
     priceDown: string;
     priceChanged: string;
     select: string;
+    /** Spoken once while `loading`. */
+    loading: string;
   };
 
-export type RoomOptionProps = Omit<ComponentPropsWithoutRef<'article'>, 'children' | 'onSelect'> &
+type RoomOptionBase = Omit<ComponentPropsWithoutRef<'article'>, 'children' | 'onSelect'> &
   LocaleProps<RoomOptionMessages> & {
-    offer: RoomOffer;
     /** ISO 8601 instant (offset or Z), compared with `offer.expiresAt`. Without it the offer never shows as expired. */
     now?: string | undefined;
     /** Renders the Select button. It is aria-disabled, and ignores clicks, when the offer is sold out or expired. */
     onSelectOffer?: ((offer: RoomOffer) => void) | undefined;
     selected?: boolean | undefined;
   };
+
+/** `offer` is required unless `loading`: the placeholder needs no data. */
+export type RoomOptionProps = RoomOptionBase &
+  (
+    | { offer: RoomOffer; loading?: false | undefined }
+    | {
+        /** Renders a same-layout placeholder (`aria-busy`, no live region) instead of the offer. */
+        loading: true;
+        offer?: undefined;
+      }
+  );
 
 export const roomOptionDefaultMessages: Omit<RoomOptionMessages, keyof PriceMessages | keyof AvailabilityBadgeMessages | keyof RatingMessages> = {
   roomOnly: 'Room only',
@@ -66,15 +78,47 @@ export const roomOptionDefaultMessages: Omit<RoomOptionMessages, keyof PriceMess
   priceDown: 'Price went down',
   priceChanged: 'Price changed',
   select: 'Select',
+  loading: 'Loading…',
 };
 
 /**
  * One room with one rate plan (ADR 0008). The pricing block is the card's only live region: a repriced or sold-out
  * offer is announced once. Charges outside the total are shown apart, never added.
  */
-export function RoomOption({ offer, now, onSelectOffer, selected, locale = DEFAULT_LOCALE, messages, className, ...rest }: RoomOptionProps) {
+export function RoomOption({ offer, loading: _loading, now, onSelectOffer, selected, locale = DEFAULT_LOCALE, messages, className, ...rest }: RoomOptionProps) {
   const m = mergeMessages({ ...roomOptionDefaultMessages } as RoomOptionMessages, messages);
   const pricingId = useId();
+  if (!offer) {
+    // Same classes and font sizes as the loaded option (a rooms.refundable shape), so the swap moves nothing. No live region.
+    const bone = (extra: string) => <span className={`tui-room-option__bone ${extra}`}>{' '}</span>;
+    return (
+      <article
+        {...rest}
+        className={className ? `tui-room-option ${className}` : 'tui-room-option'}
+        data-state="loading"
+        aria-busy="true"
+      >
+        <span className="tui-visually-hidden">{m.loading}</span>
+        <div className="tui-room-option__details" aria-hidden="true">
+          {bone('tui-room-option__bone--name')}
+          {bone('tui-room-option__bone--note tui-room-option__meta')}
+          {bone('tui-room-option__bone--rating')}
+          {bone('tui-room-option__bone--note tui-room-option__board')}
+          {bone('tui-room-option__bone--note tui-room-option__cancellation')}
+        </div>
+        <div className="tui-room-option__side" aria-hidden="true">
+          <div className="tui-room-option__pricing">
+            <span className="tui-room-option__notice" />
+            {bone('tui-room-option__bone--price')}
+            {bone('tui-room-option__bone--badge')}
+          </div>
+          {bone('tui-room-option__bone--note tui-room-option__note')}
+          {bone('tui-room-option__bone--note tui-room-option__note')}
+          <span className="tui-room-option__bone tui-room-option__bone--button">{' '}</span>
+        </div>
+      </article>
+    );
+  }
   const state = offerState(offer, now);
   const direction = state === 'repriced' ? repriceDirection(offer) : undefined;
   const { room, cancellation, board } = offer;

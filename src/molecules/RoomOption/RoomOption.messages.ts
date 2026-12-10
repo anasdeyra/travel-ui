@@ -26,6 +26,7 @@ const own = {
     priceDown: 'Le prix a baissé',
     priceChanged: 'Le prix a changé',
     select: 'Sélectionner',
+    loading: 'Chargement…',
   },
   de: {
     roomOnly: 'Nur Zimmer',
@@ -44,6 +45,7 @@ const own = {
     priceDown: 'Der Preis ist gesunken',
     priceChanged: 'Der Preis hat sich geändert',
     select: 'Auswählen',
+    loading: 'Wird geladen…',
   },
   ar: {
     roomOnly: 'الغرفة فقط',
@@ -76,6 +78,7 @@ const own = {
     priceDown: 'انخفض السعر',
     priceChanged: 'تغيّر السعر',
     select: 'اختيار',
+    loading: 'جارٍ التحميل…',
   },
   ja: {
     roomOnly: '素泊まり',
@@ -94,6 +97,7 @@ const own = {
     priceDown: '価格が下がりました',
     priceChanged: '価格が変更されました',
     select: '選択',
+    loading: '読み込み中…',
   },
 } satisfies Record<'fr' | 'de' | 'ar' | 'ja', Own>;
 
