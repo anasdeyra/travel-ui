@@ -162,6 +162,18 @@
     ]
   },
   {
+    "name": "SearchForm organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ SearchForm }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
     "name": "PriceBreakdown molecule alone (JS, min+gzip, core bundled)",
     "path": "dist/index.js",
     "import": "{ PriceBreakdown }",

@@ -46,6 +46,8 @@ export type { PassengerStepperMessages, PassengerStepperProps } from './organism
 // Sprint 9: results list
 
 // Sprint 10: search form
+export { SearchForm } from './organisms/SearchForm/SearchForm';
+export type { SearchFormMessages, SearchFormProps } from './organisms/SearchForm/SearchForm';
 
 // Sprint 11: itinerary and comparison
 
