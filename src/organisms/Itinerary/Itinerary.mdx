@@ -16,7 +16,7 @@ import * as Stories from './Itinerary.stories';
 
 `<Itinerary>` shows any Normalized `FlightOffer` for checkout and confirmation (every Leg with its Connections, the Travelers, baggage scoped to a Traveler or Segment, the price breakdown) with no provider branch, and a same-layout loading state.
 
-**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes. Round trip, open-jaw, multi-city, self-transfer, mixed Travelers and scoped baggage all render from the same code. `LoadingToLoaded` proves the placeholder and a one-Leg Itinerary are at most 1 px apart in height. Screen reader speech is a human check (see Known limits).
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes. Round trip, open-jaw, multi-city, self-transfer, mixed Travelers and scoped baggage all render from the same code. `LoadingToLoaded` (375 px) and `LoadingToLoadedTablet` (768 px) prove the placeholder and a one-Leg Itinerary are at most 1 px apart in height. Screen reader speech is a human check (see Known limits).
 
 ## Problem
 
@@ -75,6 +75,7 @@ Round trips and open-jaw trips get "Outbound" and "Return". Three or more Legs g
 The whole-offer allowance is under "Baggage". A Traveler's own allowance sits under that Traveler. A Segment's allowance is labelled with its airports.
 
 <State of={Stories.ScopedBaggage} />
+<State of={Stories.TravelerAndSegmentBaggage} />
 
 ### Mixed Travelers
 
@@ -96,6 +97,7 @@ The whole-offer allowance is under "Baggage". A Traveler's own allowance sits un
 
 <State of={Stories.Loading} />
 <State of={Stories.LoadingToLoaded} />
+<State of={Stories.LoadingToLoadedTablet} />
 
 ### Right to left, long translated strings, dark
 
