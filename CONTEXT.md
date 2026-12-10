@@ -47,3 +47,9 @@ Terms used across travel-ui. One meaning per term.
 | **Carrier logo** | The airline's mark, a trademark of the airline; see ADR 0005. |
 | **Dark variant** | The version of a carrier logo drawn by the source for dark backgrounds (`<IATA>-dark.svg`). |
 | **Logo tile** | The light surface (`--tui-color-logo-surface`) shown behind a carrier logo that has no dark variant, in the dark scheme only. |
+| **Trip type** | `roundTrip`, `oneWay` or `multiCity`: the shape of a Flight search. An Open-jaw is a two-leg multi-city search. |
+| **Flight search** | A complete flight search as SearchForm submits it: a trip type, one or more search legs (origin, destination, date) and Traveler counts. |
+| **Place suggestion** | One place (airport, city or property) as the consumer's place search returned it. Names are provider text, shown as sent. |
+| **Filter option** | One selectable value of a filter group (stops, carrier, price bucket, amenity), with the result count from the consumer's facets. |
+| **Review summary** | A review score with optional per-category bars and the third-party review source. |
+| **Loading state** | A same-layout placeholder with `aria-busy` that a component renders while its data is on the way. A state, not a component (FR-C7, ADR 0010). |

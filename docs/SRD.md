@@ -195,7 +195,7 @@ Every component page must contain, in this order:
 
 | ID | Requirement |
 |----|-------------|
-| NFR-1 | Size budgets from PRD §5 hold with motion and messages included: one atom < 2 kB, one molecule < 5 kB, or < 7.5 kB when it composes another molecule (alone, with the components it composes and `@travel-ui/core` bundled; ADR 0008), full library < 30 kB (JS, min + gzip). Reference message sets other than `en` are separate, opt-in modules. |
+| NFR-1 | Size budgets from PRD §5 hold with motion and messages included: one atom < 2 kB, one molecule < 5 kB, or < 7.5 kB when it composes another molecule, one organism < 12 kB (ADR 0010) (alone, with the components it composes and `@travel-ui/core` bundled; ADR 0008), full library < 30 kB (JS, min + gzip). Reference message sets other than `en` are separate, opt-in modules. |
 | NFR-2 | Components render on the server with no browser-only API calls during render. |
 | NFR-3 | The docs site loads its first component page in under 2.5 s Largest Contentful Paint on a mid-range phone on 4G. |
 | NFR-4 | Supported browsers: the last two versions of Chrome, Edge, Firefox and Safari, including iOS Safari. Features with less support (`linear()`, `light-dark()`) must fall back gracefully: plain easing and the light scheme. |

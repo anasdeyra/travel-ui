@@ -192,3 +192,70 @@ export interface RoomOffer extends Offer {
   /** A room-type review score, when the provider sends one. */
   readonly rating?: RatingValue;
 }
+
+/** Calendar date, ISO 8601 "2027-01-15": no time, no zone. Search dates are read on the calendar of the place. */
+export type IsoDate = string;
+/** A search date range. `end` absent: a single date, or the second date is not picked yet. */
+export interface DateRange {
+  readonly start: IsoDate;
+  readonly end?: IsoDate;
+}
+/** Traveler counts for a search. Children = `childAges.length`; `null` = age not chosen yet. `rooms` only for stays. */
+export interface TravelerCounts {
+  readonly adults: number;
+  readonly childAges: readonly (number | null)[];
+  readonly infants: number;
+  readonly rooms?: number;
+}
+export type PlaceKind = 'airport' | 'city' | 'property';
+/** One place suggestion, as the consumer's place search returned it. Names are provider text, shown as sent. */
+export interface PlaceSuggestion {
+  readonly id: string;
+  readonly kind: PlaceKind;
+  readonly name: string;
+  readonly iataCode?: string;
+  readonly cityName?: string;
+  /** ISO 3166-1 alpha-2; the country name comes from Intl.DisplayNames. */
+  readonly countryCode?: string;
+}
+export type TripType = 'roundTrip' | 'oneWay' | 'multiCity';
+export interface SearchLeg {
+  readonly origin: PlaceSuggestion;
+  readonly destination: PlaceSuggestion;
+  readonly date: IsoDate;
+}
+/** A complete flight search as SearchForm submits it. A round trip has two legs, the second one reversed. */
+export interface FlightSearch {
+  readonly tripType: TripType;
+  readonly legs: readonly [SearchLeg, ...SearchLeg[]];
+  readonly travelers: TravelerCounts;
+}
+export type FilterValue =
+  | { readonly kind: 'stops'; readonly stops: number; readonly orMore?: boolean }
+  | { readonly kind: 'carrier'; readonly carrier: Carrier }
+  | { readonly kind: 'price'; readonly min?: Money; readonly max?: Money }
+  | { readonly kind: 'amenity'; readonly label: string };
+export type FilterKind = FilterValue['kind'];
+export interface FilterOption {
+  readonly id: string;
+  readonly value: FilterValue;
+  /** Results with this option, from the consumer's facets. */
+  readonly count?: number;
+}
+export interface FilterGroup {
+  readonly id: string;
+  readonly kind: FilterKind;
+  readonly options: readonly FilterOption[];
+}
+/** One review category score ("Cleanliness" 8.6 of 10). `label` is provider text, shown as sent. */
+export interface RatingBar {
+  readonly label: string;
+  readonly value: number;
+  readonly max: number;
+}
+export interface ReviewSummary {
+  readonly score: RatingValue;
+  readonly bars?: readonly RatingBar[];
+  /** The third-party review source. */
+  readonly source?: { readonly name: string; readonly url?: string };
+}

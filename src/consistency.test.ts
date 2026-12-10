@@ -18,8 +18,8 @@ const LEVELS = [
   { dir: 'organisms', level: 'Organism' },
 ] as const;
 type Level = (typeof LEVELS)[number]['level'];
-// NFR-1 (docs/SRD.md): one component alone, with the components it composes and core bundled. No organism budget yet.
-const BUDGET: Partial<Record<Level, string>> = { Atom: '2 kB', Molecule: '5 kB' };
+// NFR-1 (docs/SRD.md): one component alone, with the components it composes and core bundled. Organisms get 12 kB (ADR 0010).
+const BUDGET: Record<Level, string> = { Atom: '2 kB', Molecule: '5 kB', Organism: '12 kB' };
 // NFR-1, ADR 0008: a molecule that composes another molecule, read from the import graph below.
 const COMPOSING_MOLECULE_BUDGET = '7.5 kB';
 
