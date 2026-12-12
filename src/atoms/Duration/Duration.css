@@ -1,6 +1,0 @@
-@layer travel-ui {
-  .tui-duration {
-    font-variant-numeric: var(--tui-font-numeric);
-    white-space: nowrap;
-  }
-}

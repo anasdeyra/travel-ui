@@ -1,15 +1,15 @@
 # Registry CLI spec
 
-> Specification for the travel-ui registry CLI. Spec only: the CLI is implemented in Sprint 12 in `packages/cli`.
+> Specification for the travel-ui registry CLI. Spec only: the CLI is not implemented yet; the stub lives in `packages/cli`.
 
 - **Status:** Draft (2026-12-09)
-- **Related:** [PRD §6.1](./PRD.md), [SRD](./SRD.md), [ADR 0004](./adr/0004-package-and-registry-layout.md), [SPRINTS](./SPRINTS.md)
+- **Related:** [PRD §6.1](./PRD.md), [SRD](./SRD.md), [ADR 0004](./adr/0004-package-and-registry-layout.md)
 
 ## 1. Purpose and non-goals
 
 The CLI installs component source files into a consumer's repository, resolves the components they compose, and lets the consumer inspect and adopt upstream changes explicitly.
 
-The package is `@travel-ui/cli` (working name, TBD before Sprint 12; see ADR 0004). The examples below use `npx @travel-ui/cli`.
+The package is `@travel-ui/cli` (working name, TBD; see ADR 0004). The examples below use `npx @travel-ui/cli`.
 
 Non-goals:
 
@@ -25,7 +25,7 @@ Non-goals:
 | `diff [Name...]` | Print unified diffs between the upstream files and the local files. With no names, diff every installed component. |
 | `update <Name...> [--overwrite]` | Replace unchanged files with the upstream version. Refuse to touch modified files unless `--overwrite`. |
 
-Component names are case-insensitive: `add price` and `add Price` are the same.
+Component names are case-insensitive: `add foo` and `add Foo` are the same.
 
 ## 3. Install directory resolution
 
@@ -43,12 +43,12 @@ The installed layout mirrors the repository, so relative imports between compone
 
 ```
 <dir>/
-  atoms/Price/Price.tsx
-  atoms/Price/Price.css
+  <Group>/<Name>/<Name>.tsx
+  <Group>/<Name>/<Name>.css
   styles/tokens.css
 ```
 
-A consumer imports a component as `import { Price } from "@/components/travel-ui/atoms/Price/Price";`.
+A consumer imports a component as `import { Name } from "@/components/travel-ui/<Group>/<Name>/<Name>";`.
 
 ## 5. Config file
 
@@ -56,13 +56,13 @@ A consumer imports a component as `import { Price } from "@/components/travel-ui
 
 ```json
 {
-  "$schema": "<schema URL, decided in Sprint 12>",
+  "$schema": "<schema URL, TBD>",
   "dir": "src/components/travel-ui",
   "components": {
-    "Price": {
+    "Name": {
       "version": "0.1.0",
       "files": {
-        "atoms/Price/Price.tsx": "<sha256 at install>"
+        "<Group>/<Name>/<Name>.tsx": "<sha256 at install>"
       }
     }
   }
@@ -75,7 +75,7 @@ The hashes record each file as installed, so the CLI can tell later whether the 
 
 The registry metadata is generated from each component's import graph (ADR 0004):
 
-- Composed components are installed first (`add OfferCard` installs only what `OfferCard` imports).
+- Composed components are installed first (`add Foo` installs only what `Foo` imports).
 - `@travel-ui/core` is added to the consumer's `dependencies` if it is missing. The CLI detects the package manager from the lockfile.
 
 ## 7. Update safety
@@ -86,14 +86,7 @@ The registry metadata is generated from each component's import graph (ADR 0004)
 
 ## 8. Assets
 
-Some components need static files that imports cannot show. They are declared in the component's hand-written `registry.json` (ADR 0004). `CarrierLogo` is the first (ADR 0005); its `registry.json` lives beside `CarrierLogo.tsx`.
-
-- `add CarrierLogo` copies `CarrierLogo.tsx`, `CarrierLogo.css`, `carrierCodes.ts` and every file of `assets/carriers/` into `public/carriers/` (the default `baseUrl`): 343 SVGs plus `README.md`, `DISCLAIMER.md`, `LICENSE` and `manifest.json`. It prints the registry `notice`: airline logos are trademarks of their owners, not covered by the travel-ui MIT licence or by any licence from Soaring Symbols.
-- `--carriers AF,EK,NH`: comma-separated IATA codes, case-insensitive, deduplicated. For each code the CLI copies `<CODE>.svg` and, when the manifest says `"dark": "file"`, `<CODE>-dark.svg`. It writes a `manifest.json` filtered to those codes and regenerates `carrierCodes.ts` from it, so the three sets list exactly the copied codes with their dark class. The notices are always copied.
-- A requested code with no bundled mark (for example `UL`) is reported as "no logo, text fallback" and skipped. It is not an error (exit 0).
-- Re-running with a different `--carriers` list replaces the code lists. The CLI never deletes files in `public/carriers/`: files no longer listed are reported as unused.
-- Without the flag, everything is copied and `carrierCodes.ts` is the bundled one.
-- How assets take part in `diff` and `update` hashing is decided in Sprint 12.
+Some components need static files that imports cannot show. They are declared in the component's hand-written `registry.json` (ADR 0004). The airline logos in `assets/carriers/` are the first case (ADR 0005); how they are installed is decided with the new catalogue. How assets take part in `diff` and `update` hashing is not decided yet.
 
 ## 9. Supported frameworks
 
@@ -113,7 +106,7 @@ Without a TTY the CLI never prompts. If the install directory is not set by `--d
 
 ## 11. Acceptance
 
-From the Sprint 12 exit criteria:
+Acceptance criteria:
 
-- In a clean Vite project and a clean Next.js project, `npx @travel-ui/cli add Price` renders the component in under 5 minutes with no config change.
-- `add OfferCard` pulls in only the components it composes.
+- In a clean Vite project and a clean Next.js project, `npx @travel-ui/cli add <Name>` renders the component in under 5 minutes with no config change.
+- `add <Name>` pulls in only the components it composes.

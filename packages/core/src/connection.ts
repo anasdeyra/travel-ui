@@ -2,7 +2,7 @@ import { parseIsoDuration } from './duration';
 import type { Connection, Segment } from './model';
 import { dayOffset, elapsedMinutes } from './time';
 
-/** Facts about one Connection, derived from its two Segments and the provider's Connection facts (ADR 0007). */
+/** Facts about one Connection, derived from its two Segments and the provider's Connection facts. */
 export interface ConnectionFacts {
   /** Connection time in minutes. undefined when either time or zone is invalid, or departure is before arrival. */
   readonly minutes?: number;
@@ -10,7 +10,7 @@ export interface ConnectionFacts {
   readonly airportChange: boolean;
   /** Same airport, both terminals known, and they differ. */
   readonly terminalChange?: { readonly from: string; readonly to: string };
-  /** The next departure is on a later calendar day than the arrival, in Place-local time (same rule as StopsIndicator). */
+  /** The next departure is on a later calendar day than the arrival, in Place-local time. */
   readonly overnight: boolean;
   readonly selfTransfer: boolean;
   /** Connection time below the minimum connection time the provider sent. Never a built-in threshold. */

@@ -147,7 +147,7 @@
   overflow-wrap: anywhere;
 }
 
-/* A long component name ("BaggageAllowance") is one unbreakable word. With a wider fallback font it spilled past
+/* A long component name ("LongComponentName") is one unbreakable word. With a wider fallback font it spilled past
    the heading box and scrolled the page sideways at 375 px; headings may break anywhere instead. */
 .sbdocs-content :is(h1, h2, h3, h4, h5, h6) {
   overflow-wrap: anywhere;

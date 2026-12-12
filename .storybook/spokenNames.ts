@@ -2,7 +2,7 @@
 // visually hidden name must not be empty. Runs after every story, in both schemes (see preview.tsx).
 const HIDDEN = '.tui-visually-hidden';
 // A visible name that is also the spoken name of its aria-hidden sibling. Opt-in twice: the name carries
-// `data-tui-name`, and the aria-hidden part is CarrierLogo's code fallback. Unrelated visible text next to any other
+// `data-tui-name`, and the aria-hidden part is the carrier logo's code fallback. Unrelated visible text next to any other
 // aria-hidden part never counts as its spoken equivalent.
 const NAMED = '.tui-carrier-logo__fallback';
 

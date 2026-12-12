@@ -66,7 +66,7 @@ export interface Segment {
   readonly cabin?: CabinClass;
 }
 /**
- * Provider facts about one Connection that its two Segments cannot show (ADR 0007).
+ * Provider facts about one Connection that its two Segments cannot show.
  * Connection time, airport change, terminal change and overnight are derived from the Segments, not stored here.
  */
 export interface Connection {
@@ -120,7 +120,7 @@ export interface FareBrand {
 }
 
 export type PriceLineKind = 'baseFare' | 'taxes' | 'fees' | 'discount';
-/** One line of a Price breakdown, as the provider computed it (ADR 0008). */
+/** One line of a Price breakdown, as the provider computed it. */
 export interface PriceLine {
   readonly kind: PriceLineKind;
   /** Signed as it affects the total: a discount is negative ("-50.00"). */
@@ -139,7 +139,7 @@ export interface TravelerTypePrice {
   /** Lines for one Traveler of this type (base fare, taxes). */
   readonly lines?: readonly PriceLine[];
 }
-/** How the provider built an Offer's price. Shown as sent; never checked or recomputed (ADR 0008). */
+/** How the provider built an Offer's price. Shown as sent; never checked or recomputed. */
 export interface PriceBreakdown {
   readonly travelerTypes?: readonly TravelerTypePrice[];
   /** Offer-level lines (service fee, discount, excluded taxes), after the Traveler types. */
@@ -154,7 +154,7 @@ export interface Offer {
   readonly availability: Availability;
   /** ISO 8601 instant WITH offset or Z. */
   readonly expiresAt?: string;
-  /** Present when the offer was repriced, and only then: a promotional "was" price is not expressible here (ADR 0008). */
+  /** Present when the offer was repriced, and only then: a promotional "was" price is not expressible here. */
   readonly previousPrice?: Money;
   /** How the provider built `price`. The component shows it; it never checks or recomputes it. */
   readonly priceBreakdown?: PriceBreakdown;
@@ -180,7 +180,7 @@ export interface Room {
   readonly beds?: string;
   readonly maxOccupancy?: number;
 }
-/** One room with one rate plan (ADR 0008). */
+/** One room with one rate plan. */
 export interface RoomOffer extends Offer {
   readonly room: Room;
   readonly board?: BoardBasis;
@@ -224,7 +224,7 @@ export interface SearchLeg {
   readonly destination: PlaceSuggestion;
   readonly date: IsoDate;
 }
-/** A complete flight search as SearchForm submits it. A round trip has two legs, the second one reversed. */
+/** A complete flight search as a search form submits it. A round trip has two legs, the second one reversed. */
 export interface FlightSearch {
   readonly tripType: TripType;
   readonly legs: readonly [SearchLeg, ...SearchLeg[]];

@@ -4,7 +4,7 @@ import { DocsContainer as BaseDocsContainer } from '@storybook/addon-docs/blocks
 import './blocks/blocks.css';
 import { prefersDark, tuiDark, tuiLight } from './theme';
 
-// Docs chrome follows the OS scheme. The toolbar `scheme` global drives only the live demos (ADR 0006).
+// Docs chrome follows the OS scheme. The toolbar `scheme` global drives only the live demos.
 export const DocsContainer = (props: ComponentProps<typeof BaseDocsContainer>) => {
   const [dark, setDark] = useState(prefersDark);
   useEffect(() => {

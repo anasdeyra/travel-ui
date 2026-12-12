@@ -30,20 +30,19 @@ jobs:
           # Rule 4: nothing in src or core imports the CLI.
           if grep -rnE "['\"]@travel-ui/cli" src packages/core; then exit 1; fi
       - run: npm run typecheck
-      # The steps below are `npm run checkpoint` (the component checkpoint), split so a failure names its step.
-      # Stories as tests, light scheme, plus unit tests: contrast, cross-component consistency, spoken names.
+      # The steps below are `npm run checkpoint`, split so a failure names its step.
+      # Stories as tests, light scheme, plus unit tests: contrast, spoken names.
       - run: npm test
       # The same stories again in the dark scheme: zero accessibility violations there too.
       - run: npm run test:dark
       - run: npm run build
-      # The built CSS must keep native light-dark() for every colour token and the CarrierLogo probe (ADR 0005), plus each
-      # component's own builtCss.test.ts (a filename filter, so a new one runs without being listed).
+      # The built CSS must keep native light-dark() for every colour token (a filename filter, so a new builtCss test runs
+      # without being listed).
       # REQUIRE_DIST=1: a missing dist fails these tests instead of skipping them.
       - run: REQUIRE_DIST=1 npx vitest run --project unit builtCss
       - run: npm run size
 
-  # Builds the site once, audits it (375 px, light and dark, under the /travel-ui/ base), and uploads
-  # the audited build. deploy-storybook ships this exact artifact and does not rebuild.
+  # Builds the site once and uploads it. deploy-storybook ships this exact artifact and does not rebuild.
   site:
     runs-on: ubuntu-24.04
     steps:
@@ -55,7 +54,6 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build-storybook
-      - run: npm run audit:site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: storybook-static
