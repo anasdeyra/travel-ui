@@ -216,6 +216,18 @@ Built now, with 9 real components to test it on, so molecules and organisms land
 4. Judge the state stripe and notice motion by eye, including reduced motion (FR-M3).
 5. Optional: native review of the new messages. Watch `priceUp` and `priceDown` (traveler-facing claims) and the ja name order.
 
+## Sprint 6b: Visual language (L)
+
+Redo the default look before any organism is built, so organisms are styled once. Decisions in [ADR 0010](./adr/0010-editorial-visual-language.md). Numbered 6b so later sprint references stay valid.
+
+| PR | Work | Requirement |
+|----|------|-------------|
+| 1 | Rewrite `tokens.css`: blue accent, Apple neutrals and status colors, display type and tracking, radius 8/12/18/24, hairline and shadow, compact density, damping 0.7 springs, press scale 0.97. Contrast test updated. | NFR-V1 to V5, NFR-A2, FR-M1 |
+| 2 | Restyle the 9 atoms and 7 molecules: pills, display prices and times, springing disclosure height, price bump, hover lift, enter stagger, chevron springs. Compact density and reduced motion stories. Re-approve Chromatic baselines. | FR-M2, FR-M3, FR-M4, NFR-M1 |
+| 3 | Reskin the docs site and landing page on the same tokens with the system font stack. | FR-D2 |
+
+**Exit:** checkpoint green in light, dark and reduced motion; every Chromatic baseline re-approved; contrast test passes for every token pair in both schemes.
+
 ## Sprint 7: Search field organisms (L)
 
 The three field components `SearchForm` composes, built first so the form is assembly, not invention. Each is an interactive organism (`"use client"`), keyboard-first, RTL-safe and uses `Intl` only. See [ADR 0009](./adr/0009-search-and-filter-organisms.md).

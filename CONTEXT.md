@@ -47,3 +47,4 @@ Terms used across travel-ui. One meaning per term.
 | **Carrier logo** | The airline's mark, a trademark of the airline; see ADR 0005. |
 | **Dark variant** | The version of a carrier logo drawn by the source for dark backgrounds (`<IATA>-dark.svg`). |
 | **Logo tile** | The light surface (`--tui-color-logo-surface`) shown behind a carrier logo that has no dark variant, in the dark scheme only. |
+| **Density** | How much space components leave around content: airy by default, compact under `[data-tui-density="compact"]`. A spacing choice only; it never hides data. |

@@ -1,6 +1,6 @@
 # 3. Spring motion through CSS tokens, no motion library
 
-- **Status:** Accepted (2026-12-09)
+- **Status:** Accepted (2026-12-09); spring values and disclosure height motion amended by [ADR 0010](./0010-editorial-visual-language.md)
 
 ## Context
 
