@@ -1,0 +1,108 @@
+@layer travel-ui {
+  .tui-passenger-stepper {
+    display: grid;
+    gap: var(--tui-space-3);
+    min-inline-size: 0;
+    color: var(--tui-color-text);
+    font-family: var(--tui-font-family);
+  }
+
+  .tui-passenger-stepper__row {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-3);
+  }
+
+  .tui-passenger-stepper__label {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-weight: var(--tui-font-weight-medium);
+  }
+
+  .tui-passenger-stepper__button {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--tui-target-min);
+    min-block-size: var(--tui-target-min);
+    padding: var(--tui-space-1);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-full);
+    background: var(--tui-color-surface);
+    color: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--tui-motion-effects-fast),
+      scale var(--tui-motion-spatial-fast);
+  }
+
+  @media (hover: hover) {
+    .tui-passenger-stepper__button:not([aria-disabled='true']):hover {
+      background: var(--tui-color-state-hover);
+    }
+  }
+
+  .tui-passenger-stepper__button:not([aria-disabled='true']):active {
+    scale: var(--tui-scale-pressed);
+  }
+
+  .tui-passenger-stepper__button[aria-disabled='true'] {
+    color: var(--tui-color-muted);
+    cursor: not-allowed;
+  }
+
+  .tui-passenger-stepper__value {
+    min-inline-size: var(--tui-space-7);
+    padding-block: var(--tui-space-1);
+    border-radius: var(--tui-radius-sm);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--tui-font-weight-semibold);
+  }
+
+  .tui-passenger-stepper__button:focus-visible,
+  .tui-passenger-stepper__value:focus-visible,
+  .tui-passenger-stepper__select:focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+
+  .tui-passenger-stepper__ages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: var(--tui-space-3);
+  }
+
+  .tui-passenger-stepper__age {
+    display: grid;
+    gap: var(--tui-space-1);
+    font-size: var(--tui-font-size-sm);
+  }
+
+  .tui-passenger-stepper__select {
+    min-block-size: var(--tui-target-min);
+    inline-size: 100%;
+    box-sizing: border-box;
+    padding-inline: var(--tui-space-2);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-md);
+    background: var(--tui-color-surface);
+    color: inherit;
+    font: inherit;
+  }
+
+  .tui-passenger-stepper__select[aria-invalid='true'] {
+    border-color: var(--tui-color-negative);
+  }
+
+  .tui-passenger-stepper__error {
+    margin: 0;
+    font-size: var(--tui-font-size-sm);
+    color: var(--tui-color-negative);
+  }
+
+  .tui-passenger-stepper__status {
+    font-size: var(--tui-font-size-sm);
+    color: var(--tui-color-muted);
+  }
+}

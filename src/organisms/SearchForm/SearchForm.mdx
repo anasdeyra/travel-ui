@@ -1,0 +1,165 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './SearchForm.prompt.md?raw';
+import * as Stories from './SearchForm.stories';
+
+<Meta of={Stories} />
+
+# SearchForm
+
+<StatusBadge of={Stories} />
+
+**Level:** Organism · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** a flight search form (round trip, one way, multi-city, open-jaw) composed from the place, date and traveler field organisms, with a swap button and validation that focuses the first problem.
+
+## Hypothesis
+
+`<SearchForm>` builds any round-trip, one-way, multi-city or Open-jaw flight search from the three field organisms, with a swap button, validation that focuses the first problem, dates through `Intl` only, and one keyboard model.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes. The component is 7.8 kB min+gzip alone with the three field organisms bundled (budget 12 kB).
+
+## Problem
+
+- Every flight search home rebuilds the same form: trip type, two place fields, a swap button, dates, travelers. Each copy gets focus, errors and the keyboard order slightly wrong.
+- A search has one shape in the app (`FlightSearch`) but four shapes on screen: round trip, one way, multi-city, and an open-jaw (fly into one city, home from another).
+- Validation is where forms break for keyboard and screen reader users: the error must be next to the field, the closed section holding it must open, and focus must land on the first problem.
+
+## State of the art
+
+- Airline and booking sites put a Round trip / One way / Multi-city choice first, then one row per flight. An open-jaw is booked as a multi-city with two flights.
+- A swap button between origin and destination is standard. The arrows must mirror in right-to-left text.
+- A calendar and a passenger counter that open in an overlay take focus and escape handling with them. Native `<details>` gives a keyboard toggle and an expanded state with no script (ADR 0010, decision B).
+- Dates are shown through `Intl.DateTimeFormat` `formatRange`, so the order, separators and numerals follow the locale.
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="SearchForm" />
+
+Files added: `SearchForm.tsx`, `SearchForm.css`, and optionally `SearchForm.messages.ts` (reference messages for `fr`, `de`, `ar` and `ja`). It composes `Autosuggest` (`Autosuggest.tsx`, `Autosuggest.css`), `DateRangePicker` (`DateRangePicker.tsx`, `DateRangePicker.css`) and `PassengerStepper` (`PassengerStepper.tsx`, `PassengerStepper.css`), which are added with it. The package name is a working name; see ADR 0004.
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `SearchForm`.
+
+<CopyPrompt prompt={prompt} name="SearchForm" />
+
+## States gallery
+
+### Round trip, one way
+
+An empty round trip, then a full submit by mouse and keyboard, then a one-way search. Switching the trip type keeps the places and the first date.
+
+<State of={Stories.Default} />
+<State of={Stories.RoundTripSubmit} />
+<State of={Stories.OneWay} />
+
+### Multi-city and open-jaw
+
+Each flight starts no earlier than the one before. An open-jaw is a two-flight multi-city.
+
+<State of={Stories.MultiCity} />
+<State of={Stories.RemoveMiddleLeg} />
+<State of={Stories.OpenJaw} />
+<State of={Stories.MaxLegs} />
+
+### Swap
+
+<State of={Stories.Swap} />
+
+### Validation
+
+Submitting opens the section that holds an error and focuses the first invalid control in DOM order. `onSearch` is not called.
+
+<State of={Stories.Validation} />
+<State of={Stories.SameAirport} />
+<State of={Stories.MissingChildAge} />
+
+### Suggestions
+
+Suggestions are shown for the field being typed in only.
+
+<State of={Stories.SuggestionsLoading} />
+
+### Keyboard
+
+<State of={Stories.KeyboardModel} />
+
+### Right to left, long translated strings, dark
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Dark} />
+
+## Data contract
+
+`onSearch` receives a `FlightSearch` from `@travel-ui/core`. A round trip has two legs, the second one reversed with the range end as its date. Place names are provider text, shown as sent.
+
+<TypeDef names={['FlightSearch', 'SearchLeg', 'TripType', 'TravelerCounts', 'PlaceSuggestion']} />
+
+Example fixture, the `suggestions` prop of the `Default` story (the form passes them to the field being typed in only):
+
+<Fixture of={Stories.Default} arg="suggestions" />
+
+```tsx
+<SearchForm min={today} suggestions={places} suggestionsLoading={pending} onQueryChange={(field, text) => search(text)} onSearch={go} />
+```
+
+- `min` is "today" from your clock; the form never reads it. Leg n's minimum date is leg n-1's date.
+- `onQueryChange` gets `{ leg, end }` and the text; you fetch and pass `suggestions`. Debounce in your app.
+- Validation: origin, destination, origin different from destination (by `id`), a date, a return date for a round trip, and an age for every child.
+
+## Accessibility
+
+### Keyboard
+
+Tab order: trip type radios (one stop, arrow keys move inside) → origin → swap → destination → dates summary → travelers summary → Search. Multi-city repeats origin, swap, destination, dates and Remove flight (from the third flight on) per flight, then Add flight, then travelers.
+
+- Enter or Space on a summary toggles the section. Inside, the date grid and the traveler spinbuttons keep their own keys.
+- Enter in a place field with an active option selects it and does not submit. Enter anywhere else submits.
+- The swap button keeps focus. Removing a flight moves focus to Add flight.
+
+### Screen readers
+
+- The trip type is a `fieldset` with a legend. Each flight in a multi-city search is a named group.
+- Disclosures are native `<details>`: the summary announces expanded or collapsed.
+- Each field organism owns its own live region; the form adds none.
+- Errors are shown on the fields (`aria-invalid`, `aria-describedby`). After a failed submit focus moves to the first one, so its error is read.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA, TalkBack) is required for organisms (FR-A4) and has not been done yet: the roles and states follow the native and APG patterns, and the `play` tests check them in the DOM.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the date summary (`Intl.DateTimeFormat` `formatRange`, in UTC), the plural of the traveler count (`Intl.PluralRules`) and everything the composed organisms format (`Intl.DisplayNames`, `Intl.ListFormat`, `Intl.NumberFormat`). An invalid tag falls back to `en`.
+- `messages` has these entries: `required`, `airport`, `city`, `property`, `withCode`, `failed`, `results`, `loading`, `departureDate`, `returnDate`, `checkIn`, `checkOut`, `previousMonth`, `nextMonth`, `chooseDeparture`, `chooseReturn`, `chooseCheckIn`, `chooseCheckOut`, `nightCount`, `dateWithRole`, `dateRequired`, `adultsLabel`, `childrenLabel`, `infantsLabel`, `roomsLabel`, `adults`, `children`, `infants`, `rooms`, `decrease`, `increase`, `childAge`, `chooseAge`, `ageUnderOne`, `maxTravelersNote`, `infantsNote`, `childAgeRequired`, `tripType`, `roundTrip`, `oneWay`, `multiCity`, `origin`, `destination`, `swap`, `dates`, `travelerCount`, `flightN`, `addFlight`, `removeFlight`, `search`, `originRequired`, `destinationRequired`, `sameOriginDestination`, `returnRequired`. The first 37 belong to the composed organisms (the Autosuggest `label` is replaced by `origin` and `destination`). Each sentence with variables is one template. Plural entries use the `Intl.PluralRules` categories of the locale.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `SearchForm.messages.ts` (`searchFormLocales`), spreading the composed sets. Arabic plurals carry all six categories.
+- Layout uses logical properties and the same DOM in `rtl`; the swap arrows mirror.
+
+## Customization
+
+Tokens read: `--tui-color-border`, `--tui-color-muted`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-color-surface`, `--tui-color-surface-raised`, `--tui-color-text`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-family`, `--tui-font-size-md`, `--tui-font-size-sm`, `--tui-font-weight-medium`, `--tui-font-weight-semibold`, `--tui-motion-effects-fast`, `--tui-radius-md`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-target-min`. Pass `className` to add your own class to the root `<form>`; every other `<form>` attribute is forwarded.
+
+**Do:** debounce `onQueryChange` in your app, and pass `min` from your own clock.
+**Don't:** put network code in the form, rebuild the swap or the validation outside it, or add your own live region around it.
+
+## Limits
+
+- Flights only: no nearby airports, no flexible dates, no cabin class.
+- An open-jaw is entered as a two-leg multi-city; there is no dedicated open-jaw mode.
+- `suggestions` are shown for the field being typed in; the form keeps one list.
+- The calendar and the travelers section open inline in a disclosure, not in a floating panel.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
+
+## Conclusion
+
+Hypothesis accepted. The three field organisms compose into every flight search shape with one swap, one keyboard order and validation that opens and focuses the first problem. Known limits: flights only, open-jaw as a two-leg multi-city, messages pending native review.

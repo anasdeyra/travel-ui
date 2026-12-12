@@ -5,3 +5,4 @@ export * from './time';
 export * from './duration';
 export * from './connection';
 export * from './offer';
+export * from './date';

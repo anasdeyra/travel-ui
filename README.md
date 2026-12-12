@@ -33,8 +33,8 @@ Components are installed directly into your codebase. Customize their source, st
 | Category | Components |
 |---|---|
 | Atoms | `Price`, `DateTime`, `Duration`, `LocationCode`, `CarrierLogo`, `Rating`, `AvailabilityBadge`, `BaggageAllowance`, `StopsIndicator` |
-| Molecules | `Segment`, `LegSummary`, `ConnectionInfo`, `PriceBreakdown`, `OfferCard`, `TravelerRow`, `RoomOption` |
-| Organisms | `ResultsList`, `SearchForm`, `Itinerary`, `OfferComparison` |
+| Molecules | `Segment`, `LegSummary`, `ConnectionInfo`, `PriceBreakdown`, `OfferCard`, `TravelerRow`, `RoomOption`, `RatingSummary` |
+| Organisms | `Autosuggest`, `DateRangePicker`, `PassengerStepper`, `FilterChips`, `ResultsList`, `SearchForm`, `Itinerary`, `OfferComparison` |
 
 See the [component inventory](./docs/COMPONENTS.md) for status and the [SRD](./docs/SRD.md) for v1 requirements. `SeatMap` follows in v1.1.
 

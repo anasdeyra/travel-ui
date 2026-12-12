@@ -1,0 +1,148 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './PassengerStepper.prompt.md?raw';
+import * as Stories from './PassengerStepper.stories';
+
+<Meta of={Stories} />
+
+# PassengerStepper
+
+<StatusBadge of={Stories} />
+
+**Level:** Organism · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** sets adults, children with ages, infants and rooms within limits, one spinbutton value per row.
+
+## Hypothesis
+
+`<PassengerStepper>` sets adults, children with ages, infants and rooms within the consumer's limits, with one accessible value per row and the limit that blocks an increase said out loud.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes. The component is 2.6 kB min+gzip alone (budget 12 kB).
+
+## Problem
+
+- Traveler counts have rules apps re-implement: at least one adult, no more infants than adults, a seat limit, a child age for every child, no more rooms than adults.
+- A plus-and-minus stepper made of two buttons and a number reads as three unrelated controls to a screen reader.
+- A disabled plus gives no reason. A traveler who cannot add a tenth traveler needs to be told the limit.
+
+## State of the art
+
+- The APG spinbutton pattern gives one focusable value with Up, Down, Home and End, and `aria-valuetext` for the spoken text.
+- Airline and hotel forms use a plus and minus per row and a select for each child's age; the buttons are pointer targets and the spinbutton is the keyboard target.
+- `Intl.NumberFormat` with the `year` unit gives "8 years" in every locale.
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="PassengerStepper" />
+
+Files added: `PassengerStepper.tsx`, `PassengerStepper.css`, and optionally `PassengerStepper.messages.ts` (reference messages for `fr`, `de`, `ar` and `ja`). It composes no other component and needs nothing else. The package name is a working name; see ADR 0004.
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `PassengerStepper`.
+
+<CopyPrompt prompt={prompt} name="PassengerStepper" />
+
+## States gallery
+
+### Default and family
+
+Children come with one age select each. An unset age is `null` until the traveler chooses.
+
+<State of={Stories.Default} />
+<State of={Stories.Family} />
+<State of={Stories.UnderOne} />
+
+### Limits
+
+At the limit, the plus is `aria-disabled`, the click is ignored and the status region says why.
+
+<State of={Stories.MaxReached} />
+<State of={Stories.InfantLimit} />
+
+### Rooms
+
+<State of={Stories.Rooms} />
+
+### Validation
+
+<State of={Stories.MissingChildAge} />
+
+### Keyboard
+
+<State of={Stories.KeyboardModel} />
+
+### Right to left, long translated strings, dark
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Dark} />
+
+## Data contract
+
+`value` and `defaultValue` are `TravelerCounts` from `@travel-ui/core`: `adults`, `childAges` (one entry per child, `null` while the age is not chosen), `infants` and, for stays, `rooms`. The rooms row renders only when `rooms` is present.
+
+<TypeDef names={['TravelerCounts']} />
+
+Example fixture, the `defaultValue` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="defaultValue" />
+
+```tsx
+<PassengerStepper value={counts} onChange={setCounts} maxTravelers={9} />
+```
+
+- Rules: adults at least 1; infants at most the number of adults; adults plus children at most `maxTravelers` (infants on a lap take no seat); rooms between 1 and the number of adults. Adding a child appends `null`; removing one drops the last age.
+- A request outside the rules is ignored. The status region says "Up to 9 travelers" or "One infant per adult".
+- Validation: `invalid` shows `childAgeRequired` under the rows and marks the selects with no age; `errorMessage` replaces it.
+
+## Accessibility
+
+### Keyboard
+
+- Tab reaches each spinbutton and each age select. The plus and minus buttons are pointer targets and are not in the tab order (APG).
+- On a spinbutton: Arrow Up and Down change by one, Home goes to the minimum, End to the largest value allowed now.
+
+### Screen readers
+
+- Each row is a `group` named by its label. The value is a `spinbutton` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and a spoken `aria-valuetext` ("2 adults").
+- A button at its bound has `aria-disabled="true"`. One `role="status"` region says the limit that blocked a change.
+- Each age select has its own label ("Age of child 2") and, when invalid and unset, `aria-invalid` and `aria-describedby`.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA, TalkBack) is required for organisms (FR-A4) and has not been done yet: the roles and states follow the APG patterns, and the `play` tests check them in the DOM.
+- The minus and plus buttons have the same name in every row; the surrounding group gives the context.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the number text (`Intl.NumberFormat`, including the `year` unit for ages) and the spoken counts (`Intl.PluralRules`). An invalid tag falls back to `en`.
+- `messages` has these entries: `adultsLabel`, `childrenLabel`, `infantsLabel`, `roomsLabel`, `adults`, `children`, `infants`, `rooms`, `decrease`, `increase`, `childAge`, `chooseAge`, `ageUnderOne`, `maxTravelersNote`, `infantsNote`, `childAgeRequired`. Each sentence with variables is one template, so a translation can reorder it. Plural entries use the `Intl.PluralRules` categories of the locale.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `PassengerStepper.messages.ts` (`passengerStepperLocales`). Arabic plurals carry all six categories.
+- Layout uses logical properties and the same DOM in `rtl`.
+
+## Customization
+
+Tokens read: `--tui-color-border`, `--tui-color-muted`, `--tui-color-negative`, `--tui-color-state-hover`, `--tui-color-surface`, `--tui-color-text`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-family`, `--tui-font-size-sm`, `--tui-font-weight-medium`, `--tui-font-weight-semibold`, `--tui-motion-effects-fast`, `--tui-motion-spatial-fast`, `--tui-radius-full`, `--tui-radius-md`, `--tui-radius-sm`, `--tui-scale-pressed`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-7`, `--tui-target-min`. Pass `className` to add your own class to the root `<div>`; every other `<div>` attribute is forwarded.
+
+**Do:** set `maxTravelers` to the provider's seat limit and keep the counts in one state value.
+**Don't:** hide the minus and plus buttons from touch users, or compute the limits yourself in the form.
+
+## Limits
+
+- Child ages are a native select, so the list is as long as the age range.
+- Infants are on a lap only: seats for infants are not modelled.
+- Rooms do not split travelers across rooms.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
+
+## Conclusion
+
+Hypothesis accepted. Counts, child ages and rooms are set within the limits, each row is one spinbutton and the blocking limit is said out loud. Known limits: lap infants only, no per-room traveler split; messages pending native review.

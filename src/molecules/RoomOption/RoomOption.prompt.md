@@ -37,7 +37,8 @@ Pass the provider's own numbers: never compute `pricePerNight` from `price` and 
 
 | Prop | Type | Notes |
 |------|------|-------|
-| `offer` | `RoomOffer` | Required. |
+| `offer` | `RoomOffer` | Required unless `loading`. |
+| `loading` | `boolean` | `true` renders a same-layout placeholder (`aria-busy="true"`, `data-state="loading"`, hidden "Loading…", no live region) and `offer` may be left out. |
 | `now` | `string` | ISO 8601 instant with offset or `Z`. Compared with `offer.expiresAt`. Without it an offer never shows as expired. Update it from your own clock. |
 | `onSelectOffer` | `(offer: RoomOffer) => void` | Renders the Select button. Ignored, and the button `aria-disabled`, when the offer is sold out or expired. |
 | `selected` | `boolean` | Sets `aria-pressed` and the selected border. |
@@ -56,11 +57,11 @@ Pass the provider's own numbers: never compute `pricePerNight` from `price` and 
 
 ## Messages
 
-Keys of `Price` (`unavailable`, `previous`, `expired`), `AvailabilityBadge` (`available`, `limited` (plural), `limitedUnknown`, `onRequest`, `soldOut`) and `Rating` (`value`, `reviews` (plural)), plus: `roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive`, `refundable`, `freeCancellationUntil` (`{date}`), `nonRefundable`, `sleeps` (plural), `nights` (plural), `perNight` (`{price}`), `extraCharge` (`{price}`, `{label}`), `priceUp`, `priceDown`, `priceChanged`, `select`. English defaults are in `RoomOption.tsx`.
+Keys of `Price` (`unavailable`, `previous`, `expired`), `AvailabilityBadge` (`available`, `limited` (plural), `limitedUnknown`, `onRequest`, `soldOut`) and `Rating` (`value`, `reviews` (plural)), plus: `roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive`, `refundable`, `freeCancellationUntil` (`{date}`), `nonRefundable`, `sleeps` (plural), `nights` (plural), `perNight` (`{price}`), `extraCharge` (`{price}`, `{label}`), `priceUp`, `priceDown`, `priceChanged`, `select`, `loading`. English defaults are in `RoomOption.tsx`.
 
 ## Tokens
 
-`--tui-color-text`, `--tui-color-muted`, `--tui-color-border`, `--tui-color-surface`, `--tui-color-surface-raised`, `--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-positive`, `--tui-color-negative`, `--tui-color-warning`, `--tui-radius-sm`, `--tui-radius-md`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-space-5`, `--tui-font-size-sm`, `--tui-font-weight-semibold`, `--tui-target-min`, `--tui-focus-ring-width`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-scale-pressed`, `--tui-motion-spatial-default`, `--tui-motion-spatial-fast`, `--tui-motion-effects-default`.
+`--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-border`, `--tui-color-muted`, `--tui-color-negative`, `--tui-color-positive`, `--tui-color-surface`, `--tui-color-surface-raised`, `--tui-color-text`, `--tui-color-warning`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-size-sm`, `--tui-font-size-xs`, `--tui-font-weight-semibold`, `--tui-motion-effects-default`, `--tui-motion-spatial-default`, `--tui-motion-spatial-fast`, `--tui-radius-md`, `--tui-radius-sm`, `--tui-scale-pressed`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-space-5`, `--tui-target-min`.
 
 ## Rules
 

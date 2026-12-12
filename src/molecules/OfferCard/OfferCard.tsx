@@ -30,12 +30,12 @@ export type OfferCardMessages = LegSummaryMessages &
     select: string;
     /** Chip when the return does not mirror the outbound. */
     openJaw: string;
+    /** Spoken once while `loading`. */
+    loading: string;
   };
 
-export type OfferCardProps = Omit<ComponentPropsWithoutRef<'article'>, 'children' | 'onSelect'> &
+type OfferCardBase = Omit<ComponentPropsWithoutRef<'article'>, 'children' | 'onSelect'> &
   LocaleProps<OfferCardMessages> & {
-    /** Normalized FlightOffer: Legs, Travelers, price, Availability, and optionally `previousPrice` and `expiresAt`. */
-    offer: FlightOffer;
     /** The current instant (ISO 8601 with offset or Z), updated by the consumer. Without it, the Offer never shows as expired. */
     now?: string | undefined;
     /** Renders the Select button. Not called while the Offer is sold out or expired. */
@@ -46,14 +46,30 @@ export type OfferCardProps = Omit<ComponentPropsWithoutRef<'article'>, 'children
     logoBaseUrl?: string | undefined;
   };
 
+/** `offer` is required unless `loading`: the placeholder needs no data. */
+export type OfferCardProps = OfferCardBase &
+  (
+    | {
+        /** Normalized FlightOffer: Legs, Travelers, price, Availability, and optionally `previousPrice` and `expiresAt`. */
+        offer: FlightOffer;
+        loading?: false | undefined;
+      }
+    | {
+        /** Renders a same-layout placeholder (`aria-busy`, no live region) instead of the Offer. */
+        loading: true;
+        offer?: undefined;
+      }
+  );
+
 // Only the keys this component renders itself: the composed components merge their own defaults.
-const ownDefaults = (): Pick<OfferCardMessages, 'priceUp' | 'priceDown' | 'priceChanged' | 'totalFor' | 'select' | 'openJaw'> => ({
+const ownDefaults = (): Pick<OfferCardMessages, 'priceUp' | 'priceDown' | 'priceChanged' | 'totalFor' | 'select' | 'openJaw' | 'loading'> => ({
   priceUp: 'Price went up',
   priceDown: 'Price went down',
   priceChanged: 'Price changed',
   totalFor: { one: 'Total for {count} traveler', other: 'Total for {count} travelers' },
   select: 'Select',
   openJaw: 'Open-jaw',
+  loading: 'Loading…',
 });
 
 const NOTICE = { up: 'priceUp', down: 'priceDown', changed: 'priceChanged' } as const;
@@ -64,6 +80,7 @@ const NOTICE = { up: 'priceUp', down: 'priceDown', changed: 'priceChanged' } as 
  */
 export function OfferCard({
   offer,
+  loading: _loading,
   now,
   onSelectOffer,
   selected,
@@ -75,6 +92,50 @@ export function OfferCard({
 }: OfferCardProps) {
   const m = mergeMessages(ownDefaults(), messages);
   const pricingId = useId();
+  if (!offer) {
+    // Same classes and font sizes as the loaded card (an offers.basic shape), so the swap moves nothing. No live region.
+    const bone = (extra: string) => (
+      <span className={`tui-offer-card__bone ${extra}`}>{' '}</span>
+    );
+    return (
+      <article
+        {...rest}
+        className={className ? `tui-offer-card ${className}` : 'tui-offer-card'}
+        data-state="loading"
+        aria-busy="true"
+      >
+        <span className="tui-visually-hidden">{m.loading}</span>
+        <div className="tui-offer-card__placeholder" aria-hidden="true">
+          <div className="tui-offer-card__header">{bone('tui-offer-card__bone--brand')}</div>
+          <div className="tui-offer-card__legs">
+            <div className="tui-leg-summary">
+              <div className="tui-leg-summary__summary">
+                <span className="tui-leg-summary__route">
+                  <span className="tui-leg-summary__end">
+                    {bone('tui-offer-card__bone--time')}
+                    {bone('tui-offer-card__bone--code')}
+                  </span>
+                  <span className="tui-leg-summary__middle">{bone('tui-offer-card__bone--small')}</span>
+                  <span className="tui-leg-summary__end tui-leg-summary__end--arrival">
+                    {bone('tui-offer-card__bone--time')}
+                    {bone('tui-offer-card__bone--code')}
+                  </span>
+                </span>
+                <span className="tui-leg-summary__meta">{bone('tui-offer-card__bone--leg-meta')}</span>
+                <span className="tui-leg-summary__chevron" />
+              </div>
+            </div>
+          </div>
+          {bone('tui-offer-card__baggage tui-offer-card__bone--meta')}
+          <div className="tui-offer-card__footer">
+            {bone('tui-offer-card__total tui-offer-card__bone--total')}
+            <div className="tui-offer-card__pricing">{bone('tui-offer-card__bone--price')}</div>
+            <span className="tui-offer-card__bone tui-offer-card__bone--button">{' '}</span>
+          </div>
+        </div>
+      </article>
+    );
+  }
   const state = offerState(offer, now);
   const direction = state === 'repriced' ? repriceDirection(offer) : undefined;
   const bookable = state === 'bookable' || state === 'repriced';

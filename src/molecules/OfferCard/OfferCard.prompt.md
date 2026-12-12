@@ -38,7 +38,8 @@ Show a Normalized `FlightOffer`: fare brand, an open-jaw chip, one `LegSummary` 
 
 | Prop | Type | Notes |
 |------|------|-------|
-| `offer` | `FlightOffer` | Required. |
+| `offer` | `FlightOffer` | Required unless `loading`. |
+| `loading` | `boolean` | `true` renders a same-layout placeholder (`aria-busy="true"`, `data-state="loading"`, hidden "Loading…", no live region) and `offer` may be left out. When the data arrives, pass `offer` and drop `loading`. |
 | `now` | `string` | The current instant, ISO 8601 with an offset or `Z`. You update it (for example once a minute). Without it, the Offer never shows as expired. The card never reads the clock. |
 | `onSelectOffer` | `(offer: FlightOffer) => void` | Renders the Select button. Not called while the Offer is sold out or expired. |
 | `selected` | `boolean` | Sets `aria-pressed` on the button and an accent border on the card. Leave undefined for no pressed state. |
@@ -55,16 +56,17 @@ Show a Normalized `FlightOffer`: fare brand, an open-jaw chip, one `LegSummary` 
 - Sold out: the badge says "Sold out", the price is muted, the button is `aria-disabled`.
 - A list that loads with repriced Offers stays quiet: only a change after first render is announced and animated.
 - Open-jaw: a chip for a round trip where exactly one end of the return differs from the outbound (two Legs sharing no end are multi-city, no chip).
+- Loading: the placeholder matches a one-leg Offer with a fare brand and a baggage line; other shapes shift by their difference. It announces "Loading…" once and nothing else.
 - Right-to-left: same DOM; the state stripe sits on the inline start.
 - Reduced motion: the tokens drop the stripe and notice motion; colour crossfades stay short.
 
 ## Messages
 
-Pass the whole set, in the same locale as `locale`: `OfferCard` hands it to every composed component. Keys: `daysLater`, `daysEarlier`, `operatedBy`, `departs`, `arrives`, `flightNumber`, `terminal`, `connection`, `airportChange`, `airportChangeRoute`, `terminalChange`, `overnight`, `selfTransfer`, `selfTransferDetail`, `shortConnection`, `stops` and `details` (LegSummary, with what it composes), `unavailable`, `previous`, `expired` (Price), `available`, `limited`, `limitedUnknown`, `onRequest`, `soldOut` (AvailabilityBadge), `carryOn`, `carryOnWithWeight`, `checked`, `checkedWithWeight`, `carryOnUnknown`, `checkedUnknown` (BaggageAllowance), and its own `priceUp`, `priceDown`, `priceChanged`, `totalFor`, `select` and `openJaw`. English defaults of its own keys: `Price went up`, `Price went down`, `Price changed`, `Total for {count} traveler(s)` (plural), `Select`, `Open-jaw`. Use the `offerCardLocales` export of `OfferCard.messages.ts` for `fr`, `de`, `ar` and `ja`.
+Pass the whole set, in the same locale as `locale`: `OfferCard` hands it to every composed component. Keys: `daysLater`, `daysEarlier`, `operatedBy`, `departs`, `arrives`, `flightNumber`, `terminal`, `connection`, `airportChange`, `airportChangeRoute`, `terminalChange`, `overnight`, `selfTransfer`, `selfTransferDetail`, `shortConnection`, `stops` and `details` (LegSummary, with what it composes), `unavailable`, `previous`, `expired` (Price), `available`, `limited`, `limitedUnknown`, `onRequest`, `soldOut` (AvailabilityBadge), `carryOn`, `carryOnWithWeight`, `checked`, `checkedWithWeight`, `carryOnUnknown`, `checkedUnknown` (BaggageAllowance), and its own `priceUp`, `priceDown`, `priceChanged`, `totalFor`, `select`, `openJaw` and `loading`. English defaults of its own keys: `Price went up`, `Price went down`, `Price changed`, `Total for {count} traveler(s)` (plural), `Select`, `Open-jaw`, `Loading…`. Use the `offerCardLocales` export of `OfferCard.messages.ts` for `fr`, `de`, `ar` and `ja`.
 
 ## Tokens
 
-`--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-border`, `--tui-color-muted`, `--tui-color-negative`, `--tui-color-positive`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-color-surface-raised`, `--tui-color-text`, `--tui-color-warning`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-family`, `--tui-font-size-sm`, `--tui-font-size-xl`, `--tui-font-weight-semibold`, `--tui-motion-effects-default`, `--tui-motion-effects-fast`, `--tui-motion-spatial-default`, `--tui-motion-spatial-fast`, `--tui-radius-md`, `--tui-radius-sm`, `--tui-scale-pressed`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-target-min`.
+`--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-border`, `--tui-color-muted`, `--tui-color-negative`, `--tui-color-positive`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-color-surface-raised`, `--tui-color-text`, `--tui-color-warning`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-family`, `--tui-font-size-md`, `--tui-font-size-sm`, `--tui-font-size-xl`, `--tui-font-size-xs`, `--tui-font-weight-semibold`, `--tui-line-height-tight`, `--tui-motion-effects-default`, `--tui-motion-effects-fast`, `--tui-motion-spatial-default`, `--tui-motion-spatial-fast`, `--tui-radius-md`, `--tui-radius-sm`, `--tui-scale-pressed`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-target-min`.
 
 ## Rules
 

@@ -189,6 +189,47 @@
     cursor: not-allowed;
   }
 
+  /* Loading placeholder: bones copy the font size and line height of the text they stand for. */
+  .tui-room-option__bone {
+    display: block;
+    inline-size: 100%;
+    white-space: pre;
+    border-radius: var(--tui-radius-sm);
+    background: var(--tui-color-state-pressed);
+  }
+
+  .tui-room-option__bone--name {
+    inline-size: 60%;
+  }
+
+  .tui-room-option__bone--note {
+    inline-size: 50%;
+  }
+
+  .tui-room-option__bone--rating {
+    inline-size: 40%;
+    padding-block: var(--tui-space-1);
+  }
+
+  .tui-room-option__bone--badge {
+    inline-size: 12ch;
+    padding-block: calc(var(--tui-space-1) / 2);
+    border: 1px solid transparent;
+    font-size: var(--tui-font-size-xs);
+  }
+
+  .tui-room-option__bone--price {
+    inline-size: 10ch;
+    font-size: var(--tui-font-size-xl);
+  }
+
+  .tui-room-option__bone--button {
+    inline-size: 8ch;
+    min-block-size: var(--tui-target-min);
+    margin-block-start: var(--tui-space-2);
+    padding-block: var(--tui-space-2);
+  }
+
   /* Forced colors replace backgrounds and borders: keep the selected and aria-disabled states visible. */
   @media (forced-colors: active) {
     .tui-room-option[data-selected] {

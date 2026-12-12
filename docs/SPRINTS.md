@@ -2,7 +2,7 @@
 
 > Scope-based sprints that take travel-ui from zero components to the [SRD §9](./SRD.md#9-acceptance-criteria-for-v1) acceptance criteria.
 
-- **Status:** Draft (2026-12-09)
+- **Status:** Draft (2026-12-09); Sprints 7 to 11 built (2026-12-10)
 - **Related:** [SRD](./SRD.md), [PRD](./PRD.md), [CONTRIBUTING.md](../CONTRIBUTING.md), [COMPONENTS.md](./COMPONENTS.md)
 
 ## How to read this plan
@@ -240,6 +240,33 @@ The three field components `SearchForm` composes, built first so the form is ass
 
 **Exit:** all three Accepted or Rejected with recorded limits; keyboard models tested in `play` functions (FR-A1); RTL and long-string stories pass.
 
+**Status (2026-12-10): built, pending merge and human steps.** Decisions are in [ADR 0009](./adr/0009-search-and-filter-organisms.md) and [ADR 0010](./adr/0010-organism-budget-and-interaction.md). Exit met: keyboard models are tested in `play` functions (FR-A1). Autosuggest follows the APG combobox pattern with an announced result count. Size = `npx size-limit --json`, one component alone with composed parts and core bundled. Budget 12 kB per organism (ADR 0010), 5 kB per molecule.
+
+| Organism | Size | Axe light | Axe dark | Contrast | Spoken names | Consistency | Chromatic baseline approved | Native review fr/de/ar/ja | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| Autosuggest | 2.52 kB (limit 12 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| DateRangePicker | 3.29 kB (limit 12 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| PassengerStepper | 2.60 kB (limit 12 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+
+**Known limits:**
+
+- Suggestions come from the consumer; no network code, no fuzzy matching.
+- DateRangePicker uses `Intl` only; no timezone conversion of picked dates.
+- Translations are pending native review.
+
+**Exit checklist:**
+
+- [x] `npm run checkpoint`, `npm run build-storybook` and `npm run audit:site` green; budgets met; `en`, `fr`, `de`, `ar`, `ja` message sets; RTL, LongTranslatedStrings and Dark stories.
+- [ ] Pages flip to Accepted. Needs Chromatic baseline approval and the screen reader passes.
+
+**Human steps (the agent cannot do these):**
+
+1. Chromatic, as in Sprint 3: approve the new baselines, then flip each status.
+2. VoiceOver (Safari) and NVDA (Firefox) pass per component (FR-A4, required before Accepted).
+3. Judge motion and feel by eye, including reduced motion (FR-M3).
+4. Native review of the new messages (fr, de, ar, ja).
+
+
 ## Sprint 8: Filters, rating summary and loading states (M)
 
 | Work | Requirement |
@@ -250,11 +277,65 @@ The three field components `SearchForm` composes, built first so the form is ass
 
 **Exit:** `FilterChips` and `RatingSummary` Accepted or Rejected with recorded limits; `OfferCard` and `RoomOption` loading stories pass axe and show zero layout shift.
 
+**Status (2026-12-10): built, pending merge and human steps.** `FilterChips` and `RatingSummary` are registered; `OfferCard` and `RoomOption` gained a loading state with a shared `loading` message. Deviation: `RatingSummary` shows 4 bars (the plan listed a different count). Size = `npx size-limit --json`, one component alone with composed parts and core bundled. Budget 12 kB per organism (ADR 0010), 5 kB per molecule.
+
+| Component | Size | Axe light | Axe dark | Contrast | Spoken names | Consistency | Chromatic baseline approved | Native review fr/de/ar/ja | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| FilterChips | 2.12 kB (limit 12 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| RatingSummary | 2.08 kB (limit 5 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| OfferCard (with loading) | 7.26 kB (limit 7.5 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| RoomOption (with loading) | 4.12 kB (limit 5 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ (re-approve) | ☐ (limit) | In progress |
+
+**Known limits:**
+
+- `OfferCard` has about 240 B of headroom under 7.5 kB. Any growth needs a size review first.
+- `RatingSummary` bars are per-category scores, not a star distribution (ADR 0010); its loading placeholder matches four bars.
+- Translations are pending native review.
+
+**Exit checklist:**
+
+- [x] `npm run checkpoint`, `npm run build-storybook` and `npm run audit:site` green; budgets met; `en`, `fr`, `de`, `ar`, `ja` message sets; RTL, LongTranslatedStrings and Dark stories.
+- [ ] Pages flip to Accepted. Needs Chromatic baseline approval and the screen reader passes.
+
+**Human steps (the agent cannot do these):**
+
+1. Chromatic, as in Sprint 3: approve the new baselines, then flip each status.
+2. VoiceOver (Safari) and NVDA (Firefox) pass per component (FR-A4, required before Accepted).
+3. Judge motion and feel by eye, including reduced motion (FR-M3).
+4. Native review of the new messages (fr, de, ar, ja).
+5. Re-approve the changed `OfferCard` and `RoomOption` Chromatic baselines (loading state added).
+
+
 ## Sprint 9: ResultsList (L)
 
 Large list with sort, focus retention, live-region result counts, keyboard model, reorder animation, and a loading state (FR-C7). Hardest performance target. Hosts `FilterChips` (Sprint 8) and announces the filtered result count.
 
 **Exit:** 200-Offer fixture, no interaction > 100 ms in CI; keyboard model tested in a `play` function (FR-A1).
+
+**Status (2026-12-10): built, pending merge and human steps.** `ResultsList` is registered (200-Offer fixture, sort, roving keyboard model, kept focus, announced result count, reorder animation, loading). Size = `npx size-limit --json`, one component alone with composed parts and core bundled. Budget 12 kB per organism (ADR 0010), 5 kB per molecule.
+
+| Organism | Size | Axe light | Axe dark | Contrast | Spoken names | Consistency | Chromatic baseline approved | Native review fr/de/ar/ja | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| ResultsList | 9.63 kB (limit 12 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+
+**Known limits:**
+
+- 9.63 kB of 12 kB: little room for more. Filtering is the consumer's job; `ResultsList` hosts `FilterChips` and announces the filtered count.
+- The `Large 200` sort-timing assertion (< 100 ms) measured 105.7 ms once under heavy machine load and passes alone; if it flakes in CI, widen the budget or run the project serially.
+- Translations are pending native review.
+
+**Exit checklist:**
+
+- [x] `npm run checkpoint`, `npm run build-storybook` and `npm run audit:site` green; budgets met; `en`, `fr`, `de`, `ar`, `ja` message sets; RTL, LongTranslatedStrings and Dark stories.
+- [ ] Pages flip to Accepted. Needs Chromatic baseline approval and the screen reader passes.
+
+**Human steps (the agent cannot do these):**
+
+1. Chromatic, as in Sprint 3: approve the new baselines, then flip each status.
+2. VoiceOver (Safari) and NVDA (Firefox) pass per component (FR-A4, required before Accepted).
+3. Judge motion and feel by eye, including reduced motion (FR-M3).
+4. Native review of the new messages (fr, de, ar, ja).
+
 
 ## Sprint 10: SearchForm (L)
 
@@ -262,11 +343,62 @@ Composes `Autosuggest`, `DateRangePicker` and `PassengerStepper` (Sprint 7) with
 
 **Exit:** keyboard model tested; RTL and long-string stories pass; date input uses `Intl` only; the three field components are reused, not rebuilt.
 
+**Status (2026-12-10): built, pending merge and human steps.** `SearchForm` is registered; it reuses the three Sprint 7 field components. Deviation: the carrier-logo `logoBaseUrl` prop was removed from the new organisms (consumers set the base path once, as in the molecules). Size = `npx size-limit --json`, one component alone with composed parts and core bundled. Budget 12 kB per organism (ADR 0010), 5 kB per molecule.
+
+| Organism | Size | Axe light | Axe dark | Contrast | Spoken names | Consistency | Chromatic baseline approved | Native review fr/de/ar/ja | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| SearchForm | 7.84 kB (limit 12 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+
+**Known limits:**
+
+- Round trip, one way, multi-city and open-jaw; no multi-currency or cabin-class fields.
+- Validation messages come from `SearchForm.messages.ts`; submit hands the consumer a Flight search.
+- Translations are pending native review.
+
+**Exit checklist:**
+
+- [x] `npm run checkpoint`, `npm run build-storybook` and `npm run audit:site` green; budgets met; `en`, `fr`, `de`, `ar`, `ja` message sets; RTL, LongTranslatedStrings and Dark stories.
+- [ ] Pages flip to Accepted. Needs Chromatic baseline approval and the screen reader passes.
+
+**Human steps (the agent cannot do these):**
+
+1. Chromatic, as in Sprint 3: approve the new baselines, then flip each status.
+2. VoiceOver (Safari) and NVDA (Firefox) pass per component (FR-A4, required before Accepted).
+3. Judge motion and feel by eye, including reduced motion (FR-M3).
+4. Native review of the new messages (fr, de, ar, ja).
+
+
 ## Sprint 11: Itinerary and OfferComparison (L)
 
 `Itinerary` (Legs, Connections, Travelers) and `OfferComparison` (up to 3 Offers, Fare brand differences).
 
-**Exit:** 25 of 25 components Accepted or Rejected with recorded limits.
+**Exit:** 25 of 25 components Accepted or Rejected with recorded limits. (Built; Accepted needs the human steps below.)
+
+**Status (2026-12-10): built, pending merge and human steps.** `Itinerary` and `OfferComparison` are registered. Result: 25 of 25 components built; all stay `In progress` until the human steps are done. Fixed during integration: Itinerary's `LoadingToLoaded` twin stories were built by a helper the Storybook indexer cannot see, so the docs page failed; they are now written in place. Size = `npx size-limit --json`, one component alone with composed parts and core bundled. Budget 12 kB per organism (ADR 0010), 5 kB per molecule.
+
+| Organism | Size | Axe light | Axe dark | Contrast | Spoken names | Consistency | Chromatic baseline approved | Native review fr/de/ar/ja | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| Itinerary | 7.74 kB (limit 12 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+| OfferComparison | 5.83 kB (limit 12 kB) | ✅ | ✅ | ✅ | ✅ (guard) | ✅ | ☐ | ☐ (limit) | In progress |
+
+**Known limits:**
+
+- `OfferComparison` compares up to 3 Offers.
+- Full library: 21.04 kB min+gzip against the 30 kB limit.
+- Translations are pending native review.
+
+**Exit checklist:**
+
+- [x] `npm run checkpoint`, `npm run build-storybook` and `npm run audit:site` green; budgets met; `en`, `fr`, `de`, `ar`, `ja` message sets; RTL, LongTranslatedStrings and Dark stories.
+- [ ] Pages flip to Accepted. Needs Chromatic baseline approval and the screen reader passes.
+
+**Human steps (the agent cannot do these):**
+
+1. Chromatic, as in Sprint 3: approve the new baselines, then flip each status.
+2. VoiceOver (Safari) and NVDA (Firefox) pass per component (FR-A4, required before Accepted).
+3. Judge motion and feel by eye, including reduced motion (FR-M3).
+4. Native review of the new messages (fr, de, ar, ja).
+
 
 ## Sprint 12: Registry CLI (L)
 

@@ -162,10 +162,34 @@
     ]
   },
   {
+    "name": "SearchForm organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ SearchForm }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
     "name": "PriceBreakdown molecule alone (JS, min+gzip, core bundled)",
     "path": "dist/index.js",
     "import": "{ PriceBreakdown }",
     "limit": "5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "ResultsList organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ ResultsList }",
+    "limit": "12 kB",
     "gzip": true,
     "ignore": [
       "react",
@@ -186,6 +210,30 @@
     ]
   },
   {
+    "name": "Itinerary organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ Itinerary }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "OfferComparison organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ OfferComparison }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
     "name": "RoomOption molecule alone (JS, min+gzip, core bundled)",
     "path": "dist/index.js",
     "import": "{ RoomOption }",
@@ -198,10 +246,70 @@
     ]
   },
   {
+    "name": "RatingSummary molecule alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ RatingSummary }",
+    "limit": "5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "FilterChips organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ FilterChips }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
     "name": "OfferCard molecule alone (JS, min+gzip, core bundled)",
     "path": "dist/index.js",
     "import": "{ OfferCard }",
     "limit": "7.5 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "Autosuggest organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ Autosuggest }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "DateRangePicker organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ DateRangePicker }",
+    "limit": "12 kB",
+    "gzip": true,
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ]
+  },
+  {
+    "name": "PassengerStepper organism alone (JS, min+gzip, core bundled)",
+    "path": "dist/index.js",
+    "import": "{ PassengerStepper }",
+    "limit": "12 kB",
     "gzip": true,
     "ignore": [
       "react",

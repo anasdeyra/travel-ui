@@ -32,3 +32,32 @@ export { TravelerRow } from './molecules/TravelerRow/TravelerRow';
 export type { TravelerRowMessages, TravelerRowProps } from './molecules/TravelerRow/TravelerRow';
 export { RoomOption } from './molecules/RoomOption/RoomOption';
 export type { RoomOptionMessages, RoomOptionProps } from './molecules/RoomOption/RoomOption';
+
+// Sprint 7: search field organisms
+export { Autosuggest } from './organisms/Autosuggest/Autosuggest';
+export type { AutosuggestMessages, AutosuggestProps } from './organisms/Autosuggest/Autosuggest';
+export { DateRangePicker } from './organisms/DateRangePicker/DateRangePicker';
+export type { DateRangePickerMessages, DateRangePickerProps } from './organisms/DateRangePicker/DateRangePicker';
+export { PassengerStepper } from './organisms/PassengerStepper/PassengerStepper';
+export type { PassengerStepperMessages, PassengerStepperProps } from './organisms/PassengerStepper/PassengerStepper';
+
+// Sprint 8: filters and rating summary
+export { FilterChips } from './organisms/FilterChips/FilterChips';
+export type { FilterChipsMessages, FilterChipsProps } from './organisms/FilterChips/FilterChips';
+export { RatingSummary } from './molecules/RatingSummary/RatingSummary';
+export type { RatingSummaryMessages, RatingSummaryProps } from './molecules/RatingSummary/RatingSummary';
+
+// Sprint 9: results list
+export { ResultsList } from './organisms/ResultsList/ResultsList';
+export type { ResultsListMessages, ResultsListProps, ResultsSort } from './organisms/ResultsList/ResultsList';
+
+// Sprint 10: search form
+export { SearchForm } from './organisms/SearchForm/SearchForm';
+export type { SearchFormMessages, SearchFormProps } from './organisms/SearchForm/SearchForm';
+
+// Sprint 11: itinerary and comparison
+export { Itinerary } from './organisms/Itinerary/Itinerary';
+export type { ItineraryMessages, ItineraryProps } from './organisms/Itinerary/Itinerary';
+export { OfferComparison } from './organisms/OfferComparison/OfferComparison';
+export type { OfferComparisonMessages, OfferComparisonProps } from './organisms/OfferComparison/OfferComparison';
+

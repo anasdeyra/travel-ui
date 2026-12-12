@@ -61,6 +61,21 @@ export function repriceDirection(offer: Offer): RepriceDirection | undefined {
   return order === 1 ? 'up' : order === -1 ? 'down' : 'changed';
 }
 
+export type TripKind = 'oneWay' | 'roundTrip' | 'openJaw' | 'multiCity';
+
+/** One Leg is one way; two Legs whose ends mirror are a round trip; see isOpenJaw; anything else is multi-city. */
+export function tripKind(legs: readonly Leg[]): TripKind {
+  if (legs.length === 1) return 'oneWay';
+  if (legs.length === 2) {
+    const [outbound, back] = legs as readonly [Leg, Leg];
+    const first = (leg: Leg) => code(leg.segments[0].departure.location.iataCode);
+    const last = (leg: Leg) => code(leg.segments[leg.segments.length - 1]!.arrival.location.iataCode);
+    if (last(outbound) === first(back) && first(outbound) === last(back)) return 'roundTrip';
+    if (isOpenJaw(legs)) return 'openJaw';
+  }
+  return 'multiCity';
+}
+
 const code = (iata: string) => iata.trim().toUpperCase();
 
 /**

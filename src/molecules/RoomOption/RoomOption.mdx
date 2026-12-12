@@ -150,6 +150,18 @@ Without `onSelectOffer` there is no button.
 
 <State of={Stories.NoRating} />
 
+### Loading
+
+A placeholder with the same layout as a refundable room with a rating. Static bones, no animation.
+
+<State of={Stories.Loading} />
+
+### Loading to loaded
+
+The card keeps its height (within 1 px) and the pricing region mounts with the price and no notice.
+
+<State of={Stories.LoadingToLoaded} />
+
 ### Reduced motion
 
 <State of={Stories.ReducedMotion} />
@@ -197,6 +209,7 @@ Tab reaches the Select button. Enter and Space press it (native button). When th
 - A state is never colour alone: the notice, the badge or the "Expired" text carries it. The stripe is decorative.
 - The button uses `aria-disabled`, not `disabled`, so focus stays on it when the state flips. `selected` maps to `aria-pressed`. It has `aria-describedby` pointing at the pricing block, so a list of Select buttons is told apart by price and state, and a disabled one says why.
 - An expired room hides its availability badge: the price says "Expired" and nothing says it can still be booked.
+- While `loading`, the card has `aria-busy="true"` and says "Loading…" once (hidden text). The placeholder is `aria-hidden` and holds no live region.
 - In forced-colors mode the selected card gets a `Highlight` border and an `aria-disabled` button `GrayText`.
 
 ### Known limits
@@ -207,14 +220,14 @@ Tab reaches the Select button. Enter and Space press it (native button). When th
 ## Localisation
 
 - `locale` (BCP 47, default `en`) drives money (`Intl.NumberFormat` through `formatMoney`), the cancellation deadline (`Intl.DateTimeFormat` through `formatPlaceLocalTime`) and plurals (`Intl.PluralRules`). An invalid tag falls back to `en`.
-- `messages` has the keys of `Price` (`unavailable`, `previous`, `expired`), `AvailabilityBadge` (`available`, `limited`, `limitedUnknown`, `onRequest`, `soldOut`) and `Rating` (`value`, `reviews`), plus `roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive`, `refundable`, `freeCancellationUntil` (placeholder `date`), `nonRefundable`, `sleeps` (plural), `nights` (plural), `perNight` (placeholder `price`), `extraCharge` (placeholders `price` and `label`), `priceUp`, `priceDown`, `priceChanged` and `select`. Each sentence with variables is one template, so a translation can reorder it. `priceUp`, `priceDown`, `priceChanged` and `select` mean the same, and read the same in each locale, in `OfferCard`.
+- `messages` has the keys of `Price` (`unavailable`, `previous`, `expired`), `AvailabilityBadge` (`available`, `limited`, `limitedUnknown`, `onRequest`, `soldOut`) and `Rating` (`value`, `reviews`), plus `roomOnly`, `breakfast`, `halfBoard`, `fullBoard`, `allInclusive`, `refundable`, `freeCancellationUntil` (placeholder `date`), `nonRefundable`, `sleeps` (plural), `nights` (plural), `perNight` (placeholder `price`), `extraCharge` (placeholders `price` and `label`), `priceUp`, `priceDown`, `priceChanged`, `select` and `loading`. Each sentence with variables is one template, so a translation can reorder it. `priceUp`, `priceDown`, `priceChanged` and `select` mean the same, and read the same in each locale, in `OfferCard`.
 - Reference messages for `fr`, `de`, `ar` and `ja` are in `RoomOption.messages.ts` (`roomOptionLocales`). Arabic has all six plural categories for `sleeps` and `nights`; Japanese has `other` only.
 - Layout uses logical properties and the same DOM in `rtl`. The state stripe sits on the inline-start side.
 - Room name, beds and charge labels are provider text, shown as sent and never translated.
 
 ## Customization
 
-Tokens read: `--tui-color-text`, `--tui-color-muted`, `--tui-color-border`, `--tui-color-surface`, `--tui-color-surface-raised`, `--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-positive`, `--tui-color-negative`, `--tui-color-warning`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-radius-md`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-space-5`, `--tui-font-size-sm`, `--tui-font-size-xl`, `--tui-font-weight-semibold`, `--tui-target-min`, `--tui-focus-ring-width`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-scale-pressed`, `--tui-motion-spatial-default`, `--tui-motion-spatial-fast`, `--tui-motion-effects-default`, `--tui-motion-effects-fast`. Pass `className` to add your own class to the root `<article>`; every other `<article>` attribute is forwarded. Motion is CSS transitions on `data-state`, `data-reprice` and `data-selected`, so nothing animates on first render, and reduced motion needs no code here.
+Tokens read: `--tui-color-text`, `--tui-color-muted`, `--tui-color-border`, `--tui-color-surface`, `--tui-color-surface-raised`, `--tui-color-accent`, `--tui-color-accent-contrast`, `--tui-color-positive`, `--tui-color-negative`, `--tui-color-warning`, `--tui-color-state-hover`, `--tui-color-state-pressed`, `--tui-radius-md`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-4`, `--tui-space-5`, `--tui-font-size-sm`, `--tui-font-size-xl`, `--tui-font-weight-semibold`, `--tui-target-min`, `--tui-focus-ring-width`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-scale-pressed`, `--tui-motion-spatial-default`, `--tui-motion-spatial-fast`, `--tui-motion-effects-default`, `--tui-motion-effects-fast`, `--tui-radius-sm`, `--tui-font-size-xs`. Pass `className` to add your own class to the root `<article>`; every other `<article>` attribute is forwarded. Motion is CSS transitions on `data-state`, `data-reprice` and `data-selected`, so nothing animates on first render, and reduced motion needs no code here.
 
 **Do:** pass `now` and update it if you want expired rooms to look expired, and pass `onSelectOffer` for a Select button.
 **Don't:** add your own `role="status"` or `aria-live` around the card, divide the price by the nights yourself, or add a tax paid at the hotel to the total.
@@ -225,6 +238,7 @@ Tokens read: `--tui-color-text`, `--tui-color-muted`, `--tui-color-border`, `--t
 - A refund schedule with penalties (50% after a date) is not in the data model.
 - Without `now`, an offer never shows as expired. There is no timer and no countdown.
 - A promotional "was" price cannot be shown: `previousPrice` means repricing only.
+- The loading placeholder matches a refundable room with a rating; other shapes shift by their difference.
 - Occupancy is a number: no adults and children split.
 - Provider texts (room name, beds, charge labels) are not translated.
 - The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.

@@ -30,7 +30,16 @@ const REQUIRED_DOCS_IDS = [
   'molecules-legsummary--docs',
   'molecules-offercard--docs',
   'molecules-pricebreakdown--docs',
+  'molecules-ratingsummary--docs',
   'molecules-roomoption--docs',
+  'organisms-autosuggest--docs',
+  'organisms-daterangepicker--docs',
+  'organisms-passengerstepper--docs',
+  'organisms-filterchips--docs',
+  'organisms-resultslist--docs',
+  'organisms-searchform--docs',
+  'organisms-itinerary--docs',
+  'organisms-offercomparison--docs',
   'molecules-segment--docs',
   'molecules-travelerrow--docs',
   'atoms-availabilitybadge--docs',
@@ -60,6 +69,8 @@ const SEARCH_TERMS = [
   { term: 'open-jaw', expect: /^Open JawMoleculesLegSummary$/ }, // LegSummary story "Open Jaw" (the docs heading "Open-jaw trip" also matches)
   { term: 'self-transfer', expect: /^Self TransferMoleculesConnectionInfo$/ }, // ConnectionInfo story "Self Transfer"
   { term: 'repriced', expect: /^Repriced UpMoleculesOfferCard$/ }, // OfferCard story "Repriced Up"
+  { term: 'multi-city', expect: /^Multi CityOrganismsSearchForm$/ }, // SearchForm story "Multi City",
+  { term: 'autosuggest', expect: /^AutosuggestOrganisms$/ },
   { term: 'free cancellation', expect: /^Free Cancellation UntilMoleculesRoomOption$/ }, // RoomOption story
 ];
 // Terms from FR-D5 whose target does not exist yet. Reported as pending on every run; the check fails as soon as the

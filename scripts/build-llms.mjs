@@ -17,6 +17,7 @@ const ORDER = [
   'Rating', 'AvailabilityBadge', 'BaggageAllowance', 'StopsIndicator',
   'Segment', 'LegSummary', 'ConnectionInfo',
   'PriceBreakdown', 'OfferCard', 'TravelerRow', 'RoomOption',
+  'RatingSummary', 'Autosuggest', 'DateRangePicker', 'PassengerStepper', 'FilterChips', 'ResultsList', 'SearchForm', 'Itinerary', 'OfferComparison',
 ];
 const META_RE = /^\*\*Level:\*\* (\w+) · \*\*Status:\*\* (.+?) · \*\*Purpose:\*\* (\S.*)$/m;
 

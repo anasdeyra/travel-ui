@@ -24,6 +24,7 @@ export const offerCardLocales = {
     totalFor: { one: 'Total pour {count} voyageur', other: 'Total pour {count} voyageurs' },
     select: 'Sélectionner',
     openJaw: 'Open-jaw',
+    loading: 'Chargement…',
   },
   de: {
     ...composed('de'),
@@ -33,6 +34,7 @@ export const offerCardLocales = {
     totalFor: { one: 'Gesamtpreis für {count} Reisenden', other: 'Gesamtpreis für {count} Reisende' },
     select: 'Auswählen',
     openJaw: 'Gabelflug',
+    loading: 'Wird geladen…',
   },
   ar: {
     ...composed('ar'),
@@ -49,6 +51,7 @@ export const offerCardLocales = {
     },
     select: 'اختيار',
     openJaw: 'رحلة مفتوحة الطرفين',
+    loading: 'جارٍ التحميل…',
   },
   ja: {
     ...composed('ja'),
@@ -58,5 +61,6 @@ export const offerCardLocales = {
     totalFor: { other: '旅行者{count}名の合計' },
     select: '選択',
     openJaw: 'オープンジョー',
+    loading: '読み込み中…',
   },
 } satisfies Record<'fr' | 'de' | 'ar' | 'ja', OfferCardMessages>;

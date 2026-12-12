@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Leg, Money, Offer } from './model';
-import { compareMoney, isOpenJaw, offerState, repriceDirection } from './offer';
+import { compareMoney, isOpenJaw, offerState, repriceDirection, tripKind } from './offer';
 
 const eur = (amount: string): Money => ({ amount, currency: 'EUR' });
 const offer = (extra: Partial<Offer> = {}): Offer => ({ id: 'o', price: eur('100.00'), availability: { status: 'available' }, ...extra });
@@ -113,5 +113,16 @@ describe('isOpenJaw', () => {
     expect(isOpenJaw([])).toBe(false);
     expect(isOpenJaw([leg('CDG', 'NRT')])).toBe(false);
     expect(isOpenJaw([leg('CDG', 'NRT'), leg('NRT', 'KIX'), leg('KIX', 'CDG')])).toBe(false);
+  });
+});
+
+describe('tripKind', () => {
+  it('classifies legs', () => {
+    expect(tripKind([leg('CDG', 'NRT')])).toBe('oneWay');
+    expect(tripKind([leg('CDG', 'NRT'), leg('NRT', 'CDG')])).toBe('roundTrip');
+    expect(tripKind([leg('CDG', 'DXB', 'NRT'), leg('NRT', 'DOH', 'CDG')])).toBe('roundTrip');
+    expect(tripKind([leg('CDG', 'NRT'), leg('KIX', 'CDG')])).toBe('openJaw');
+    expect(tripKind([leg('CDG', 'NRT'), leg('KIX', 'ORY')])).toBe('multiCity');
+    expect(tripKind([leg('CDG', 'NRT'), leg('NRT', 'DXB'), leg('DXB', 'CDG')])).toBe('multiCity');
   });
 });

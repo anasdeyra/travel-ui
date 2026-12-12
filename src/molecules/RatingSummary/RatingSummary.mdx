@@ -1,0 +1,152 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+
+import { CopyCode, CopyPrompt, Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import prompt from './RatingSummary.prompt.md?raw';
+import * as Stories from './RatingSummary.stories';
+
+<Meta of={Stories} />
+
+# RatingSummary
+
+<StatusBadge of={Stories} />
+
+**Level:** Molecule · **Status:** In progress (hypothesis accepted, pending Chromatic baseline approval) · **Purpose:** show a review score with its count, per-category bars and a link to the third-party source, with a same-layout loading state.
+
+## Hypothesis
+
+`<RatingSummary>` shows any review summary (score on any scale, review count, per-category bars, third-party source link) with one spoken value per number, and a same-layout loading state.
+
+**Result: hypothesis accepted.** Every story below passes its `play` test and axe with zero violations, in both schemes. `LoadingToLoaded` proves the swap moves the summary by 1 px at most.
+
+## Problem
+
+- A review summary is several numbers: the score, the count and a score per category. Drawn bars with no text are invisible to a screen reader, and bars with a visible number and a hidden copy are read twice.
+- Scales differ: 4.5 of 5, 8.6 of 10, 92 of 100. Bars must scale each value to its own maximum.
+- The summary loads late. A placeholder with another size makes the page jump.
+
+## State of the art
+
+- Booking.com and Tripadvisor: a score badge with a label and a count, one bar per category with its number at the end, and a link to the reviews.
+- Material and Apple HIG: a progress bar is only a drawing; the value is carried by text.
+- WAI-ARIA: a drawn track is decorative (`aria-hidden`), and the value is plain text in a description list, label then value.
+
+We compose the `Rating` atom, which already speaks the score and the review count. Per-category scores are a recorded choice (ADR 0010): the model has no star distribution.
+
+## Playground
+
+<Canvas of={Stories.Default} sourceState="none" />
+<Controls of={Stories.Default} />
+
+## Install
+
+<Install name="RatingSummary" />
+
+Files added: `RatingSummary.tsx`, `RatingSummary.css`, and its dependency `Rating.tsx` with `Rating.css` (see ADR 0004). Optionally add `RatingSummary.messages.ts` (reference messages for `fr`, `de`, `ar`, `ja`, including the keys of `Rating`).
+
+## Copy code
+
+<CopyCode of={Stories.Default} />
+
+## Copy prompt
+
+Paste this prompt into an AI coding agent to install and use `RatingSummary`.
+
+<CopyPrompt prompt={prompt} name="RatingSummary" />
+
+## States gallery
+
+### Default
+
+<State of={Stories.Default} />
+
+### Stars only
+
+<State of={Stories.StarsOnly} />
+
+### No reviews
+
+<State of={Stories.NoReviews} />
+
+### Source without a link
+
+<State of={Stories.SourceWithoutLink} />
+
+### Loading
+
+A placeholder with the same layout as a summary with four bars and a source line. Static bones, no animation.
+
+<State of={Stories.Loading} />
+
+### Loading to loaded
+
+The summary keeps its height (within 1 px).
+
+<State of={Stories.LoadingToLoaded} />
+
+### Long labels
+
+<State of={Stories.LongLabels} />
+
+### Right to left, long translated strings, dark
+
+<State of={Stories.RTL} />
+<State of={Stories.LongTranslatedStrings} />
+<State of={Stories.Dark} />
+
+## Data contract
+
+<TypeDef names={['ReviewSummary', 'RatingBar', 'RatingValue']} />
+
+Example fixture, the `summary` prop of the `Default` story:
+
+<Fixture of={Stories.Default} arg="summary" />
+
+```tsx
+<RatingSummary summary={hotel.reviews} />
+<RatingSummary loading />
+```
+
+- Score: handed to `Rating`, which shows stars for a scale of 5 or less (up to 10) and a score badge otherwise, and speaks one value.
+- Bars: each bar's fill is `value / max`, clamped between 0 and 1. The label is provider text, shown as sent.
+- Source: a link when it has a `url`, plain text otherwise.
+
+## Accessibility
+
+### Keyboard
+
+The source link is the only focusable part. Tab focuses it and Enter follows it; the focus ring uses the focus tokens.
+
+### Screen readers
+
+- Each number is spoken once: the score through `Rating`, and each bar as its label then "Rated 9.1 out of 10" in a description list (`dl`). The drawn number and the track are `aria-hidden`.
+- No live region. While `loading` the root has `aria-busy="true"` and says "Loading…" once (hidden text); the placeholder is `aria-hidden`.
+- The root is a `<section>` with no name. Add `aria-labelledby` if you want it to be a landmark; you own the headings.
+
+### Known limits
+
+- Screen reader testing (VoiceOver, NVDA) is only required for organisms (FR-A4) and has not been done for this molecule.
+
+## Localisation
+
+- `locale` (BCP 47, default `en`) drives the numbers (`Intl.NumberFormat` through `formatMessage`) and the review count (`Intl.PluralRules` through `Rating`). An invalid tag falls back to `en`.
+- `messages` has the `Rating` keys (`value`, `reviews`) plus `reviewsOn` (`{source}`) and `loading`. Each sentence with variables is one template, so a translation can reorder it.
+- Reference messages for `fr`, `de`, `ar` and `ja` are in `RatingSummary.messages.ts` (`ratingSummaryLocales`). `reviews` carries the Arabic plural categories.
+- Layout uses logical properties and the same DOM in `rtl`: the fill grows from the inline start, so from the right.
+
+## Customization
+
+Tokens read: `--tui-color-accent`, `--tui-color-border`, `--tui-color-muted`, `--tui-color-state-pressed`, `--tui-color-text`, `--tui-focus-ring-color`, `--tui-focus-ring-offset`, `--tui-focus-ring-width`, `--tui-font-family`, `--tui-font-numeric`, `--tui-font-size-sm`, `--tui-radius-full`, `--tui-radius-sm`, `--tui-space-1`, `--tui-space-2`, `--tui-space-3`, `--tui-space-6`, `--tui-rating-summary-fill`. Pass `className` to add your own class to the root `<section>`; every other `<section>` attribute is forwarded.
+
+**Do:** pass the provider's `ReviewSummary` as sent and let each bar scale to its own `max`.
+**Don't:** put the bar value only in the drawing, or add a live region for the loading swap.
+
+## Limits
+
+- Bars are per-category scores. A star distribution (how many 5-star, 4-star reviews) is not in the model (ADR 0010).
+- The loading placeholder matches a summary with four bars and a source line; other shapes shift by their difference.
+- Category labels and the source name are provider text, never translated.
+- The `fr`, `de`, `ar` and `ja` messages were drafted by an agent and have not had native review. This does not block Accepted; a native speaker corrects them by editing the messages file.
+
+## Conclusion
+
+Hypothesis accepted. Any review summary renders with one spoken value per number and a loading state that keeps the layout, in every reference locale and direction. Known limits: no star distribution, messages pending native review.
