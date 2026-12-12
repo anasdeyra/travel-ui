@@ -2,10 +2,10 @@ import { create } from 'storybook/theming/create';
 
 // Storybook themes cannot read CSS variables, so these values are copies of the --tui-* tokens in
 // src/styles/tokens.css. src/site/theme.test.ts fails when a token changes and a copy does not.
-const font = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const font = '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", Roboto, sans-serif';
 const brand = { brandTitle: 'travel-ui', brandUrl: './', brandTarget: '_self' } as const;
 // radius sm and md tokens, in px
-const radius = { appBorderRadius: 8, inputBorderRadius: 6 } as const;
+const radius = { appBorderRadius: 12, inputBorderRadius: 8 } as const;
 
 export const tuiLight = create({
   base: 'light',
@@ -13,22 +13,22 @@ export const tuiLight = create({
   ...radius,
   brandImage: 'brand/logo.svg',
   fontBase: font,
-  colorPrimary: '#6d28d9',
-  colorSecondary: '#6d28d9',
-  appBg: '#ffffff',
-  appContentBg: '#ffffff',
-  appPreviewBg: '#ffffff',
-  appBorderColor: '#d9dce1',
-  textColor: '#111318',
+  colorPrimary: '#0066cc',
+  colorSecondary: '#0066cc',
+  appBg: '#f5f5f7',
+  appContentBg: '#f5f5f7',
+  appPreviewBg: '#f5f5f7',
+  appBorderColor: '#d2d2d7',
+  textColor: '#1d1d1f',
   textInverseColor: '#ffffff',
-  textMutedColor: '#5b616e',
-  barTextColor: '#5b616e',
-  barHoverColor: '#6d28d9',
-  barSelectedColor: '#6d28d9',
+  textMutedColor: '#636366',
+  barTextColor: '#636366',
+  barHoverColor: '#0066cc',
+  barSelectedColor: '#0066cc',
   barBg: '#ffffff',
   inputBg: '#ffffff',
-  inputBorder: '#d9dce1',
-  inputTextColor: '#111318',
+  inputBorder: '#d2d2d7',
+  inputTextColor: '#1d1d1f',
 });
 
 export const tuiDark = create({
@@ -37,22 +37,22 @@ export const tuiDark = create({
   ...radius,
   brandImage: 'brand/logo-dark.svg',
   fontBase: font,
-  colorPrimary: '#a78bfa',
-  colorSecondary: '#a78bfa',
-  appBg: '#111318',
-  appContentBg: '#111318',
-  appPreviewBg: '#111318',
-  appBorderColor: '#2e323a',
-  textColor: '#f3f4f6',
-  textInverseColor: '#111318',
-  textMutedColor: '#a3a9b5',
-  barTextColor: '#a3a9b5',
-  barHoverColor: '#a78bfa',
-  barSelectedColor: '#a78bfa',
-  barBg: '#1b1e25',
-  inputBg: '#1b1e25',
-  inputBorder: '#2e323a',
-  inputTextColor: '#f3f4f6',
+  colorPrimary: '#0a84ff',
+  colorSecondary: '#0a84ff',
+  appBg: '#000000',
+  appContentBg: '#000000',
+  appPreviewBg: '#000000',
+  appBorderColor: '#38383a',
+  textColor: '#f5f5f7',
+  textInverseColor: '#000000',
+  textMutedColor: '#a1a1a6',
+  barTextColor: '#a1a1a6',
+  barHoverColor: '#0a84ff',
+  barSelectedColor: '#0a84ff',
+  barBg: '#1c1c1e',
+  inputBg: '#1c1c1e',
+  inputBorder: '#38383a',
+  inputTextColor: '#f5f5f7',
 });
 
 export const prefersDark = () =>

@@ -4,20 +4,20 @@
     color-scheme: light dark;
 
     /* Colors: light fallback first, light-dark() upgrade below (NFR-4). */
-    --tui-color-surface: #ffffff;
+    --tui-color-surface: #f5f5f7;
     --tui-color-surface-raised: #ffffff;
-    --tui-color-text: #111318;
-    --tui-color-muted: #5b616e;
-    --tui-color-border: #d9dce1;
-    --tui-color-accent: #6d28d9;
+    --tui-color-text: #1d1d1f;
+    --tui-color-muted: #636366;
+    --tui-color-border: #d2d2d7;
+    --tui-color-accent: #0066cc;
     --tui-color-accent-contrast: #ffffff;
-    --tui-color-positive: #12733a;
-    --tui-color-negative: #b3261e;
-    --tui-color-warning: #8a5a00;
+    --tui-color-positive: #1f8037;
+    --tui-color-negative: #d70015;
+    --tui-color-warning: #b25000;
     --tui-color-logo-surface: transparent;
     /* State layers (FR-M2): translucent text colour over a surface, for hover and press on interactive rows. */
-    --tui-color-state-hover: rgb(17 19 24 / 0.05);
-    --tui-color-state-pressed: rgb(17 19 24 / 0.1);
+    --tui-color-state-hover: rgb(29 29 31 / 0.04);
+    --tui-color-state-pressed: rgb(29 29 31 / 0.08);
 
     /* Spacing */
     --tui-space-1: 0.25rem;
@@ -30,15 +30,16 @@
     --tui-space-8: 4rem;
 
     /* Radius */
-    --tui-radius-sm: 0.375rem;
-    --tui-radius-md: 0.5rem;
-    --tui-radius-lg: 0.75rem;
+    --tui-radius-sm: 0.5rem;
+    --tui-radius-md: 0.75rem;
+    --tui-radius-lg: 1.125rem;
+    --tui-radius-xl: 1.5rem;
     --tui-radius-full: 9999px;
 
-    /* Elevation */
-    --tui-elevation-1: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.1);
-    --tui-elevation-2: 0 4px 6px -1px rgb(0 0 0 / 0.08), 0 2px 4px -2px rgb(0 0 0 / 0.06);
-    --tui-elevation-3: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.08);
+    /* Elevation: soft, wide shadows that sit under a 1px border hairline (ADR 0010). */
+    --tui-elevation-1: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+    --tui-elevation-2: 0 2px 4px rgb(0 0 0 / 0.04), 0 20px 40px -16px rgb(0 0 0 / 0.22);
+    --tui-elevation-3: 0 4px 8px rgb(0 0 0 / 0.05), 0 32px 64px -24px rgb(0 0 0 / 0.3);
 
     /* Typography */
     --tui-font-family: inherit;
@@ -47,9 +48,15 @@
     --tui-font-size-md: 1rem;
     --tui-font-size-lg: 1.125rem;
     --tui-font-size-xl: 1.25rem;
+    --tui-font-size-2xl: 1.5rem;
+    --tui-font-size-3xl: 2rem;
     --tui-font-weight-regular: 400;
     --tui-font-weight-medium: 500;
     --tui-font-weight-semibold: 600;
+    --tui-font-weight-bold: 700;
+    /* Optical tracking for large text (ADR 0010): titles from lg, display from 2xl. */
+    --tui-tracking-title: -0.01em;
+    --tui-tracking-display: -0.022em;
     --tui-line-height-tight: 1.25;
     --tui-line-height-normal: 1.5;
     --tui-font-numeric: tabular-nums;
@@ -63,44 +70,54 @@
     --tui-target-min: 24px;
 
     /* Press feedback (FR-M2): scale of a pressed interactive surface, animated with a spatial motion token. */
-    --tui-scale-pressed: 0.99;
+    --tui-scale-pressed: 0.97;
 
     /* Motion easings: fallback without linear() (ADR 0003) */
     --tui-ease-spatial: cubic-bezier(0.2, 0, 0, 1);
     --tui-ease-effects: cubic-bezier(0.3, 0, 0.2, 1);
 
     /* Motion composites */
-    --tui-motion-spatial-fast: 350ms var(--tui-ease-spatial);
-    --tui-motion-spatial-default: 500ms var(--tui-ease-spatial);
-    --tui-motion-spatial-slow: 650ms var(--tui-ease-spatial);
+    --tui-motion-spatial-fast: 400ms var(--tui-ease-spatial);
+    --tui-motion-spatial-default: 550ms var(--tui-ease-spatial);
+    --tui-motion-spatial-slow: 700ms var(--tui-ease-spatial);
     --tui-motion-effects-fast: 150ms var(--tui-ease-effects);
     --tui-motion-effects-default: 200ms var(--tui-ease-effects);
   }
 
   @supports (color: light-dark(#000, #fff)) {
     :root {
-      --tui-color-surface: light-dark(#ffffff, #111318);
-      --tui-color-surface-raised: light-dark(#ffffff, #1b1e25);
-      --tui-color-text: light-dark(#111318, #f3f4f6);
-      --tui-color-muted: light-dark(#5b616e, #a3a9b5);
-      --tui-color-border: light-dark(#d9dce1, #2e323a);
-      --tui-color-accent: light-dark(#6d28d9, #a78bfa);
-      --tui-color-accent-contrast: light-dark(#ffffff, #111318);
-      --tui-color-positive: light-dark(#12733a, #4ade80);
-      --tui-color-negative: light-dark(#b3261e, #f87171);
-      --tui-color-warning: light-dark(#8a5a00, #fbbf24);
+      --tui-color-surface: light-dark(#f5f5f7, #000000);
+      --tui-color-surface-raised: light-dark(#ffffff, #1c1c1e);
+      --tui-color-text: light-dark(#1d1d1f, #f5f5f7);
+      --tui-color-muted: light-dark(#636366, #a1a1a6);
+      --tui-color-border: light-dark(#d2d2d7, #38383a);
+      --tui-color-accent: light-dark(#0066cc, #0a84ff);
+      --tui-color-accent-contrast: light-dark(#ffffff, #000000);
+      --tui-color-positive: light-dark(#1f8037, #30d158);
+      --tui-color-negative: light-dark(#d70015, #ff453a);
+      --tui-color-warning: light-dark(#b25000, #ff9f0a);
       --tui-color-logo-surface: light-dark(transparent, #ffffff);
-      --tui-color-state-hover: light-dark(rgb(17 19 24 / 0.05), rgb(243 244 246 / 0.08));
-      --tui-color-state-pressed: light-dark(rgb(17 19 24 / 0.1), rgb(243 244 246 / 0.14));
+      --tui-color-state-hover: light-dark(rgb(29 29 31 / 0.04), rgb(245 245 247 / 0.06));
+      --tui-color-state-pressed: light-dark(rgb(29 29 31 / 0.08), rgb(245 245 247 / 0.12));
     }
   }
 
-  /* Spring easings sampled from a damped spring: spatial damping 0.8, effects damping 1.0. */
+  /* Spring easings sampled from a damped spring: spatial damping 0.7 (about 4.6% overshoot, ADR 0010), effects damping 1.0. */
   @supports (transition-timing-function: linear(0, 1)) {
     :root {
-      --tui-ease-spatial: linear(0, 0.0465, 0.1551, 0.2909, 0.4311, 0.5618, 0.6759, 0.7705, 0.8456, 0.9028, 0.9447, 0.9739, 0.9933, 1.0053, 1.0119, 1.0147, 1.0151, 1.014, 1.0122, 1.0101, 1.008, 1.0061, 1.0045, 1.0031, 1);
+      --tui-ease-spatial: linear(0, 0.0499, 0.1687, 0.3191, 0.4751, 0.6202, 0.7451, 0.8459, 0.9226, 0.9771, 1.013, 1.034, 1.0439, 1.0459, 1.0429, 1.0371, 1.0301, 1.0229, 1.0164, 1.0108, 1.0064, 1.0031, 1.0007, 0.9992, 0.9983, 0.9979, 0.9979, 0.9981, 0.9983, 0.9987, 1);
       --tui-ease-effects: linear(0, 0.0351, 0.1164, 0.2184, 0.3253, 0.4281, 0.5221, 0.6052, 0.6768, 0.7374, 0.7881, 0.8299, 0.8641, 0.8919, 0.9143, 0.9323, 0.9467, 0.9581, 0.9672, 0.9744, 0.98, 0.9844, 0.9879, 0.9906, 1);
     }
+  }
+
+  /* Compact density (NFR-V5): the upper spacing steps move down one step; the lower steps keep tight gaps legible. */
+  [data-tui-density='compact'] {
+    --tui-space-3: 0.5rem;
+    --tui-space-4: 0.75rem;
+    --tui-space-5: 1rem;
+    --tui-space-6: 1.5rem;
+    --tui-space-7: 2rem;
+    --tui-space-8: 3rem;
   }
 
   /* Reduced motion (FR-M4): same values under the media query and the public opt-in attribute. */

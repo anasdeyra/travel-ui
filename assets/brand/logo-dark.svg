@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 32" role="img" aria-label="travel-ui">
   <title>travel-ui</title>
   <!-- Placeholder wordmark (replace by swapping this file). Fill is the accent token, dark value. -->
-  <text x="0" y="16" dy="0.35em" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#a78bfa">travel-ui</text>
+  <text x="0" y="16" dy="0.35em" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="700" letter-spacing="-0.5" fill="#0a84ff">travel-ui</text>
 </svg>
