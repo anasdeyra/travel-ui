@@ -19,7 +19,7 @@ export const SchemeMatchesRun = meta.story({
     await expect(globals['scheme']).toBe(expected);
     const root = canvasElement.querySelector<HTMLElement>('[data-tui-root]')!;
     const surface = getComputedStyle(root).backgroundColor;
-    // --tui-color-surface resolves to #111318 in dark and #ffffff in light.
+    // --tui-color-surface resolves to #000000 in dark and #f5f5f7 in light.
     if (expected === 'dark') await expect(luminance(surface)).toBeLessThan(0.1);
     else await expect(luminance(surface)).toBeGreaterThan(0.9);
   },

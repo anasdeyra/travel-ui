@@ -46,8 +46,8 @@ export const Copies = meta.story({
     await waitFor(() => expect(getComputedStyle(checkOf(canvasElement)).opacity).toBe('1'));
     // The accessible name never changes: only the live region speaks.
     await expect(canvas.getByRole('button', { name: 'Copy code' })).toBe(button);
-    // Spring scale-in under normal motion: the transform transition is the 350 ms spatial token.
-    await expect(firstDuration(checkOf(canvasElement))).toBe('0.35s');
+    // Spring scale-in under normal motion: the transform transition is the 400 ms spatial token.
+    await expect(firstDuration(checkOf(canvasElement))).toBe('0.4s');
   },
 });
 

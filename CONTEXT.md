@@ -53,3 +53,4 @@ Terms used across travel-ui. One meaning per term.
 | **Filter option** | One selectable value of a filter group (stops, carrier, price bucket, amenity), with the result count from the consumer's facets. |
 | **Review summary** | A review score with optional per-category bars and the third-party review source. |
 | **Loading state** | A same-layout placeholder with `aria-busy` that a component renders while its data is on the way. A state, not a component (FR-C7, ADR 0010). |
+| **Density** | How much space components leave around content: airy by default, compact under `[data-tui-density="compact"]`. A spacing choice only; it never hides data. |

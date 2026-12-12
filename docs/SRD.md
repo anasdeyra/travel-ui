@@ -95,11 +95,12 @@ OfferCard and RoomOption read the Offer state, reprice direction and Open-jaw fr
 
 ### 4.1 Default look
 
-The default look is clean and neutral, in the spirit of Apple and Tailwind UI: generous whitespace, a restrained neutral palette with one accent color, system font stack, soft radii and subtle elevation.
+The default look is clean and editorial, in the spirit of Apple and Tailwind UI: generous whitespace, Apple neutrals with one blue accent, the host app's font with tight display sizes, soft radii with pill controls, and hairline-plus-shadow surfaces ([ADR 0010](./adr/0010-editorial-visual-language.md)).
 
 - **NFR-V1** All design values must come from `--tui-*` tokens in `src/styles/tokens.css` (ADR 0001). No hard-coded colors, radii, spacing or easings in component CSS.
 - **NFR-V2** Tokens must resolve for light and dark through `light-dark()` and `color-scheme`. Consumers switch schemes by setting `color-scheme` on any ancestor.
-- **NFR-V3** Token groups for v1: color (surface, text, muted, border, accent, positive, negative, warning), spacing scale, radius scale, elevation, typography, focus ring, motion.
+- **NFR-V3** Token groups for v1: color (surface, text, muted, border, accent, positive, negative, warning), spacing scale, radius scale, elevation, typography (with display sizes and letter-spacing), focus ring, motion.
+- **NFR-V5** Density: spacing is airy by default. `[data-tui-density="compact"]` on any ancestor switches the spacing tokens to a compact set. Components must render correctly in both densities without code changes.
 - **NFR-V4** Components must stay usable when a consumer overrides only the accent color.
 
 ### 4.2 Motion and interaction
@@ -110,7 +111,7 @@ Motion follows the Material Design 3 split between **spatial** springs (position
 - **FR-M2** Interactive surfaces (the Select button of OfferCard and RoomOption, the PriceBreakdown disclosure, list rows, SearchForm controls, the LegSummary flight-details disclosure) must have pressed, hover and focus states with spring feedback, such as a subtle scale on press and an animated state layer.
 - **FR-M3** State changes must animate: selection, expand and collapse (Itinerary, PriceBreakdown), price change on repricing, availability change, and list reordering on sort.
 - **FR-M4** Under `prefers-reduced-motion: reduce`, spatial motion must be removed. Effects may remain as short crossfades. The same behavior applies under `[data-tui-motion="reduce"]` on any ancestor, the public opt-in for apps that expose their own motion setting.
-- **NFR-M1** Motion must use only `transform`, `opacity` and color properties, so it never triggers layout. Animated lists must keep interactions under 100 ms with 200 Offers (PRD §5).
+- **NFR-M1** Motion must use only `transform`, `opacity` and color properties, so it never triggers layout. One exception: a single disclosure (PriceBreakdown, LegSummary details) may animate its block size through `interpolate-size` and `::details-content`; never a list item ([ADR 0010](./adr/0010-editorial-visual-language.md)). Animated lists must keep interactions under 100 ms with 200 Offers (PRD §5).
 - **NFR-M2** Motion must not add runtime JavaScript dependencies. Small React hooks for enter and exit or reordering animations are allowed if they stay within the size budgets.
 
 ## 5. Accessibility
