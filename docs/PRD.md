@@ -3,11 +3,11 @@
 > A lightweight, source-owned travel-tech React component library that is easy to integrate into existing projects, fully customizable, and built around travel-specific UI requirements.
 
 - **Status:** Draft v2 (2026-12-09)
-- **Related:** [CONTEXT.md](../CONTEXT.md) (glossary), [CONTRIBUTING.md](../CONTRIBUTING.md) (research-driven workflow), [docs/adr/](./adr/), [docs/COMPONENTS.md](./COMPONENTS.md) (inventory)
+- **Related:** [CONTEXT.md](../CONTEXT.md) (glossary), [CONTRIBUTING.md](../CONTRIBUTING.md) (research-driven workflow), [docs/adr/](./adr/)
 
 ## 1. Problem
 
-Every travel product re-implements the same UI: prices, flight times, durations, airport codes, segments and offer cards. Each team re-learns the same travel-specific bugs:
+Every travel product re-implements the same UI: prices, flight times, durations, airport codes, segments, offers and booking flows. Each team re-learns the same travel-specific bugs:
 
 - Money formatted by hand: wrong decimals for JPY or KWD, floating-point rounding, mixed currencies summed together.
 - Flight times converted to the viewer's time zone instead of shown in airport-local time, and missing "+1" markers on overnight arrivals.
@@ -28,7 +28,7 @@ Travel products frequently have provider-specific business rules, branding requi
 3. **Lightweight.** No unnecessary runtime dependencies. React is a peer dependency; shared utilities are modular and tree-shakeable. Components include only the code they need.
 4. **Fully customizable.** When a component is installed, its complete source code is added to the consumer's repository. Developers own the implementation and can modify, extend, compose or replace it without being constrained by the library's API or internal abstractions.
 5. **Provider-agnostic.** Components consume a normalized data model. No branches for a specific provider (Amadeus, Sabre, Duffel, a hotel bed bank).
-6. **Proven in Storybook.** Every component ships as a tested hypothesis (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
+6. **Proven in Storybook.** Every deliverable ships as a tested hypothesis (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 ## 3. Non-goals (v1)
 
@@ -57,10 +57,9 @@ Travel products frequently have provider-specific business rules, branding requi
 | Components independently modifiable after installation | 100% |
 | Mandatory runtime dependencies for component rendering | React only |
 | Optional shared utility dependencies | Modular and tree-shakeable |
-| Size of one atom imported alone (min + gzip, JS) | < 2 kB |
-| Full library JS (min + gzip) at v1 | < 30 kB |
+| Size budgets per catalogue entry and for the full library | Set when the new catalogue is decided |
 | Accessibility violations in Storybook tests | 0 |
-| Large-list render (`ResultsList`, 200 offers) | No interaction > 100 ms on a mid-range laptop |
+| Large-list render (200 offers) | No interaction > 100 ms on a mid-range laptop |
 | Hypotheses with a recorded Accepted/Rejected conclusion | 100% of shipped components |
 | Components with documented installation and customization instructions | 100% |
 
@@ -171,13 +170,13 @@ The repository root is the lab: Storybook plus the component source. Its `npm ru
 | Interaction tests | `play` functions run by `@storybook/addon-vitest` (Vitest browser mode, Playwright Chromium) | Same stories are docs and tests. |
 | Accessibility | `@storybook/addon-a11y` with `a11y.test: 'error'` | Any axe violation fails the test run. |
 | Visual regression | Chromatic | Built by the Storybook team; diffs reviewed and approved in a UI. Free tier is 5,000 snapshots per month. |
-| Network mocks | MSW (added with the first organism that fetches) | Stories never call real services. |
+| Network mocks | MSW (added with the first story that fetches) | Stories never call real services. |
 | Type safety | TypeScript strict; fixtures typed with component types | A data-model change must break fixtures at compile time. |
 
 ### 6.7 React compatibility
 
 - Peer range `^18 || ^19`.
-- Atoms and molecules are pure render functions with no hooks where possible, so they work as React Server Components. Interactive organisms carry `"use client"`.
+- Non-interactive components are pure render functions with no hooks where possible, so they work as React Server Components. Interactive ones carry `"use client"`.
 - Every component forwards `className` and native HTML attributes to its root element.
 
 ### 6.8 Localization
@@ -189,7 +188,7 @@ The repository root is the lab: Storybook plus the component source. Its `npm ru
 
 ## 7. Scope and roadmap
 
-The roadmap, with exit criteria per sprint, lives in [docs/SPRINTS.md](./SPRINTS.md). It follows the build order in [CONTRIBUTING.md](../CONTRIBUTING.md): atoms that cause the most bugs first.
+The roadmap and catalogue are being re-planned (2026-12-12): the focus moves to a small number of large, meaningful components, pages and flows. Until then this PRD holds the product principles only.
 
 ## 8. Risks
 
@@ -199,11 +198,11 @@ The roadmap, with exit criteria per sprint, lives in [docs/SPRINTS.md](./SPRINTS
 | `Intl.DurationFormat` or Temporal not in all target browsers | Small internal fallback for durations; no zone arithmetic needed because times are place-local. |
 | Chromatic free tier exceeded as stories grow | Run Chromatic only on changed stories (TurboSnap); fall back to Playwright screenshots if cost matters. |
 | Consumer CSS resets clash with components | Cascade layer + prefixed classes; a story renders each component under a hostile global reset. |
-| Bundle grows past budget | Mitigated in Sprint 0 (CI size budgets). |
+| Bundle grows past budget | CI size budgets, set per catalogue entry. |
 
 ## 9. Open questions
 
 1. Browser support target: decided, see [SRD](./SRD.md) NFR-4 (last two versions of Chrome, Edge, Firefox and Safari, with graceful fallbacks).
 2. Should provider adapters (e.g. Amadeus NDC → normalized model) live in this repo as separate packages later? Still open.
-3. Package name and npm scope for publishing: open. `@travel-ui/core` and `@travel-ui/cli` are working names; decide before Sprint 12 (see [ADR 0004](./adr/0004-package-and-registry-layout.md)).
+3. Package name and npm scope for publishing: open. `@travel-ui/core` and `@travel-ui/cli` are working names; decide before publishing (see [ADR 0004](./adr/0004-package-and-registry-layout.md)).
 4. License: MIT.

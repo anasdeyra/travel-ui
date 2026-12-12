@@ -19,8 +19,8 @@ The first default look (Sprint 0) was a cool grey palette with a violet accent, 
 8. **Shape.** Radius scale 8, 12, 18 and 24 px. Cards use 18 px, inner tiles 12 px. Buttons and chips are pills.
 9. **Density.** Airy by default. `[data-tui-density="compact"]` on any ancestor switches the spacing tokens to a compact set for dense B2B screens. Only tokens change; component code does not.
 10. **Springs.** Spatial damping goes from 0.8 to 0.7 (about 4.6% overshoot); effects stay critically damped (1.0). Press scale goes from 0.99 to 0.97.
-11. **Height may spring for one disclosure.** A single disclosure (PriceBreakdown, LegSummary details) may animate its block size through `interpolate-size` and `::details-content`. Browsers without them open without height motion. Lists, hover and press stay on `transform`, `opacity` and color.
-12. **Extra motion.** Price bump on repricing (scale through 1.06 and back, color crossfade), hover lift on OfferCard and RoomOption (pointer devices only, shadow on a pseudo-element faded with opacity), list enter stagger (first 8 items, about 30 ms apart, through a `--tui-index` custom property), and springy chevrons and check marks. All are removed under reduced motion (FR-M4).
+11. **Height may spring for one disclosure.** A single disclosure (a details disclosure) may animate its block size through `interpolate-size` and `::details-content`. Browsers without them open without height motion. Lists, hover and press stay on `transform`, `opacity` and color.
+12. **Extra motion.** Price bump on repricing (scale through 1.06 and back, color crossfade), hover lift on selectable cards (pointer devices only, shadow on a pseudo-element faded with opacity), list enter stagger (first 8 items, about 30 ms apart, through a `--tui-index` custom property), and springy chevrons and check marks. All are removed under reduced motion (FR-M4).
 
 ## Alternatives
 

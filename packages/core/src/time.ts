@@ -78,7 +78,7 @@ function instant(time: PlaceLocalTime): number | undefined {
 
 /**
  * Elapsed minutes between two Place-local times, through each place's UTC offset (correct across zones, the date line
- * and DST). For durations only, never to display a time (ADR 0007). undefined on invalid input, an unknown zone, or
+ * and DST). For durations only, never to display a time. undefined on invalid input, an unknown zone, or
  * when `to` is before `from`.
  */
 export function elapsedMinutes(from: PlaceLocalTime, to: PlaceLocalTime): number | undefined {

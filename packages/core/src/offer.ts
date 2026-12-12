@@ -1,6 +1,6 @@
 import type { Leg, Money, Offer } from './model';
 
-/** What an Offer shows (ADR 0008). Precedence: sold out > expired > repriced > bookable. */
+/** What an Offer shows. Precedence: sold out > expired > repriced > bookable. */
 export type OfferState = 'soldOut' | 'expired' | 'repriced' | 'bookable';
 /** Which way a repriced Offer moved. `changed`: another currency or an amount that cannot be compared. */
 export type RepriceDirection = 'up' | 'down' | 'changed';
@@ -42,7 +42,7 @@ export function compareMoney(a: Money, b: Money): -1 | 0 | 1 | undefined {
 
 /**
  * The state an Offer shows at the instant `now` (ISO 8601 with offset or Z). Expiry is known only when both `now` and
- * `expiresAt` are valid instants; `expiresAt` itself counts as expired. Never reads the clock (ADR 0008).
+ * `expiresAt` are valid instants; `expiresAt` itself counts as expired. Never reads the clock.
  */
 export function offerState(offer: Offer, now?: string): OfferState {
   if (offer.availability.status === 'soldOut') return 'soldOut';
@@ -80,7 +80,7 @@ const code = (iata: string) => iata.trim().toUpperCase();
 
 /**
  * Open-jaw: a round trip with exactly two Legs where exactly one end of the return differs from the outbound: the
- * return starts elsewhere than the outbound ended, or ends elsewhere than the outbound started (ADR 0007, 0008).
+ * return starts elsewhere than the outbound ended, or ends elsewhere than the outbound started.
  * Two Legs that share no end (A→B, C→D) are a multi-city trip, not an open-jaw. A double open-jaw (A→B, C→D with A and
  * D in one metro area) is not detected: the model has no city codes. Same code rule as describeConnection.
  */

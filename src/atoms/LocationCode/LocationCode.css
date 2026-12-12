@@ -1,7 +1,0 @@
-@layer travel-ui {
-  .tui-location-code {
-    font-weight: var(--tui-font-weight-semibold);
-    letter-spacing: 0.02em;
-    white-space: nowrap;
-  }
-}

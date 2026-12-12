@@ -69,7 +69,7 @@ describe('extractTypes', () => {
     expect(out).toBe('export type A = string\nexport type B = number;');
   });
 
-  it('extracts every model type the atom pages will document', () => {
+  it('extracts every model type the docs pages document', () => {
     const model = readFileSync(new URL('../../packages/core/src/model.ts', import.meta.url), 'utf8');
     const names = ['Money', 'PlaceLocalTime', 'IsoDuration', 'Location', 'Carrier', 'RatingValue', 'Availability', 'BaggageAllowance', 'BagQuantity', 'Leg', 'Segment', 'SegmentEndpoint'];
     const out = extractTypes(model, names);

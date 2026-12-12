@@ -19,7 +19,7 @@ export default defineMain({
     'status:rejected': {},
   },
   // Storybook 11 sorts the sidebar from main.ts (preview `parameters.options.storySort` is ignored): hierarchy order.
-  storySorts: [{ order: ['Introduction', 'Foundations', 'Atoms', 'Molecules', 'Organisms', '*'] }],
+  storySorts: [{ order: ['Introduction', 'Foundations', '*'] }],
   features: {
     // Experimental: indexes MDX headings (the gallery `###` names) so search finds travel states.
     experimentalSearchDocsHeadings: true,

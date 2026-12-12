@@ -4,12 +4,12 @@
 
 ## Context
 
-The default look must feel alive, with spring-based interactions inspired by Material Design 3. The PRD also requires React as the only runtime dependency, an atom under 2 kB and the full library under 30 kB (min + gzip). ADR 0001 puts all styling in plain CSS with `--tui-*` custom properties.
+The default look must feel alive, with spring-based interactions inspired by Material Design 3. The PRD also requires React as the only runtime dependency, small size budgets (min + gzip). ADR 0001 puts all styling in plain CSS with `--tui-*` custom properties.
 
 ## Decision
 
 - Motion is expressed as CSS tokens: `--tui-motion-spatial-*` (position, size, shape; may overshoot) and `--tui-motion-effects-*` (color, opacity; no overshoot). Each token pairs a duration with a `linear()` easing that samples a spring curve.
-- Components animate only `transform`, `opacity` and colors.
+- Everything animates only `transform`, `opacity` and colors.
 - `prefers-reduced-motion: reduce` removes spatial motion; effects may remain as short crossfades.
 - Small React hooks are allowed for enter, exit and reordering animations, within the size budgets.
 
