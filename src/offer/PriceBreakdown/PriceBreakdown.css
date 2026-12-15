@@ -55,8 +55,8 @@
   .tui-pb-total:first-child {
     border-block-start: 0;
   }
-  /* Total alone: no rows above, so no divider and no gap to open. */
-  .tui-pb-total:first-child {
+  /* Total alone: no rows above, so no divider and no gap to open. The audience prefix outranks the per-audience total padding. */
+  .tui-price-breakdown[data-audience] .tui-pb-total:first-child {
     padding-block-start: 0;
   }
   .tui-pb-code {
