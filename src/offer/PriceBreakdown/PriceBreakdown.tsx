@@ -121,25 +121,25 @@ export function PriceBreakdown({ breakdown, total, audience = 'traveler', locale
 
   const groups = (breakdown?.travelerTypes ?? []).map((group) => {
     const rows = lineRows(group);
-    const head = (
-      <>
-        <span className="tui-pb-label">{groupLabel(group)}</span>
-        <span className="tui-pb-amount">{money(group.total)}</span>
-      </>
-    );
+    const label = <span className="tui-pb-label">{groupLabel(group)}</span>;
+    const amount = <span className="tui-pb-amount">{money(group.total)}</span>;
     // Nothing to fold: a plain row. The agent view starts every fold open.
     if (!rows.length) {
       return (
         <div className="tui-pb-group" key={group.travelerType}>
-          <div className="tui-pb-head">{head}</div>
+          <div className="tui-pb-head">
+            {label}
+            {amount}
+          </div>
         </div>
       );
     }
     return (
       <details className="tui-pb-group" key={group.travelerType} open={agent}>
         <summary className="tui-pb-head">
-          {head}
           <span className="tui-pb-chevron" aria-hidden="true" />
+          {label}
+          {amount}
         </summary>
         <dl className="tui-pb-lines">{rows}</dl>
       </details>

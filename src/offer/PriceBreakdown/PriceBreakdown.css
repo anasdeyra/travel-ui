@@ -1,8 +1,8 @@
 @layer travel-ui {
   .tui-price-breakdown {
-    /* Every row shares these two insets, so labels and amounts line up. The end inset holds the chevron column: head gap and chevron. */
+    /* Every row shares these two insets, so labels and amounts line up. */
     --tui-pb-gutter: var(--tui-space-4);
-    --tui-pb-end: calc(var(--tui-pb-gutter) + var(--tui-space-2) + 1rem);
+    --tui-pb-end: var(--tui-pb-gutter);
     display: grid;
     font-family: var(--tui-font-family);
     font-size: var(--tui-font-size-md);
@@ -109,8 +109,6 @@
     list-style: none;
     cursor: pointer;
     min-block-size: var(--tui-target-min);
-    /* The chevron sits in the end inset, so the amount keeps the shared column. */
-    padding-inline-end: var(--tui-pb-gutter);
     gap: var(--tui-space-2);
     border-radius: 0;
     transition: background var(--tui-motion-effects-fast);
