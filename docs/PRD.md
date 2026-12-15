@@ -57,7 +57,7 @@ Travel products frequently have provider-specific business rules, branding requi
 | Components independently modifiable after installation | 100% |
 | Mandatory runtime dependencies for component rendering | React only |
 | Optional shared utility dependencies | Modular and tree-shakeable |
-| Size budgets per catalogue entry and for the full library | Set when the new catalogue is decided |
+| Size budgets per catalogue entry and for the full library | Per entry from Sprint 1 (C1 to C4), full library in Sprint 3 |
 | Accessibility violations in Storybook tests | 0 |
 | Large-list render (200 offers) | No interaction > 100 ms on a mid-range laptop |
 | Hypotheses with a recorded Accepted/Rejected conclusion | 100% of shipped components |
@@ -188,7 +188,34 @@ The repository root is the lab: Storybook plus the component source. Its `npm ru
 
 ## 7. Scope and roadmap
 
-The roadmap and catalogue are being re-planned (2026-12-12): the focus moves to a small number of large, meaningful components, pages and flows. Until then this PRD holds the product principles only.
+v1 is air only: fourteen large components, listed with their requirements in [SRD §3](./SRD.md). They are built simplest first. Stays, maps, payment forms, loyalty, car and rail are out of scope for v1.
+
+### 7.1 Build order
+
+| Tier | Components (SRD ID) |
+|------|---------------------|
+| 1. Display only | PriceBreakdown (C1), OfferStateBanner (C2), FlightOfferCard (C3), ItineraryTimeline (C4) |
+| 2. Static grids and drawers | FareBrandCompare (C5), BookingConfirmation (C6), FareRulesDrawer (C7) |
+| 3. Interaction state | FilterSortPanel (C8), PriceCalendar (C9), TravelerForm (C10) |
+| 4. Composites and hard widgets | FlightSearchBar (C11), CheckoutShell (C12), ManageTrip (C13), SeatMap (C14) |
+
+### 7.2 Sprints 1-3 (tiers 1-3)
+
+Every component follows [CONTRIBUTING.md](../CONTRIBUTING.md): hypothesis, Storybook stories, typed fixtures, CI gate, then a recorded Accepted or Rejected conclusion.
+
+| Sprint | Scope | Exit |
+|--------|-------|------|
+| 1. Display core | C1, C2, C3, C4. Set size budgets for these four. | A results list renders from fixtures with no extra code. |
+| 2. Selection and rules | [ADR 0011](./adr/0011-penalty-rule.md) first (week 1), then C5, C6, C7, C8. FilterSortPanel goes last in the sprint because it carries the most risk. | The offer, fare comparison and rules path works end to end. |
+| 3. Input and hardening | C9, C10. Then a full-library size budget, one RTL pass, one compact Density pass, and a green CI gate on all ten. | All ten have a recorded conclusion. Tier 4 is re-estimated from real build times. |
+
+Sprints 4 and later (tier 4) are planned after Sprint 3.
+
+### 7.3 Sprint risks
+
+- **ADR 0011 slips.** FareRulesDrawer moves to Sprint 3 and the Sprint 3 hardening shrinks.
+- **FilterSortPanel misses 100 ms at 200 offers.** List virtualization becomes a new decision and takes over part of Sprint 3.
+- **PriceCalendar accessibility.** Date grids are easy to get wrong. Reserve time for screen-reader testing (SRD FR-A4).
 
 ## 8. Risks
 

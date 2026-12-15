@@ -2,7 +2,7 @@
 
 Every piece of the library is built as a small experiment: state the problem, form a hypothesis, test it in Storybook, then conclude. Do not write code before steps 1–3 exist for it.
 
-The component catalogue was removed on 2026-12-12 and is being re-planned; see [PRD](docs/PRD.md) and [SRD](docs/SRD.md). Per-component conventions (page template, consistency checks) return with the new catalogue.
+The component catalogue was removed on 2026-12-12 and was re-planned on 2026-12-15 (air, fourteen components); see [PRD](docs/PRD.md) and [SRD](docs/SRD.md). Per-component conventions (page template, consistency checks) return with the new catalogue.
 
 See also: [glossary](CONTEXT.md), [ADRs](docs/adr/), [CLI spec](docs/CLI.md).
 
