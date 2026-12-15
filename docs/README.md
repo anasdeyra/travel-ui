@@ -27,6 +27,7 @@ Small files, one topic each.
 - [setup.md](dev/setup.md): folders, import rules, commands.
 - [travel-cases.md](dev/travel-cases.md): cases every component must handle.
 - [stories.md](dev/stories.md): Storybook rules.
+- [disclosure.md](dev/disclosure.md): folds and their motion.
 - [fixtures.md](dev/fixtures.md): test data rules.
 - [ci.md](dev/ci.md): what must pass.
 - [component-docs.md](dev/component-docs.md): template for a component's docs.
