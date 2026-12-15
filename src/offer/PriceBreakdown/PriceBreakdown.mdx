@@ -29,44 +29,14 @@ Given a `PriceBreakdown` and the offer `total`, PriceBreakdown shows every provi
 - Chromatic baselines are not reviewed here. Approve them in Chromatic before merge.
 - Screen-reader behaviour of the traveler-view disclosure is not tested by hand.
 - Traveler text and touch targets follow ADR 0012's open item: no shared bar yet.
-- No component README yet ([component docs](../../../docs/dev/component-docs.md)).
+- No component README: planned for when the CLI works ([spec](../../../docs/cli/component-readme.md)).
 
 <Install name="PriceBreakdown" />
 
 ## Two audiences
 
-Both views fold each Traveler type into one row. The traveler view starts closed: the total shows, base fare and taxes open on tap. The agent view starts open and lists every line, with codes first (ADT, CHD, INF, then each tax with its Tax code and country code). The traveler view keeps the label and amount only. The Total and Not included in the total never fold. Fold rules: [disclosure](../../../docs/dev/disclosure.md).
+Both views fold each Traveler type into one row. The traveler view starts closed: the total shows, base fare and taxes open on tap. The agent view starts open and lists every line, with codes first (ADT, CHD, INF, then each tax with its Tax code and country code). The traveler view keeps the label and amount only. The Total and Not included in the total never fold. Fold rules: [disclosure](../../../docs/dev/patterns/disclosure.md).
 
 <State of={Stories.Traveler} />
 
 <State of={Stories.Agent} />
-
-## States
-
-### Infant and adult mixed
-
-<State of={Stories.WithInfant} />
-
-### Fee and discount
-
-<State of={Stories.FeeAndDiscount} />
-
-### Not included in the total
-
-<State of={Stories.NotIncludedInTotal} />
-
-### Zero-decimal currency
-
-<State of={Stories.ZeroDecimalCurrency} />
-
-### Long provider text
-
-<State of={Stories.LongLabel} />
-
-### Total only
-
-<State of={Stories.TotalOnly} />
-
-### Right to left
-
-<State of={Stories.RTL} />

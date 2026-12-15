@@ -1,14 +1,17 @@
 import { definePreview } from '@storybook/react-vite';
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-sans-arabic';
 import '../src/styles/tokens.css';
+import './fonts.css';
 import { DocsContainer } from './DocsContainer';
 import { findSpokenNameProblems } from './spokenNames';
 
 type Messages = Partial<Record<string, Record<string, unknown>>>;
 
 /** Where the component lives in a real page. `width` is the container width; `card` draws the surface it sits on. */
-type Frame = { width?: string; card?: boolean };
+type Frame = { width?: string; card?: boolean; flush?: boolean };
 
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
@@ -47,6 +50,19 @@ export default definePreview({
       description: 'Color scheme',
       toolbar: { title: 'Scheme', icon: 'mirror', items: ['light', 'dark'], dynamicTitle: true },
     },
+    font: {
+      description: 'App typeface the component inherits: the lab font, or a wider or narrower stress font',
+      toolbar: {
+        title: 'Font',
+        icon: 'paragraph',
+        items: [
+          { value: 'default', title: 'Font' },
+          { value: 'wide', title: 'Wide font' },
+          { value: 'narrow', title: 'Narrow font' },
+        ],
+        dynamicTitle: true,
+      },
+    },
     motion: {
       description: 'Motion preference (data-tui-motion)',
       toolbar: {
@@ -67,6 +83,7 @@ export default definePreview({
     locale: 'en',
     audience: 'traveler',
     dir: 'ltr',
+    font: 'default',
     scheme: import.meta.env['VITE_TUI_SCHEME'] === 'dark' ? 'dark' : 'light',
     motion: 'no-preference',
   },
@@ -77,7 +94,7 @@ export default definePreview({
   },
   decorators: [
     (Story, context) => {
-      const { locale, audience, dir, scheme, motion } = context.globals as Record<string, string>;
+      const { locale, audience, dir, scheme, motion, font } = context.globals as Record<string, string>;
       // Components with text take `locale` and `messages` props (no provider). Storybook 11 removed
       // argTypes from the decorator context, so a story opts in by declaring `args: { locale: 'en' }`.
       const messages = (context.parameters['messages'] as Messages | undefined)?.[locale ?? ''];
@@ -108,7 +125,7 @@ export default definePreview({
             colorScheme: scheme,
             background: 'var(--tui-color-surface)',
             color: 'var(--tui-color-text)',
-            fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+            fontFamily: font === 'wide' ? 'var(--lab-font-wide)' : font === 'narrow' ? 'var(--lab-font-narrow)' : 'var(--lab-font)',
             padding: 'var(--tui-space-4)',
             // Docs canvases embed the story inline: a viewport-high wrapper would stretch each one.
             minHeight: context.viewMode === 'docs' ? undefined : '100vh',
@@ -123,7 +140,7 @@ export default definePreview({
                 inlineSize: `min(100%, ${frame.width ?? '100%'})`,
                 boxSizing: 'border-box',
                 ...(frame.card && {
-                  padding: 'var(--tui-space-5)',
+                  padding: frame.flush ? 'var(--tui-space-4) 0' : 'var(--tui-space-5)',
                   background: 'var(--tui-color-surface-raised)',
                   border: '1px solid var(--tui-color-border)',
                   borderRadius: 'var(--tui-radius-lg)',

@@ -11,7 +11,7 @@ const meta = preview.meta({
   tags: ['status:accepted'],
   args: { locale: 'en', ...standard },
   // Real use: a card or a side column of the offer page, so show it on a card at that width.
-  parameters: { audience: true, frame: { width: '26rem', card: true } },
+  parameters: { audience: true, frame: { width: '26rem', card: true, flush: true } },
 });
 
 /** Every Money the provider sent, in the order it appears. */
@@ -119,6 +119,28 @@ export const LongLabel = meta.story({
     const box = canvasElement.querySelector<HTMLElement>('.tui-price-breakdown')!;
     await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
   },
+});
+
+/** A different app typeface changes character width and glyph size, never the line box or the layout. */
+async function expectFontIndependentLayout(canvasElement: HTMLElement) {
+  const box = canvasElement.querySelector<HTMLElement>('.tui-price-breakdown')!;
+  await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+  const { lineHeight, fontSize } = getComputedStyle(box);
+  await expect(parseFloat(lineHeight) / parseFloat(fontSize)).toBeCloseTo(1.5, 5);
+}
+
+export const WideFont = meta.story({
+  args: { breakdown: longLabels.breakdown, total: longLabels.total },
+  parameters: { frame: { width: '20rem' } },
+  globals: { audience: 'agent', font: 'wide' },
+  play: async ({ canvasElement }) => expectFontIndependentLayout(canvasElement),
+});
+
+export const NarrowFont = meta.story({
+  args: { breakdown: longLabels.breakdown, total: longLabels.total },
+  parameters: { frame: { width: '20rem' } },
+  globals: { audience: 'agent', font: 'narrow' },
+  play: async ({ canvasElement }) => expectFontIndependentLayout(canvasElement),
 });
 
 export const TotalOnly = meta.story({
