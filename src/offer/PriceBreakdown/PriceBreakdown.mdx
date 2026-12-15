@@ -1,6 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-import { Install, State, StatusBadge } from '../../../.storybook/blocks';
+import { Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
 import * as Stories from './PriceBreakdown.stories';
 
 <Meta of={Stories} />
@@ -17,9 +17,9 @@ Teams hand-build price breakdowns and get them wrong. They add or round the prov
 
 ## Hypothesis
 
-Given a `PriceBreakdown` and the offer `total`, PriceBreakdown shows every provider-sent amount exactly as formatted by `formatMoney`, never summed, rounded or converted. It does this in a collapsible traveler view and an agent view that lists every line, for every price and traveler case, with no provider-specific branch and no accessibility violation in light or dark.
+Given a `PriceBreakdown` and the offer `total`, PriceBreakdown shows every provider-sent amount exactly as formatted by `formatMoney`, never rounded or converted. The only sum is the traveler view's Taxes row, added exactly from the sent tax lines. It does this in a collapsible traveler view and an agent view that lists every line, for every price and traveler case, with no provider-specific branch and no accessibility violation in light or dark.
 
-**Rejected if** any case needs a provider branch, any shown amount differs from `formatMoney` of the input, folded content is missing from the page, or an accessibility check fails.
+**Rejected if** any case needs a provider branch, any shown amount differs from `formatMoney` of the input (the Taxes row: of the exact sum of the sent tax lines), folded content is missing from the page, or an accessibility check fails.
 
 **Status:** Accepted (2026-12-15). Every story passes its `play` test and the accessibility check in light and dark. No case needed a provider branch.
 
@@ -29,14 +29,57 @@ Given a `PriceBreakdown` and the offer `total`, PriceBreakdown shows every provi
 - Chromatic baselines are not reviewed here. Approve them in Chromatic before merge.
 - Screen-reader behaviour of the traveler-view disclosure is not tested by hand.
 - Traveler text and touch targets follow ADR 0012's open item: no shared bar yet.
+- The Tax code and country code shape follows the IATA NDC format, written from memory. It was not checked against a live provider response.
+- The `fr`, `de`, `ar` and `ja` reference messages are machine-written. A native speaker has not checked them.
 - No component README: planned for when the CLI works ([spec](../../../docs/cli/component-readme.md)).
 
 <Install name="PriceBreakdown" />
 
 ## Two audiences
 
-Both views fold each Traveler type into one row. The traveler view starts closed: the total shows, base fare and taxes open on tap. The agent view starts open and lists every line, with codes first (ADT, CHD, INF, then each tax with its Tax code and country code). The traveler view keeps the label and amount only. The Total and Not included in the total never fold. Fold rules: [disclosure](../../../docs/dev/patterns/disclosure.md).
+Both views fold each Traveler type into one row. The traveler view starts closed: the total shows, base fare and taxes open on tap. It shows one Taxes row, with a small "i" button. Hovering or focusing it shows each tax as sent; a tap does on touch screens. The agent view starts open and lists every line, with codes first (ADT, CHD, INF, then each tax with its Tax code and country code). The traveler view keeps the label and amount only: it drops the Tax code and the country code. The Total and Not included in the total never fold. Fold rules: [disclosure](../../../docs/dev/patterns/disclosure.md).
 
-<State of={Stories.Traveler} />
+<div className="tui-docs-pair">
+  <div>
+    <State of={Stories.Traveler} />
+  </div>
+  <div>
+    <State of={Stories.Agent} />
+  </div>
+</div>
 
-<State of={Stories.Agent} />
+## Implementation process
+
+**Research.** No outside sources were studied: no design system, travel product or published UX research. The research was a check of what the library already had. The `PriceBreakdown`, `TravelerTypePrice` and `PriceLine` types and `formatMoney` fit as they are, and no case needed a provider branch. One gap: the model has no grand total. The Tax code and country code shape comes from memory of the IATA NDC format (see Limits).
+
+**Total is a separate prop.** The provider's Offer price comes in as `total`. The model had no field for it. We rejected adding the lines up ([ADR 0002](../../../docs/adr/0002-native-intl-no-date-or-money-library.md)).
+
+**Folds per Traveler type, in both views.** The brief asked for a grouped, collapsible traveler view and a dense agent view. A fold in the traveler view clashed with ADR 0012, so the ADR was amended ([ADR 0012](../../../docs/adr/0012-audience-agent-and-traveler-views.md)). The agent view first got one "Hide breakdown" button for the whole breakdown. We replaced it with one fold per Traveler type, open by default, so an agent can clear one group and keep the rest. Both are native `details` elements: folded content stays in the page.
+
+**One Taxes row in the traveler view.** The brief asked for base fare and taxes only, with the tax breakdown in an info popover. The provider sends no tax subtotal, so the component adds the sent tax lines (`sumMoney`: exact, one currency). We chose this over adding a provider-sent subtotal to the model, and over a row with no amount. It amends ADR 0002 and ADR 0012 item 5. In mixed currencies, or with a single tax, the lines show as sent. The popover is a native `popover`: folded taxes stay in the page. The agent view never adds.
+
+**Codes only in the agent view.** Each tax line shows its Tax code and country code, codes first. The traveler view keeps the label and amount. We rejected showing the same fields in both views, reworded (ADR 0012).
+
+**The fold animates its height, eased out.** The first version used the spring token, which overshoots: the content grew past its size and shrank back. The fold now uses `--tui-motion-effects-default`. We rejected animating the content inside the fold. Rules: [disclosure](../../../docs/dev/patterns/disclosure.md).
+
+**Not included in the total stays apart and never folds.** It may be in another currency and is never added to anything. ADR 0012 requires it to stay visible. The `NotIncludedInTotal` story shows it.
+
+## Data contract
+
+Input types, from `@travel-ui/core`:
+
+<TypeDef names={['Money', 'TravelerType', 'PriceLineKind', 'PriceLine', 'TravelerTypePrice', 'PriceBreakdown']} />
+
+Props. Every other `div` attribute passes through.
+
+| Prop | Type | Meaning |
+| --- | --- | --- |
+| `total` | `Money`, required | The Offer price as the provider sent it. Never summed from the lines. |
+| `breakdown` | `PriceBreakdown`, optional | How the provider built the price. Absent: only the total shows. |
+| `audience` | `agent` or `traveler` | Which view. Default `traveler`. |
+| `locale` | string | Default `en`. Formats amounts and plurals. |
+| `messages` | `PriceBreakdownMessages`, optional | Overrides any label. Reference sets: `fr`, `de`, `ar`, `ja`. |
+
+A typed fixture, shown as the story's args:
+
+<Fixture of={Stories.WithInfant} />

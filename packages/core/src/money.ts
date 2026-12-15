@@ -36,3 +36,26 @@ export function formatMoney(money: Money, locale?: string): string | undefined {
     return undefined;
   }
 }
+
+/**
+ * Adds amounts of one currency, exactly: the strings become scaled integers, never floats. The result keeps the
+ * longest scale it was given ("45.00" + "12.4" is "57.40"). Returns undefined when the list is empty, an amount is
+ * not a plain decimal string, or the currencies differ: it never guesses. The one place the library adds money (ADR 0002).
+ */
+export function sumMoney(list: readonly Money[]): Money | undefined {
+  const first = list[0];
+  if (!first) return undefined;
+  const parts = list.map((m) => (m.currency === first.currency ? AMOUNT.exec(m.amount) : null));
+  if (parts.some((p) => !p)) return undefined;
+  const scale = Math.max(...parts.map((p) => p![1]?.length ?? 0));
+  let sum = 0n;
+  for (const m of list) {
+    const [int = '', frac = ''] = m.amount.replace('-', '').split('.');
+    const scaled = BigInt(int + frac.padEnd(scale, '0'));
+    sum += m.amount.startsWith('-') ? -scaled : scaled;
+  }
+  const digits = (sum < 0n ? -sum : sum).toString().padStart(scale + 1, '0');
+  const point = digits.length - scale;
+  const amount = `${sum < 0n ? '-' : ''}${digits.slice(0, point)}${scale ? `.${digits.slice(point)}` : ''}`;
+  return { amount, currency: first.currency };
+}

@@ -1,10 +1,11 @@
-import type { HTMLAttributes } from 'react';
+import { useId, useRef, type HTMLAttributes, type ReactNode } from 'react';
 import {
   DEFAULT_LOCALE,
   formatMessage,
   formatMoney,
   formatPlural,
   mergeMessages,
+  sumMoney,
   type AudienceProps,
   type LocaleProps,
   type Money,
@@ -27,6 +28,8 @@ export interface PriceBreakdownMessages {
   infantCode: string;
   baseFare: string;
   taxes: string;
+  /** Traveler view: accessible name of the info button that opens the individual taxes. */
+  taxDetails: string;
   fees: string;
   discount: string;
   perTraveler: string;
@@ -45,6 +48,7 @@ export const DEFAULT_MESSAGES: PriceBreakdownMessages = {
   infantCode: 'INF',
   baseFare: 'Base fare',
   taxes: 'Taxes',
+  taxDetails: 'Tax details',
   fees: 'Fees',
   discount: 'Discount',
   perTraveler: 'Per traveler',
@@ -81,20 +85,69 @@ function Country({ code, locale }: { code: string; locale: string }) {
   );
 }
 
-/** Price breakdown exactly as sent. Never adds, multiplies, rounds or converts (ADR 0002). */
+/**
+ * Small "i" button that shows the individual taxes in a native popover on hover or keyboard focus. A tap shows it on
+ * touch screens. Escape and a click outside close it. The pointer can move onto the popover (WCAG 1.4.13), so the
+ * hide waits a moment.
+ */
+function TaxInfo({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  const popover = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Without `popovertarget` the popover has no implicit anchor, so name one. React ids hold characters a CSS name cannot.
+  const anchor = `--tui-pb-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const show = () => {
+    clearTimeout(timer.current);
+    if (!popover.current?.matches(':popover-open')) popover.current?.showPopover();
+  };
+  const hide = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      if (popover.current?.matches(':popover-open')) popover.current.hidePopover();
+    }, 150);
+  };
+  return (
+    <>
+      <button
+        type="button"
+        className="tui-pb-info"
+        style={{ anchorName: anchor }}
+        aria-label={label}
+        aria-describedby={id}
+        onMouseEnter={show}
+        onMouseLeave={hide}
+        onFocus={show}
+        onBlur={hide}
+        onClick={show}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <circle cx="8" cy="8" r="6.25" />
+          <path d="M8 7.25v3.5" />
+          <circle cx="8" cy="5" r="0.4" />
+        </svg>
+      </button>
+      <div id={id} ref={popover} popover="auto" className="tui-pb-popover" style={{ positionAnchor: anchor }} onMouseEnter={show} onMouseLeave={hide}>
+        <dl className="tui-pb-taxlist">{children}</dl>
+      </div>
+    </>
+  );
+}
+
+/** Price breakdown exactly as sent. Never multiplies, rounds or converts. It adds in one place: the traveler view's Taxes row (ADR 0002). */
 export function PriceBreakdown({ breakdown, total, audience = 'traveler', locale = DEFAULT_LOCALE, messages, className, ...rest }: PriceBreakdownProps) {
   const m = mergeMessages(DEFAULT_MESSAGES, messages);
   const money = (value: Money) => formatMoney(value, locale) ?? `${value.amount} ${value.currency}`;
   const agent = audience === 'agent';
+  const uid = useId();
 
   // Codes are technical-only (ADR 0012): the agent view shows them, the traveler view keeps the label and amount.
-  const row = (key: string, label: string, amount: Money, line?: PriceLine, codeColumn = false) => (
+  const row = (key: string, label: string, amount: Money, line?: PriceLine, codeColumn = false, info?: ReactNode) => (
     <div className="tui-pb-row" key={key}>
       <dt>
         {agent && codeColumn ? <span className="tui-pb-code">{line?.code}</span> : null}
         {label}
         {agent && line?.countryCode ? <Country code={line.countryCode} locale={locale} /> : null}
         {line?.excludedFromTotal ? <span className="tui-pb-tag">{m.notIncludedTag}</span> : null}
+        {info}
       </dt>
       <dd>{money(amount)}</dd>
     </div>
@@ -104,8 +157,19 @@ export function PriceBreakdown({ breakdown, total, audience = 'traveler', locale
   const lineRows = (group: TravelerTypePrice) => {
     const lines = group.lines ?? [];
     const codeColumn = lines.some((line) => line.code);
+    const rows = (list: readonly PriceLine[], prefix: string) => list.map((line, i) => row(`${prefix}${i}`, line.label ?? m[line.kind], line.amount, line, codeColumn));
+    // Traveler view: the taxes fold into one Taxes row, with each tax in an info popover. Added only when every tax is
+    // in one currency; otherwise (or with a single tax) the lines show as sent.
+    const taxes = lines.filter((line) => line.kind === 'taxes');
+    const taxSum = agent || taxes.length < 2 ? undefined : sumMoney(taxes.map((line) => line.amount));
+    const popoverId = `${uid}-${group.travelerType}`;
     return [
-      ...lines.map((line, i) => row(`l${i}`, line.label ?? m[line.kind], line.amount, line, codeColumn)),
+      ...(taxSum
+        ? [
+            ...rows(lines.filter((line) => line.kind !== 'taxes'), 'l'),
+            row('taxes', m.taxes, taxSum, undefined, false, <TaxInfo id={popoverId} label={m.taxDetails}>{rows(taxes, 't')}</TaxInfo>),
+          ]
+        : rows(lines, 'l')),
       ...(group.perTraveler ? [row('each', m.perTraveler, group.perTraveler)] : []),
     ];
   };

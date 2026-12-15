@@ -121,6 +121,25 @@ export const longLabels: PriceFixture = {
   },
 };
 
+/** Taxes in two currencies: they cannot be added, so the traveler view lists them as sent. */
+export const mixedCurrencyTaxes: PriceFixture = {
+  total: eur('412.00'),
+  breakdown: {
+    travelerTypes: [
+      {
+        travelerType: 'adult',
+        count: 1,
+        total: eur('412.00'),
+        lines: [
+          { kind: 'baseFare', amount: eur('340.00') },
+          { kind: 'taxes', label: 'Passenger service charge', amount: eur('50.00') },
+          { kind: 'taxes', label: 'Departure tax', amount: { amount: '25.00', currency: 'USD' } },
+        ],
+      },
+    ],
+  },
+};
+
 /** The provider sent a total and nothing else. */
 export const totalOnly: PriceFixture = { total: eur('412.00') };
 

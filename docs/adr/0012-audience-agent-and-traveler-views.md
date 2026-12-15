@@ -1,6 +1,6 @@
 # 12. Every component has an agent view and a traveler view
 
-**Status:** Accepted (2026-12-15), amended 2026-12-15 to let the traveler view fold detail, and 2026-12-15 to let the agent view fold per item on request. Allows one context provider, for Audience only. Requirements: [audience.md](../requirements/audience.md).
+**Status:** Accepted (2026-12-15), amended 2026-12-15 to let the traveler view fold detail, 2026-12-15 to let the agent view fold per item on request, and 2026-12-15 to let the traveler view add one Taxes row. Allows one context provider, for Audience only. Requirements: [audience.md](../requirements/audience.md).
 
 ## Context
 
@@ -15,7 +15,7 @@ One presentation fails one of them. Density cannot fix it: it only changes spaci
 2. **Separate from Density.** Audience changes wording and fields; Density changes spacing. Any pairing works.
 3. **`AudienceProps`** in `@travel-ui/core` (optional `audience` prop), plus an optional `AudienceProvider` to set it once. Order: prop, provider, `traveler`. Works with neither. Locale stays a plain prop.
 4. **Default: traveler.** An app that sets nothing shows plain language.
-5. **Fidelity.** Neither view changes, rounds or computes a value. The traveler view may drop or reword technical-only fields (codes, fare basis, booking class, aircraft code, MCT). It must keep Price lines, Not included in the total, Penalty rules, bags, Self-transfer, Short connection and Offer state.
+5. **Fidelity.** Neither view changes, rounds or converts a value. One exception: the traveler view may add the Price lines of one kind within one Traveler type, in one currency, into a single row (Taxes), with each line still one tap away. The sum is exact (`sumMoney`) and never replaces a provider total. Mixed currencies are not added: the lines show as sent. The agent view never adds. The traveler view may drop or reword technical-only fields (codes, fare basis, booking class, aircraft code, MCT). It must keep Price lines, Not included in the total, Penalty rules, bags, Self-transfer, Short connection and Offer state.
 6. **Agent view:** codes first, provider terms, every technical field. It carries more information than the traveler view, so design the layout for that amount (more fields, more rows, tabular alignment). That is content, not spacing: the view needs no compact Density and no density-specific story. It starts open. It may fold detail per item (for example each Traveler type) with a native disclosure, so an agent can clear the screen. Item 5 still applies: Price lines, Not included in the total and the total stay in the page.
 7. **Traveler view:** names first, codes secondary, no jargon, one main action, readable at any age. It may fold secondary detail (for example Price lines under a per-Traveler-type total) behind a native disclosure. Folded is not dropped: item 5 still applies, and folded content stays in the page.
 8. **One component.** Both views share code, data and fixtures. All wording is in `messages`, so both are translated.
