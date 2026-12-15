@@ -9,9 +9,9 @@ const meta = preview.meta({
   title: 'Offer/PriceBreakdown',
   component: PriceBreakdown,
   tags: ['status:accepted'],
-  args: { locale: 'en', audience: 'traveler', ...standard },
+  args: { locale: 'en', ...standard },
   // Real use: a card or a side column of the offer page, so show it on a card at that width.
-  parameters: { frame: { width: '26rem', card: true } },
+  parameters: { audience: true, frame: { width: '26rem', card: true } },
 });
 
 /** Every Money the provider sent, in the order it appears. */
@@ -31,7 +31,7 @@ async function expectEveryAmountShown(canvasElement: HTMLElement, fixture: Price
 }
 
 export const Traveler = meta.story({
-  globals: { audience: 'traveler' },
+  args: { audience: 'traveler' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expectEveryAmountShown(canvasElement, standard);
@@ -53,7 +53,7 @@ export const Traveler = meta.story({
 });
 
 export const Agent = meta.story({
-  globals: { audience: 'agent' },
+  args: { audience: 'agent' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expectEveryAmountShown(canvasElement, standard);
@@ -76,7 +76,7 @@ export const Agent = meta.story({
 });
 
 export const WithInfant = meta.story({
-  args: withInfant,
+  args: { breakdown: withInfant.breakdown, total: withInfant.total },
   play: async ({ canvasElement }) => {
     await expectEveryAmountShown(canvasElement, withInfant);
     await expect(within(canvasElement).getByText('1 infant')).toBeVisible();
@@ -84,7 +84,7 @@ export const WithInfant = meta.story({
 });
 
 export const FeeAndDiscount = meta.story({
-  args: withFeeAndDiscount,
+  args: { breakdown: withFeeAndDiscount.breakdown, total: withFeeAndDiscount.total },
   play: async ({ canvasElement }) => {
     await expectEveryAmountShown(canvasElement, withFeeAndDiscount);
     // A discount keeps its sign.
@@ -93,7 +93,7 @@ export const FeeAndDiscount = meta.story({
 });
 
 export const NotIncludedInTotal = meta.story({
-  args: withNotIncluded,
+  args: { breakdown: withNotIncluded.breakdown, total: withNotIncluded.total },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expectEveryAmountShown(canvasElement, withNotIncluded);
@@ -105,7 +105,7 @@ export const NotIncludedInTotal = meta.story({
 });
 
 export const ZeroDecimalCurrency = meta.story({
-  args: yen,
+  args: { breakdown: yen.breakdown, total: yen.total },
   play: async ({ canvasElement }) => {
     await expectEveryAmountShown(canvasElement, yen);
     await expect(canvasElement.textContent).not.toContain('.00');
@@ -113,7 +113,7 @@ export const ZeroDecimalCurrency = meta.story({
 });
 
 export const LongLabel = meta.story({
-  args: longLabels,
+  args: { breakdown: longLabels.breakdown, total: longLabels.total },
   parameters: { frame: { width: '20rem' } },
   globals: { audience: 'agent' },
   play: async ({ canvasElement }) => {

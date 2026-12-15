@@ -81,15 +81,15 @@ export default definePreview({
       // Components with text take `locale` and `messages` props (no provider). Storybook 11 removed
       // argTypes from the decorator context, so a story opts in by declaring `args: { locale: 'en' }`.
       const messages = (context.parameters['messages'] as Messages | undefined)?.[locale ?? ''];
-      // Same opt-in for `audience`: a story declares `args: { audience: 'traveler' }` and pins it with `globals`.
+      // `audience` opts in with `parameters: { audience: true }`. A story that sets the arg (or a Controls edit) wins; otherwise the toolbar value applies.
       const withLocale = 'locale' in context.args;
-      const withAudience = 'audience' in context.args;
+      const withAudience = Boolean(context.parameters['audience']);
       const args =
         withLocale || withAudience
           ? {
               ...context.args,
               ...(withLocale ? { locale } : {}),
-              ...(withAudience ? { audience } : {}),
+              ...(withAudience ? { audience: context.args['audience'] ?? audience } : {}),
               ...(withLocale && messages
                 ? { messages: { ...messages, ...(context.args['messages'] as object | undefined) } }
                 : {}),
