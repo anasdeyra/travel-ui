@@ -71,10 +71,12 @@
     color: var(--tui-color-muted);
   }
 
-  /* Traveler view: one row per traveler type, price lines fold under it. The inline padding gives the hover background room around the row. */
-  .tui-price-breakdown[data-audience='traveler'] {
+  /* The inline padding gives the hover background room around the row. */
+  .tui-price-breakdown {
     padding-inline: var(--tui-space-2);
   }
+
+  /* Traveler view: one row per traveler type, price lines fold under it. */
   .tui-price-breakdown[data-audience='traveler'] .tui-pb-group {
     border-block-end: 1px solid var(--tui-color-border);
   }
@@ -86,28 +88,23 @@
     padding-block-end: var(--tui-space-3);
     padding-inline-start: var(--tui-space-4);
   }
-  summary.tui-pb-head,
-  summary.tui-pb-fold-toggle {
+  summary.tui-pb-head {
     list-style: none;
     cursor: pointer;
     min-block-size: var(--tui-target-min);
     padding-inline: var(--tui-space-2);
     border-radius: var(--tui-radius-sm);
   }
-  summary.tui-pb-head::-webkit-details-marker,
-  summary.tui-pb-fold-toggle::-webkit-details-marker {
+  summary.tui-pb-head::-webkit-details-marker {
     display: none;
   }
-  summary.tui-pb-head:hover,
-  summary.tui-pb-fold-toggle:hover {
+  summary.tui-pb-head:hover {
     background: var(--tui-color-state-hover);
   }
-  summary.tui-pb-head:active,
-  summary.tui-pb-fold-toggle:active {
+  summary.tui-pb-head:active {
     background: var(--tui-color-state-pressed);
   }
-  summary.tui-pb-head:focus-visible,
-  summary.tui-pb-fold-toggle:focus-visible {
+  summary.tui-pb-head:focus-visible {
     outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
     outline-offset: var(--tui-focus-ring-offset);
   }
@@ -128,55 +125,36 @@
   details[open] > summary .tui-pb-chevron {
     transform: rotate(180deg);
   }
-  /* Agent view: every line listed, open by default; one toggle folds them all. */
-  .tui-pb-fold {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--tui-space-2);
-  }
-  /* The one disclosure that animates height (ADR 0010): the agent fold. It uses the effects easing: the spatial spring overshoots and the content would shrink back. The traveler per-type folds open without motion. */
+  /* Per-type folds animate their height with the effects easing: the spatial spring overshoots and the content would shrink back (disclosure.md). */
   @supports selector(::details-content) {
-    .tui-pb-fold::details-content {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--tui-space-2);
+    .tui-pb-group::details-content {
       block-size: 0;
       overflow: hidden;
       transition:
         block-size var(--tui-motion-effects-default),
         content-visibility var(--tui-motion-effects-default) allow-discrete;
     }
-    .tui-pb-fold[open]::details-content {
+    .tui-pb-group[open]::details-content {
       block-size: auto;
     }
   }
-  summary.tui-pb-fold-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    min-block-size: var(--tui-target-min);
-    font-size: var(--tui-font-size-xs);
-    color: var(--tui-color-muted);
-  }
-  .tui-pb-fold:not([open]) .tui-pb-fold-hide,
-  .tui-pb-fold[open] .tui-pb-fold-show {
-    display: none;
-  }
+
+  /* Agent view: every Traveler type open by default, tax codes first. */
   .tui-price-breakdown[data-audience='agent'] {
     gap: var(--tui-space-2);
     font-size: var(--tui-font-size-sm);
   }
   .tui-price-breakdown[data-audience='agent'] .tui-pb-group {
-    display: grid;
-    gap: var(--tui-space-1);
-    padding-block-start: var(--tui-space-2);
+    padding-block-start: var(--tui-space-1);
     border-block-start: 1px solid var(--tui-color-border);
   }
   .tui-price-breakdown[data-audience='agent'] .tui-pb-head {
+    min-block-size: 1.75rem;
     font-weight: var(--tui-font-weight-semibold);
   }
   .tui-price-breakdown[data-audience='agent'] .tui-pb-lines {
     gap: var(--tui-space-1);
+    padding-block-end: var(--tui-space-1);
     padding-inline-start: var(--tui-space-4);
     font-size: var(--tui-font-size-xs);
   }

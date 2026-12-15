@@ -30,9 +30,6 @@ export interface PriceBreakdownMessages {
   fees: string;
   discount: string;
   perTraveler: string;
-  /** Agent view: button that folds the whole breakdown down to the total. */
-  hideDetails: string;
-  showDetails: string;
   total: string;
   notIncludedHeading: string;
   notIncludedTag: string;
@@ -51,8 +48,6 @@ export const DEFAULT_MESSAGES: PriceBreakdownMessages = {
   fees: 'Fees',
   discount: 'Discount',
   perTraveler: 'Per traveler',
-  hideDetails: 'Hide breakdown',
-  showDetails: 'Show breakdown',
   total: 'Total',
   notIncludedHeading: 'Not included in the total',
   notIncludedTag: 'not included',
@@ -132,7 +127,7 @@ export function PriceBreakdown({ breakdown, total, audience = 'traveler', locale
         <span className="tui-pb-amount">{money(group.total)}</span>
       </>
     );
-    // Nothing to fold: a plain row. Agent view lists every line open.
+    // Nothing to fold: a plain row. The agent view starts every fold open.
     if (!rows.length) {
       return (
         <div className="tui-pb-group" key={group.travelerType}>
@@ -140,13 +135,8 @@ export function PriceBreakdown({ breakdown, total, audience = 'traveler', locale
         </div>
       );
     }
-    return agent ? (
-      <div className="tui-pb-group" key={group.travelerType}>
-        <div className="tui-pb-head">{head}</div>
-        <dl className="tui-pb-lines">{rows}</dl>
-      </div>
-    ) : (
-      <details className="tui-pb-group" key={group.travelerType}>
+    return (
+      <details className="tui-pb-group" key={group.travelerType} open={agent}>
         <summary className="tui-pb-head">
           {head}
           <span className="tui-pb-chevron" aria-hidden="true" />
@@ -159,23 +149,8 @@ export function PriceBreakdown({ breakdown, total, audience = 'traveler', locale
 
   return (
     <div {...rest} className={['tui-price-breakdown', className].filter(Boolean).join(' ')} data-audience={audience}>
-      {/* Agent view: one native toggle folds everything above the total. Folded content stays in the page (ADR 0012). */}
-      {agent && (groups.length || extra) ? (
-        <details className="tui-pb-fold" open>
-          <summary className="tui-pb-fold-toggle">
-            <span className="tui-pb-fold-hide">{m.hideDetails}</span>
-            <span className="tui-pb-fold-show">{m.showDetails}</span>
-            <span className="tui-pb-chevron" aria-hidden="true" />
-          </summary>
-          {groups}
-          {extra}
-        </details>
-      ) : (
-        <>
-          {groups}
-          {extra}
-        </>
-      )}
+      {groups}
+      {extra}
       <dl className="tui-pb-total">{row('total', m.total, total)}</dl>
       {excluded.length ? (
         <>

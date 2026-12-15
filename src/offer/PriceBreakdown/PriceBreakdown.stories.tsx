@@ -63,15 +63,14 @@ export const Agent = meta.story({
     await expect(canvas.getAllByTitle('France')[0]).toBeVisible();
     // Open: every line is visible without interaction.
     await expect(canvas.getAllByText('Base fare')[0]).toBeVisible();
-    await expect(canvasElement.querySelectorAll('details')).toHaveLength(1);
-    // One toggle folds the breakdown down to the total. The not-included section never folds.
-    const toggle = canvas.getByText('Hide breakdown').closest('summary')!;
-    await userEvent.click(toggle);
-    await waitFor(() => expect(canvas.getAllByText('Base fare')[0]).not.toBeVisible());
-    await expect(canvas.getByText('Show breakdown')).toBeVisible();
+    // One fold per Traveler type, all open. Folding one leaves the other and the total.
+    await expect(canvasElement.querySelectorAll('details[open]')).toHaveLength(2);
+    const adult = canvas.getByText('ADT × 2').closest('summary')!;
+    await userEvent.click(adult);
+    await waitFor(() => expect(canvasElement.querySelectorAll('details[open]')).toHaveLength(1));
     await expect(canvas.getByText('Total')).toBeVisible();
-    await userEvent.click(toggle);
-    await expect(canvas.getAllByText('Base fare')[0]).toBeVisible();
+    await userEvent.click(adult);
+    await expect(canvasElement.querySelectorAll('details[open]')).toHaveLength(2);
   },
 });
 

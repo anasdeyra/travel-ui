@@ -35,7 +35,7 @@ Given a `PriceBreakdown` and the offer `total`, PriceBreakdown shows every provi
 
 ## Two audiences
 
-The traveler view folds each Traveler type into one row: the total shows, base fare and taxes open on tap. The agent view lists every line open, with codes first (ADT, CHD, INF, then each tax with its Tax code and country code), and has one button, Hide breakdown, that folds everything above the total. The Total and Not included in the total never fold. Fold rules: [disclosure](../../../docs/dev/disclosure.md).
+Both views fold each Traveler type into one row. The traveler view starts closed: the total shows, base fare and taxes open on tap. The agent view starts open and lists every line, with codes first (ADT, CHD, INF, then each tax with its Tax code and country code). The traveler view keeps the label and amount only. The Total and Not included in the total never fold. Fold rules: [disclosure](../../../docs/dev/disclosure.md).
 
 <State of={Stories.Traveler} />
 
