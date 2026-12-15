@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatMoney } from './money';
+import { formatMoney, sumMoney } from './money';
 
 const intl = (locale: string, currency: string, amount: string, digits?: number) =>
   new Intl.NumberFormat(locale, {
@@ -68,5 +68,31 @@ describe('formatMoney', () => {
     expect(formatMoney({ amount: '1234.50', currency: 'EUR' }, locale)).toBe(intl(locale, 'EUR', '1234.50'));
     expect(formatMoney({ amount: '12000', currency: 'JPY' }, locale)).toBe(intl(locale, 'JPY', '12000'));
     expect(formatMoney({ amount: '10.005', currency: 'EUR' }, locale)).toBe(intl(locale, 'EUR', '10.005', 3));
+  });
+});
+
+describe('sumMoney', () => {
+  const eur = (amount: string) => ({ amount, currency: 'EUR' });
+
+  it('adds exactly, with no float error', () => {
+    expect(sumMoney([eur('0.1'), eur('0.2')])).toEqual(eur('0.3'));
+    expect(sumMoney([eur('45.00'), eur('12.40'), eur('14.60')])).toEqual(eur('72.00'));
+  });
+
+  it('keeps the longest scale', () => {
+    expect(sumMoney([eur('45.00'), eur('12.4')])).toEqual(eur('57.40'));
+    expect(sumMoney([{ amount: '48200', currency: 'JPY' }, { amount: '11380', currency: 'JPY' }])).toEqual({ amount: '59580', currency: 'JPY' });
+  });
+
+  it('handles signs and values beyond 2^53', () => {
+    expect(sumMoney([eur('10.00'), eur('-50.00')])).toEqual(eur('-40.00'));
+    expect(sumMoney([eur('-0.05'), eur('0.03')])).toEqual(eur('-0.02'));
+    expect(sumMoney([eur('9007199254740993.01'), eur('0.01')])).toEqual(eur('9007199254740993.02'));
+  });
+
+  it('returns undefined for an empty list, mixed currencies or a bad amount', () => {
+    expect(sumMoney([])).toBeUndefined();
+    expect(sumMoney([eur('1.00'), { amount: '1.00', currency: 'USD' }])).toBeUndefined();
+    expect(sumMoney([eur('1.00'), eur('abc')])).toBeUndefined();
   });
 });

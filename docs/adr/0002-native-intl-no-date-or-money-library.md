@@ -22,5 +22,5 @@ Money and time are where travel UIs break most. Providers send prices as decimal
 ## Consequences
 
 - Nothing to audit or update; locale data comes from the browser.
-- The library shows money but never adds or converts it. Totals come from the provider.
+- The library shows money but never converts it, and adds it in one place only: `sumMoney`, used for the traveler view's Taxes row (see [ADR 0012](./0012-audience-agent-and-traveler-views.md) item 5). The sum is exact, one currency only. Totals still come from the provider.
 - Hard to reverse: changing the contract breaks every app's data mapping.

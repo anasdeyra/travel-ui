@@ -152,3 +152,10 @@
 .sbdocs-content :is(h1, h2, h3, h4, h5, h6) {
   overflow-wrap: anywhere;
 }
+
+/* Two stories side by side on a wide page, stacked on a narrow one. */
+.tui-docs-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--tui-space-4);
+}
