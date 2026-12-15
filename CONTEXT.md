@@ -38,6 +38,7 @@ Terms used across travel-ui. One meaning per term.
 | **Overnight connection** | A Connection whose next departure is on a later calendar day than the arrival, in Place-local time. |
 | **Fare brand** | A named fare package sold by a carrier (for example "Light", "Classic", "Flex") that bundles baggage, change and refund rules. |
 | **Baggage allowance** | The carry-on and checked bags included in an offer, per traveler and per segment or leg. |
+| **Penalty rule** | What a Fare brand charges, or refunds, for one action (change, refund or no-show), as the provider sends it: an amount in one currency, a percentage, not allowed, or free. Shown as sent; never computed, summed or rounded by a component. May depend on when the action happens relative to departure, as the provider states. |
 | **Piece concept** | A baggage allowance counted in bags, each with an optional maximum weight (IATA Resolution 302). The only shape the Normalized data model expresses. |
 | **Weight concept** | A baggage allowance counted as a total weight shared by any number of pieces. Not expressible in the Normalized data model. |
 | **Rating** | A star category or review score with its scale and, for scores, the review count. |
