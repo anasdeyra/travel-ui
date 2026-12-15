@@ -123,3 +123,16 @@ export const longLabels: PriceFixture = {
 
 /** The provider sent a total and nothing else. */
 export const totalOnly: PriceFixture = { total: eur('412.00') };
+
+/** The most content one breakdown holds: three traveler types, a fee, a discount, a long label and a charge outside the total. */
+export const maxContent: PriceFixture = {
+  total: eur('1024.50'),
+  breakdown: {
+    travelerTypes: [...standard.breakdown!.travelerTypes!, withInfant.breakdown!.travelerTypes![1]!],
+    lines: [
+      ...withFeeAndDiscount.breakdown!.lines!,
+      { kind: 'taxes', label: longLabels.breakdown!.travelerTypes![0]!.lines![1]!.label!, amount: eur('80.00') },
+      ...withNotIncluded.breakdown!.lines!,
+    ],
+  },
+};

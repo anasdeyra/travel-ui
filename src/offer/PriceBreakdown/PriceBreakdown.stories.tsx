@@ -1,9 +1,9 @@
-import { formatMoney, type Money } from '@travel-ui/core';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 import { PriceBreakdown } from './PriceBreakdown';
-import { longLabels, standard, totalOnly, withFeeAndDiscount, withInfant, withNotIncluded, yen, type PriceFixture } from './fixtures';
+import { expectEveryAmountShown, expectNoOverflow } from './checks';
+import { longLabels, maxContent, standard, totalOnly, withFeeAndDiscount, withInfant, withNotIncluded, yen } from './fixtures';
 
 const meta = preview.meta({
   title: 'Offer/PriceBreakdown',
@@ -13,22 +13,6 @@ const meta = preview.meta({
   // Real use: a card or a side column of the offer page, so show it on a card at that width.
   parameters: { audience: true, frame: { width: '26rem', card: true, flush: true } },
 });
-
-/** Every Money the provider sent, in the order it appears. */
-function sentAmounts({ breakdown, total }: PriceFixture): Money[] {
-  const lines = (list: readonly { amount: Money }[] = []) => list.map((line) => line.amount);
-  return [
-    ...(breakdown?.travelerTypes ?? []).flatMap((g) => [g.total, ...(g.perTraveler ? [g.perTraveler] : []), ...lines(g.lines)]),
-    ...lines(breakdown?.lines),
-    total,
-  ];
-}
-
-/** The hypothesis: each sent amount shows exactly as `formatMoney` writes it, folded or not (FR-U4, FR-U7). */
-async function expectEveryAmountShown(canvasElement: HTMLElement, fixture: PriceFixture, locale = 'en') {
-  const text = canvasElement.textContent ?? '';
-  for (const money of sentAmounts(fixture)) await expect(text).toContain(formatMoney(money, locale));
-}
 
 export const Traveler = meta.story({
   args: { audience: 'traveler' },
@@ -116,44 +100,25 @@ export const LongLabel = meta.story({
   parameters: { frame: { width: '20rem' } },
   globals: { audience: 'agent' },
   play: async ({ canvasElement }) => {
-    const box = canvasElement.querySelector<HTMLElement>('.tui-price-breakdown')!;
-    await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
+    await expectNoOverflow(canvasElement);
   },
 });
 
-/** A different app typeface changes character width and glyph size, never the line box or the layout. */
-async function expectFontIndependentLayout(canvasElement: HTMLElement) {
-  const box = canvasElement.querySelector<HTMLElement>('.tui-price-breakdown')!;
-  await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth);
-  const { lineHeight, fontSize } = getComputedStyle(box);
-  await expect(parseFloat(lineHeight) / parseFloat(fontSize)).toBeCloseTo(1.5, 5);
-}
-
-export const WideFont = meta.story({
-  args: { breakdown: longLabels.breakdown, total: longLabels.total },
-  parameters: { frame: { width: '20rem' } },
-  globals: { audience: 'agent', font: 'wide' },
-  play: async ({ canvasElement }) => expectFontIndependentLayout(canvasElement),
+/** Most content: every field filled, longest text. Agent view, so nothing is folded. */
+export const MaxContent = meta.story({
+  args: { breakdown: maxContent.breakdown, total: maxContent.total },
+  globals: { audience: 'agent' },
+  play: async ({ canvasElement }) => {
+    await expectEveryAmountShown(canvasElement, maxContent);
+    await expectNoOverflow(canvasElement);
+  },
 });
 
-export const NarrowFont = meta.story({
-  args: { breakdown: longLabels.breakdown, total: longLabels.total },
-  parameters: { frame: { width: '20rem' } },
-  globals: { audience: 'agent', font: 'narrow' },
-  play: async ({ canvasElement }) => expectFontIndependentLayout(canvasElement),
-});
-
-export const TotalOnly = meta.story({
+/** Least content: the provider sent a total and nothing else. */
+export const MinContent = meta.story({
   args: { breakdown: undefined, total: totalOnly.total },
   play: async ({ canvasElement }) => {
     await expectEveryAmountShown(canvasElement, totalOnly);
     await expect(canvasElement.querySelector('details')).toBeNull();
-  },
-});
-
-export const RTL = meta.story({
-  globals: { dir: 'rtl', locale: 'ar', audience: 'agent' },
-  play: async ({ canvasElement }) => {
-    await expectEveryAmountShown(canvasElement, standard, 'ar');
   },
 });

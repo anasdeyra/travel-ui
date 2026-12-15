@@ -31,7 +31,7 @@ Start at [CONTRIBUTING.md](../CONTRIBUTING.md): it is the one ordered path. Each
 - [stories.md](dev/stories.md): story rules (step 4).
 - [storybook-lab.md](dev/storybook-lab.md): frame, toolbar, locale and audience opt-in (step 4).
 - [patterns/disclosure.md](dev/patterns/disclosure.md): folds and their motion (step 4, when a component folds).
-- [typography.md](dev/typography.md): fonts, line height, stress fonts (step 4).
+- [typography.md](dev/typography.md): fonts, line height, stress fonts, languages, directions (step 4).
 - [fixtures.md](dev/fixtures.md): test data rules (step 5).
 - [checks.md](dev/checks.md): commands and what must pass (step 6).
 - [component-docs.md](dev/component-docs.md): sections of a component's Storybook page (step 7).

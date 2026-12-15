@@ -104,14 +104,6 @@ export const Dark = meta.story({
   },
 });
 
-export const RTL = meta.story({
-  globals: { dir: 'rtl', locale: 'ar' },
-  play: async ({ canvasElement }) => {
-    const demo = within(canvasElement).getByTestId('demo');
-    await expect(getComputedStyle(demo).direction).toBe('rtl');
-  },
-});
-
 export const ReducedMotion = meta.story({
   globals: { motion: 'reduce' },
   play: async ({ canvasElement }) => {

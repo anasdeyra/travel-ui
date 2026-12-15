@@ -2,9 +2,11 @@
 
 Storybook is the lab. A story proves one case. How the lab frames and drives a story: [storybook-lab.md](storybook-lab.md).
 
-- **One story, one data case.** Name it after the case: `Default`, `Expired`, `MixedCurrency`, `SoldOut`, `LongLocationName`, `RTL`, `Loading`, `Error`, `Empty`. **Convention.**
+- **One story, one data case.** Name it after the case: `Default`, `Expired`, `MixedCurrency`, `SoldOut`, `LongLocationName`, `Loading`, `Error`, `Empty`. **Convention.**
+- **Two content bounds, always.** Every component has `MaxContent` (every field filled, longest text) and `MinContent` (only the required fields). They are the two ends every other case sits between. **Convention.**
 - **Vary through args and controls.** No hard-coded values in render functions. **Convention.**
 - **Interactive stories have a `play` function** for the main interaction. **Convention.** Every story with a `play` function runs in `npm test`.
+- **No font, language or direction stories in a component.** They live once, in Storybook under Foundations, "Fonts, languages and directions" ([typography](typography.md)). **Convention.**
 - **Edge-case stories pin the toolbar** (locale, direction, audience, scheme) with `globals`.
 - **Text and formatted values** take `LocaleProps<M>` from `@travel-ui/core` (`locale`, default `'en'`, and `messages`) and use `formatPlural` for counts. No locale provider or context. **Convention.**
 - **Two audiences.** Add `Agent` and `Traveler` stories for the same data, pinned with `args: { audience }`. Each asserts that price, bags, rules, timing and risk fields appear in both views (FR-U4, FR-U7). **Checked by:** that component's `play` tests. There is no shared helper yet, so each component writes its own check.

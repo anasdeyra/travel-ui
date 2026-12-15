@@ -5,5 +5,5 @@
 - **FR-L3** Reference message sets: `en`, `fr`, `de`, `ar`, `ja` (long strings, RTL, CJK).
 - **FR-L4** Plurals use `Intl.PluralRules`, never string joins.
 - **FR-L5** Logical CSS properties only (ADR 0001). Direction icons flip in RTL.
-- **FR-L6** Every story set covers RTL and long translated strings.
+- **FR-L6** RTL and long translated strings are covered once, on the Foundations page [Fonts, languages and directions](../dev/typography.md).
 - **FR-L7** Times always show in Place-local time (ADR 0002).
