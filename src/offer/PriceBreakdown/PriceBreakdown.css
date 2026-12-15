@@ -128,26 +128,13 @@
   details[open] > summary .tui-pb-chevron {
     transform: rotate(180deg);
   }
-  /* The one disclosure pattern that animates height (ADR 0010). */
-  @supports selector(::details-content) {
-    .tui-pb-group::details-content {
-      block-size: 0;
-      overflow: hidden;
-      transition:
-        block-size var(--tui-motion-spatial-default),
-        content-visibility var(--tui-motion-spatial-default) allow-discrete;
-    }
-    .tui-pb-group[open]::details-content {
-      block-size: auto;
-    }
-  }
-
   /* Agent view: every line listed, open by default; one toggle folds them all. */
   .tui-pb-fold {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--tui-space-2);
   }
+  /* The one disclosure that animates height (ADR 0010): the agent fold. The traveler per-type folds open without motion. */
   @supports selector(::details-content) {
     .tui-pb-fold::details-content {
       display: grid;
