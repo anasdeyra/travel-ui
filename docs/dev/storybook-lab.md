@@ -16,7 +16,7 @@ Do not write width decorators.
 
 ## Toolbar
 
-Locale, audience, direction, colour scheme, font (lab, wide or narrow stress font, see [typography](typography.md)), reduced motion. The defaults are `en`, `traveler`, `ltr`, `light`, the lab font and no reduced motion. `npm run test:dark` flips the scheme default to dark.
+Locale, audience, direction, colour scheme, font (the lab font, or one of seven very different ones, see [typography](typography.md)), reduced motion. The defaults are `en`, `traveler`, `ltr`, `light`, the lab font and no reduced motion. `npm run test:dark` flips the scheme default to dark.
 
 ## Locale and audience are opt-in
 

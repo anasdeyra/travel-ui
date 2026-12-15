@@ -3,6 +3,7 @@ import { expect } from 'storybook/test';
 import preview from '../../.storybook/preview';
 import { expectEveryAmountShown, expectFontIndependentLayout } from '../offer/PriceBreakdown/checks';
 import { maxContent } from '../offer/PriceBreakdown/fixtures';
+import { referenceMessages } from '../offer/PriceBreakdown/messages';
 import { PriceBreakdown } from '../offer/PriceBreakdown/PriceBreakdown';
 
 // One component per row of this page: add each new component here with its max-content fixture (docs/dev/typography.md).
@@ -10,37 +11,68 @@ const meta = preview.meta({
   title: 'Foundations/Fonts, languages and directions',
   component: PriceBreakdown,
   args: { locale: 'en', ...maxContent },
-  parameters: { frame: { width: '20rem', card: true, flush: true } },
+  parameters: { frame: { width: '20rem', card: true, flush: true }, messages: referenceMessages },
   globals: { audience: 'agent' },
 });
 
-export const WideFont = meta.story({
-  globals: { font: 'wide' },
-  play: async ({ canvasElement }) => expectFontIndependentLayout(canvasElement),
+/** Layout holds in this font: no overflow, line box unchanged. */
+const font = (name: 'roboto' | 'apple' | 'microsoft' | 'open-sans' | 'montserrat' | 'oswald' | 'merriweather') =>
+  ({
+    globals: { font: name },
+    play: async ({ canvasElement }: { canvasElement: HTMLElement }) => expectFontIndependentLayout(canvasElement),
+  }) as const;
+
+// An OS font cannot be bundled: it differs per machine, so Chromatic does not snapshot it. The checks still run.
+const osFont = { chromatic: { disableSnapshot: true } };
+
+export const Roboto = meta.story(font('roboto'));
+export const AppleSystem = meta.story({ ...font('apple'), parameters: osFont });
+export const MicrosoftSystem = meta.story({ ...font('microsoft'), parameters: osFont });
+export const OpenSans = meta.story(font('open-sans'));
+/** Wide, geometric. */
+export const Montserrat = meta.story(font('montserrat'));
+/** Narrow and tall. */
+export const Oswald = meta.story(font('oswald'));
+/** Serif: other shapes and x-height. */
+export const Merriweather = meta.story(font('merriweather'));
+
+export const English = meta.story({
+  play: async ({ canvasElement }) => expectEveryAmountShown(canvasElement, maxContent, 'en'),
 });
 
-export const NarrowFont = meta.story({
-  globals: { font: 'narrow' },
-  play: async ({ canvasElement }) => expectFontIndependentLayout(canvasElement),
+export const French = meta.story({
+  globals: { locale: 'fr' },
+  play: async ({ canvasElement }) => {
+    await expectEveryAmountShown(canvasElement, maxContent, 'fr');
+    await expect(canvasElement.textContent).toContain(referenceMessages.fr.total);
+  },
 });
 
 /** Long words. */
 export const German = meta.story({
   globals: { locale: 'de' },
-  play: async ({ canvasElement }) => expectEveryAmountShown(canvasElement, maxContent, 'de'),
+  play: async ({ canvasElement }) => {
+    await expectEveryAmountShown(canvasElement, maxContent, 'de');
+    await expect(canvasElement.textContent).toContain(referenceMessages.de.notIncludedHeading);
+  },
 });
 
 /** CJK: no spaces to wrap on. */
 export const Japanese = meta.story({
   globals: { locale: 'ja' },
-  play: async ({ canvasElement }) => expectEveryAmountShown(canvasElement, maxContent, 'ja'),
+  play: async ({ canvasElement }) => {
+    await expectEveryAmountShown(canvasElement, maxContent, 'ja');
+    await expect(canvasElement.textContent).toContain(referenceMessages.ja.notIncludedHeading);
+  },
 });
 
-/** Right to left: logical CSS mirrors the layout, Arabic digits come from `Intl`. */
-export const RTL = meta.story({
+/** Right to left, in Arabic: logical CSS mirrors the layout, the text and the digits come from the Arabic message set and `Intl`. */
+export const RTLArabic = meta.story({
+  name: 'RTL Arabic',
   globals: { dir: 'rtl', locale: 'ar' },
   play: async ({ canvasElement }) => {
     await expect(getComputedStyle(canvasElement.querySelector('.tui-price-breakdown')!).direction).toBe('rtl');
     await expectEveryAmountShown(canvasElement, maxContent, 'ar');
+    await expect(canvasElement.textContent).toContain(referenceMessages.ar.total);
   },
 });

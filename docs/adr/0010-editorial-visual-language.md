@@ -14,7 +14,7 @@ The first look (grey, violet accent, small radii, barely visible springs) felt f
 4. **Neutrals.** Light: text `#1D1D1F`, muted `#636366`, page `#F5F5F7`, surface `#FFFFFF`. Dark: page `#000000`, surface `#1C1C1E`, text `#F5F5F7`, muted `#A1A1A6`.
 5. **Status.** Light: positive `#1F8037`, negative `#D70015`, warning `#B25000`. Dark: `#30D158`, `#FF453A`, `#FF9F0A`.
 6. **Surfaces:** 1px hairline plus a soft wide shadow. Not borderless: invisible on a white host page.
-7. **Type:** components inherit the app font. The lab and docs site use bundled fonts (Inter, Noto Sans Arabic), not `system-ui`, so Chromatic matches a local run ([typography](../dev/typography.md)). Adds `2xl` (1.5rem), `3xl` (2rem), bold, and tighter tracking for display text.
+7. **Type:** components inherit the app font. The lab and docs site use bundled fonts (Inter, Noto Sans Arabic, Noto Sans JP), not `system-ui`, so Chromatic matches a local run ([typography](../dev/typography.md)). Adds `2xl` (1.5rem), `3xl` (2rem), bold, and tighter tracking for display text.
 8. **Radius:** 8, 12, 18, 24 px. Cards 18, inner tiles 12, buttons and chips pill.
 9. **Density:** airy by default; `[data-tui-density="compact"]` switches spacing tokens only.
 10. **Springs:** spatial damping 0.7 (about 4.6% overshoot), effects 1.0. Press scale 0.97.
