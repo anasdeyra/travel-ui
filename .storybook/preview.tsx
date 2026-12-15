@@ -1,11 +1,17 @@
 import { definePreview } from '@storybook/react-vite';
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-sans-arabic';
 import '../src/styles/tokens.css';
+import './fonts.css';
 import { DocsContainer } from './DocsContainer';
 import { findSpokenNameProblems } from './spokenNames';
 
 type Messages = Partial<Record<string, Record<string, unknown>>>;
+
+/** Where the component lives in a real page. `width` is the container width; `card` draws the surface it sits on. */
+type Frame = { width?: string; card?: boolean; flush?: boolean };
 
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
@@ -32,6 +38,10 @@ export default definePreview({
         dynamicTitle: true,
       },
     },
+    audience: {
+      description: 'Audience passed to components that accept `audience` (ADR 0012)',
+      toolbar: { title: 'Audience', icon: 'user', items: ['traveler', 'agent'], dynamicTitle: true },
+    },
     dir: {
       description: 'Text direction',
       toolbar: { title: 'Direction', icon: 'transfer', items: ['ltr', 'rtl'], dynamicTitle: true },
@@ -39,6 +49,19 @@ export default definePreview({
     scheme: {
       description: 'Color scheme',
       toolbar: { title: 'Scheme', icon: 'mirror', items: ['light', 'dark'], dynamicTitle: true },
+    },
+    font: {
+      description: 'App typeface the component inherits: the lab font, or a wider or narrower stress font',
+      toolbar: {
+        title: 'Font',
+        icon: 'paragraph',
+        items: [
+          { value: 'default', title: 'Font' },
+          { value: 'wide', title: 'Wide font' },
+          { value: 'narrow', title: 'Narrow font' },
+        ],
+        dynamicTitle: true,
+      },
     },
     motion: {
       description: 'Motion preference (data-tui-motion)',
@@ -58,7 +81,9 @@ export default definePreview({
   // `globals.scheme` keep their own.
   initialGlobals: {
     locale: 'en',
+    audience: 'traveler',
     dir: 'ltr',
+    font: 'default',
     scheme: import.meta.env['VITE_TUI_SCHEME'] === 'dark' ? 'dark' : 'light',
     motion: 'no-preference',
   },
@@ -69,18 +94,27 @@ export default definePreview({
   },
   decorators: [
     (Story, context) => {
-      const { locale, dir, scheme, motion } = context.globals as Record<string, string>;
+      const { locale, audience, dir, scheme, motion, font } = context.globals as Record<string, string>;
       // Components with text take `locale` and `messages` props (no provider). Storybook 11 removed
       // argTypes from the decorator context, so a story opts in by declaring `args: { locale: 'en' }`.
       const messages = (context.parameters['messages'] as Messages | undefined)?.[locale ?? ''];
+      // `audience` opts in with `parameters: { audience: true }`. A story that sets the arg (or a Controls edit) wins; otherwise the toolbar value applies.
+      const withLocale = 'locale' in context.args;
+      const withAudience = Boolean(context.parameters['audience']);
       const args =
-        'locale' in context.args
+        withLocale || withAudience
           ? {
               ...context.args,
-              locale,
-              ...(messages ? { messages: { ...messages, ...(context.args['messages'] as object | undefined) } } : {}),
+              ...(withLocale ? { locale } : {}),
+              ...(withAudience ? { audience: context.args['audience'] ?? audience } : {}),
+              ...(withLocale && messages
+                ? { messages: { ...messages, ...(context.args['messages'] as object | undefined) } }
+                : {}),
             }
           : undefined;
+      // A story sets `parameters.frame` to show the component in the container it has in a real page. No frame: full width.
+      const frame = context.parameters['frame'] as Frame | undefined;
+      const story = args ? <Story args={args} /> : <Story />;
       return (
         <div
           data-tui-root
@@ -91,13 +125,33 @@ export default definePreview({
             colorScheme: scheme,
             background: 'var(--tui-color-surface)',
             color: 'var(--tui-color-text)',
-            fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+            fontFamily: font === 'wide' ? 'var(--lab-font-wide)' : font === 'narrow' ? 'var(--lab-font-narrow)' : 'var(--lab-font)',
             padding: 'var(--tui-space-4)',
-            minHeight: '100vh',
+            // Docs canvases embed the story inline: a viewport-high wrapper would stretch each one.
+            minHeight: context.viewMode === 'docs' ? undefined : '100vh',
             boxSizing: 'border-box',
+            // A framed story is centered on both axes (vertical only shows in the story view, where the wrapper is viewport high).
+            ...(frame && { display: 'flex', alignItems: 'center', justifyContent: 'center' }),
           }}
         >
-          {args ? <Story args={args} /> : <Story />}
+          {frame ? (
+            <div
+              style={{
+                inlineSize: `min(100%, ${frame.width ?? '100%'})`,
+                boxSizing: 'border-box',
+                ...(frame.card && {
+                  padding: frame.flush ? 'var(--tui-space-4) 0' : 'var(--tui-space-5)',
+                  background: 'var(--tui-color-surface-raised)',
+                  border: '1px solid var(--tui-color-border)',
+                  borderRadius: 'var(--tui-radius-lg)',
+                }),
+              }}
+            >
+              {story}
+            </div>
+          ) : (
+            story
+          )}
         </div>
       );
     },

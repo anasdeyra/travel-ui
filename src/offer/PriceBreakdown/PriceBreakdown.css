@@ -1,0 +1,184 @@
+@layer travel-ui {
+  .tui-price-breakdown {
+    /* Every row shares these two insets, so labels and amounts line up. */
+    --tui-pb-gutter: var(--tui-space-4);
+    --tui-pb-end: var(--tui-pb-gutter);
+    display: grid;
+    font-family: var(--tui-font-family);
+    font-size: var(--tui-font-size-md);
+    line-height: var(--tui-line-height-normal);
+    font-variant-numeric: var(--tui-font-numeric);
+    color: var(--tui-color-text);
+    interpolate-size: allow-keywords;
+  }
+  .tui-price-breakdown dl,
+  .tui-price-breakdown p {
+    margin: 0;
+  }
+  .tui-price-breakdown dd {
+    margin: 0;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .tui-pb-row,
+  .tui-pb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--tui-space-4);
+  }
+  .tui-pb-label,
+  .tui-pb-row dt {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .tui-pb-tag {
+    margin-inline-start: var(--tui-space-2);
+    font-size: var(--tui-font-size-xs);
+    color: var(--tui-color-muted);
+  }
+  .tui-pb-lines {
+    display: grid;
+    gap: var(--tui-space-1);
+    padding-inline: var(--tui-pb-gutter) var(--tui-pb-end);
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-sm);
+  }
+  .tui-pb-total {
+    padding-block-start: var(--tui-space-4);
+    border-block-start: 1px solid var(--tui-color-border);
+    font-size: var(--tui-font-size-xl);
+    font-weight: var(--tui-font-weight-bold);
+    letter-spacing: var(--tui-tracking-title);
+  }
+  .tui-pb-group + .tui-pb-total {
+    border-block-start: 0;
+  }
+  .tui-pb-code {
+    display: inline-block;
+    min-inline-size: 3ch;
+    margin-inline-end: var(--tui-space-2);
+    font-weight: var(--tui-font-weight-semibold);
+    letter-spacing: 0.02em;
+    color: var(--tui-color-text);
+  }
+  .tui-pb-country {
+    margin-inline-start: var(--tui-space-2);
+    font-size: var(--tui-font-size-xs);
+    text-decoration: none;
+    color: var(--tui-color-muted);
+  }
+  /* Spacing between blocks is padding, not gap or margin, so a hovered head fills the full width. */
+  .tui-pb-extra {
+    padding-block: var(--tui-space-2);
+  }
+  .tui-pb-excluded {
+    padding-block-start: var(--tui-space-1);
+  }
+  .tui-pb-note {
+    padding-block-start: var(--tui-space-2);
+    padding-inline: var(--tui-pb-gutter);
+    font-size: var(--tui-font-size-sm);
+    font-weight: var(--tui-font-weight-medium);
+    color: var(--tui-color-muted);
+  }
+
+  /* The inline padding gives the hover background room around the row. */
+  .tui-pb-head {
+    padding-inline: var(--tui-pb-gutter) var(--tui-pb-end);
+  }
+  .tui-pb-total .tui-pb-row {
+    padding-inline: var(--tui-pb-gutter) var(--tui-pb-end);
+  }
+  .tui-pb-group .tui-pb-lines {
+    padding-inline-start: calc(var(--tui-pb-gutter) + var(--tui-space-4));
+  }
+
+  /* Traveler view: one row per traveler type, price lines fold under it. */
+  .tui-price-breakdown[data-audience='traveler'] .tui-pb-group {
+    border-block-end: 1px solid var(--tui-color-border);
+  }
+  .tui-price-breakdown[data-audience='traveler'] .tui-pb-head {
+    padding-block: var(--tui-space-2);
+    font-weight: var(--tui-font-weight-medium);
+  }
+  .tui-price-breakdown[data-audience='traveler'] .tui-pb-lines {
+    padding-block-end: var(--tui-space-2);
+  }
+  summary.tui-pb-head {
+    list-style: none;
+    cursor: pointer;
+    min-block-size: var(--tui-target-min);
+    gap: var(--tui-space-2);
+    border-radius: 0;
+    transition: background var(--tui-motion-effects-fast);
+  }
+  summary.tui-pb-head::-webkit-details-marker {
+    display: none;
+  }
+  summary.tui-pb-head:hover {
+    background: var(--tui-color-state-hover);
+  }
+  summary.tui-pb-head:hover .tui-pb-chevron {
+    background: var(--tui-color-text);
+  }
+  summary.tui-pb-head:active {
+    background: var(--tui-color-state-pressed);
+  }
+  summary.tui-pb-head:focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+  summary.tui-pb-head .tui-pb-amount {
+    margin-inline-start: auto;
+  }
+  /* Rounded chevron drawn as a mask, so it takes the text color and stays inside its box. */
+  .tui-pb-chevron {
+    flex: none;
+    align-self: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    background: var(--tui-color-muted);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition:
+      transform var(--tui-motion-spatial-fast),
+      background var(--tui-motion-effects-fast);
+  }
+  details[open] > summary .tui-pb-chevron {
+    transform: rotate(180deg);
+  }
+  /* Per-type folds animate their height with the effects easing: the spatial spring overshoots and the content would shrink back (disclosure.md). */
+  @supports selector(::details-content) {
+    .tui-pb-group::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size var(--tui-motion-effects-default),
+        content-visibility var(--tui-motion-effects-default) allow-discrete;
+    }
+    .tui-pb-group[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  /* Agent view: every Traveler type open by default, tax codes first. */
+  .tui-price-breakdown[data-audience='agent'] {
+    font-size: var(--tui-font-size-sm);
+  }
+  .tui-price-breakdown[data-audience='agent'] .tui-pb-group {
+    border-block-end: 1px solid var(--tui-color-border);
+  }
+  .tui-price-breakdown[data-audience='agent'] .tui-pb-head {
+    min-block-size: 1.75rem;
+    padding-block: var(--tui-space-1);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-price-breakdown[data-audience='agent'] .tui-pb-lines {
+    padding-block-end: var(--tui-space-1);
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-price-breakdown[data-audience='agent'] .tui-pb-total {
+    padding-block-start: var(--tui-space-3);
+    font-size: var(--tui-font-size-lg);
+  }
+}

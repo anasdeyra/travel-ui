@@ -24,17 +24,25 @@ Small files, one topic each.
 
 ## Dev: how to build
 
-- [setup.md](dev/setup.md): folders, import rules, commands.
-- [travel-cases.md](dev/travel-cases.md): cases every component must handle.
-- [stories.md](dev/stories.md): Storybook rules.
-- [fixtures.md](dev/fixtures.md): test data rules.
-- [ci.md](dev/ci.md): what must pass.
-- [component-docs.md](dev/component-docs.md): template for a component's docs.
+Start at [CONTRIBUTING.md](../CONTRIBUTING.md): it is the one ordered path. Each file below is one step's reference.
+
+- [travel-cases.md](dev/travel-cases.md): cases every component must handle (step 1).
+- [repo.md](dev/repo.md): folders and import rules (step 4).
+- [stories.md](dev/stories.md): story rules (step 4).
+- [storybook-lab.md](dev/storybook-lab.md): frame, toolbar, locale and audience opt-in (step 4).
+- [patterns/disclosure.md](dev/patterns/disclosure.md): folds and their motion (step 4, when a component folds).
+- [typography.md](dev/typography.md): fonts, line height, stress fonts (step 4).
+- [fixtures.md](dev/fixtures.md): test data rules (step 5).
+- [checks.md](dev/checks.md): commands and what must pass (step 6).
+- [component-docs.md](dev/component-docs.md): sections of a component's Storybook page (step 7).
+
+Each rule in dev docs says **Checked by** (a command or CI step) or **Convention** (review only).
 
 ## CLI (spec only, not built)
 
 - [commands.md](cli/commands.md): `add`, `diff`, `update`.
 - [install.md](cli/install.md): where files go, config, updates.
+- [component-readme.md](cli/component-readme.md): the README each component gets once the CLI works.
 
 ## Decisions
 

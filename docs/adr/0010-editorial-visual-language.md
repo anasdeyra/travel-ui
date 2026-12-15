@@ -14,11 +14,11 @@ The first look (grey, violet accent, small radii, barely visible springs) felt f
 4. **Neutrals.** Light: text `#1D1D1F`, muted `#636366`, page `#F5F5F7`, surface `#FFFFFF`. Dark: page `#000000`, surface `#1C1C1E`, text `#F5F5F7`, muted `#A1A1A6`.
 5. **Status.** Light: positive `#1F8037`, negative `#D70015`, warning `#B25000`. Dark: `#30D158`, `#FF453A`, `#FF9F0A`.
 6. **Surfaces:** 1px hairline plus a soft wide shadow. Not borderless: invisible on a white host page.
-7. **Type:** components inherit the app font. The docs site uses the system stack. Adds `2xl` (1.5rem), `3xl` (2rem), bold, and tighter tracking for display text.
+7. **Type:** components inherit the app font. The lab and docs site use bundled fonts (Inter, Noto Sans Arabic), not `system-ui`, so Chromatic matches a local run ([typography](../dev/typography.md)). Adds `2xl` (1.5rem), `3xl` (2rem), bold, and tighter tracking for display text.
 8. **Radius:** 8, 12, 18, 24 px. Cards 18, inner tiles 12, buttons and chips pill.
 9. **Density:** airy by default; `[data-tui-density="compact"]` switches spacing tokens only.
 10. **Springs:** spatial damping 0.7 (about 4.6% overshoot), effects 1.0. Press scale 0.97.
-11. **One disclosure may animate height** through `interpolate-size` and `::details-content`. Lists, hover and press stay on transform, opacity and colour.
+11. **One disclosure pattern (native `details`) may animate height** through `interpolate-size` and `::details-content`. Height uses the effects easing, not the spring, because overshoot shrinks the content back ([disclosure rules](../dev/patterns/disclosure.md)). Lists, hover and press stay on transform, opacity and colour.
 12. **Extra motion:** price bump on reprice, hover lift on selectable cards (pointer only), list enter stagger (first 8 items, about 30 ms apart), springy chevrons and checks. All off under reduced motion.
 
 ## Rejected
@@ -35,4 +35,4 @@ The first look (grey, violet accent, small radii, barely visible springs) felt f
 - Every Chromatic baseline changes; built-CSS tests allow the disclosure exception.
 - New tokens (display sizes, tracking, radius `xl`, density). Not breaking yet: nobody has installed the library.
 - Height motion must never be used on list items.
-- Every story must be checked in compact density too.
+- Density is a token switch, not a per-component or per-story concern. One whole-library compact pass runs in Sprint 3 (roadmap). Do not add compact stories or density props.

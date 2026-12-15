@@ -8,9 +8,8 @@ const STATUS: Record<string, string> = {
   'status:accepted': 'Accepted',
   'status:rejected': 'Rejected',
 };
-const LEVEL: Record<string, string> = { Atoms: 'Atom', Molecules: 'Molecule', Organisms: 'Organism' };
 
-/** Level (from the title prefix) and status (from the meta's `status:*` tag) as text: never colour alone. */
+/** Status (from the meta's `status:*` tag) as text: never colour alone. */
 export function StatusBadge({ of }: { of: ModuleExports }) {
   const { preparedMeta } = useOf(of, ['meta']);
   const statuses = (preparedMeta.tags ?? []).filter((tag) => tag in STATUS);
@@ -19,12 +18,10 @@ export function StatusBadge({ of }: { of: ModuleExports }) {
       `StatusBadge: "${preparedMeta.title}" needs exactly one status tag (${Object.keys(STATUS).join(', ')}), found ${statuses.length}.`,
     );
   }
-  const level = LEVEL[preparedMeta.title.split('/')[0] ?? ''];
-  if (!level) throw new Error(`StatusBadge: cannot derive a level from the title "${preparedMeta.title}".`);
   return (
     <Unstyled>
       <span className="tui-docs-badge">
-        {level} · {STATUS[statuses[0]!]}
+        {STATUS[statuses[0]!]}
       </span>
     </Unstyled>
   );

@@ -1,4 +1,5 @@
 export type * from './model';
+export type * from './audience';
 export * from './messages';
 export * from './money';
 export * from './time';
