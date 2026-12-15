@@ -15,7 +15,7 @@ export interface PluralMessage {
 export type Message = string | PluralMessage;
 export type MessageSet = Readonly<Record<string, Message>>;
 
-/** Props every component with built-in text or formatted values accepts (FR-L1, FR-L2). No provider, no context (PRD §6.7, §6.8). */
+/** Props every component with built-in text or formatted values accepts (FR-L1, FR-L2). No provider, no context (docs/product/stack.md). */
 export interface LocaleProps<M extends { readonly [K in keyof M]: Message }> {
   locale?: string | undefined;
   messages?: Partial<M> | undefined;

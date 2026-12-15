@@ -1,26 +1,26 @@
 # 3. Spring motion through CSS tokens, no motion library
 
-- **Status:** Accepted (2026-12-09); spring values and disclosure height motion amended by [ADR 0010](./0010-editorial-visual-language.md)
+**Status:** Accepted (2026-12-09). Spring values and disclosure height changed by [ADR 0010](./0010-editorial-visual-language.md).
 
 ## Context
 
-The default look must feel alive, with spring-based interactions inspired by Material Design 3. The PRD also requires React as the only runtime dependency, small size budgets (min + gzip). ADR 0001 puts all styling in plain CSS with `--tui-*` custom properties.
+The default look should feel alive, with springy motion like Material 3. React must stay the only runtime dependency, within small size budgets.
 
 ## Decision
 
-- Motion is expressed as CSS tokens: `--tui-motion-spatial-*` (position, size, shape; may overshoot) and `--tui-motion-effects-*` (color, opacity; no overshoot). Each token pairs a duration with a `linear()` easing that samples a spring curve.
-- Everything animates only `transform`, `opacity` and colors.
-- `prefers-reduced-motion: reduce` removes spatial motion; effects may remain as short crossfades.
-- Small React hooks are allowed for enter, exit and reordering animations, within the size budgets.
+- Motion is CSS tokens: `--tui-motion-spatial-*` (position, size; may overshoot) and `--tui-motion-effects-*` (colour, opacity; no overshoot). Each pairs a duration with a `linear()` easing that samples a spring.
+- Only `transform`, `opacity` and colour animate.
+- Reduced motion removes spatial motion; effects may stay as short fades.
+- Small React hooks are allowed for enter, exit and reorder animations, within budget.
 
-## Alternatives
+## Rejected
 
-- **JS motion library (for example `motion/react`):** real physics and interruptible springs, but a runtime dependency of tens of kilobytes that breaks the PRD size and dependency goals.
-- **Motion on the docs site only:** lighter components, but consumers would get a static default and re-invent the interactions.
+- **JS motion library (`motion/react`):** real physics, but tens of kB and a runtime dependency.
+- **Motion on the docs site only:** apps would get a static default and rebuild the motion.
 
 ## Consequences
 
-- Zero runtime cost; consumers retune or disable motion by overriding tokens.
-- `linear()` springs are not interruptible with velocity like physics springs. A state change mid-animation restarts from the current value.
-- Browsers without `linear()` fall back to a plain easing.
-- Consumers' overrides depend on the token names, so renaming them later is a breaking change.
+- Zero runtime cost; apps retune or turn off motion through tokens.
+- `linear()` springs restart from the current value when interrupted; no velocity carry-over.
+- Browsers without `linear()` get a plain easing.
+- Renaming tokens later breaks apps' overrides.
