@@ -18,5 +18,5 @@ Two kinds of spring, as in Material 3: **spatial** (position, size; may overshoo
 - **FR-M2** Interactive surfaces have hover, pressed and focus states with spring feedback.
 - **FR-M3** Animate state changes: selection, expand and collapse, price change, availability change, list reorder.
 - **FR-M4** Under `prefers-reduced-motion: reduce`, or `[data-tui-motion="reduce"]` on any ancestor, spatial motion is removed. Effects may stay as short fades.
-- **NFR-M1** Animate only `transform`, `opacity` and colour, so layout never runs. One exception: a single disclosure may animate its height (ADR 0010).
+- **NFR-M1** Animate only `transform`, `opacity` and colour, so layout never runs. One exception: the native `details` disclosure may animate its height (ADR 0010).
 - **NFR-M2** No JavaScript motion library.

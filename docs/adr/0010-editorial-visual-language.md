@@ -18,7 +18,7 @@ The first look (grey, violet accent, small radii, barely visible springs) felt f
 8. **Radius:** 8, 12, 18, 24 px. Cards 18, inner tiles 12, buttons and chips pill.
 9. **Density:** airy by default; `[data-tui-density="compact"]` switches spacing tokens only.
 10. **Springs:** spatial damping 0.7 (about 4.6% overshoot), effects 1.0. Press scale 0.97.
-11. **One disclosure may animate height** through `interpolate-size` and `::details-content`. Lists, hover and press stay on transform, opacity and colour.
+11. **One disclosure pattern (native `details`) may animate height** through `interpolate-size` and `::details-content`. Lists, hover and press stay on transform, opacity and colour.
 12. **Extra motion:** price bump on reprice, hover lift on selectable cards (pointer only), list enter stagger (first 8 items, about 30 ms apart), springy chevrons and checks. All off under reduced motion.
 
 ## Rejected

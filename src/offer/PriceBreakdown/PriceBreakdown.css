@@ -128,7 +128,7 @@
   details[open] > summary .tui-pb-chevron {
     transform: rotate(180deg);
   }
-  /* The one disclosure that animates height (ADR 0010). */
+  /* The one disclosure pattern that animates height (ADR 0010). */
   @supports selector(::details-content) {
     .tui-pb-group::details-content {
       block-size: 0;
@@ -153,6 +153,14 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--tui-space-2);
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size var(--tui-motion-spatial-default),
+        content-visibility var(--tui-motion-spatial-default) allow-discrete;
+    }
+    .tui-pb-fold[open]::details-content {
+      block-size: auto;
     }
   }
   summary.tui-pb-fold-toggle {
