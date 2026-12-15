@@ -1,0 +1,72 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { Install, State, StatusBadge } from '../../../.storybook/blocks';
+import * as Stories from './PriceBreakdown.stories';
+
+<Meta of={Stories} />
+
+# PriceBreakdown
+
+<StatusBadge of={Stories} />
+
+Shows how the provider built a price, exactly as sent.
+
+## Problem
+
+Teams hand-build price breakdowns and get them wrong. They add or round the provider's amounts, merge a city tax into the total, show a discount as positive, or drop the per-Traveler-type split. PriceBreakdown shows the Price breakdown exactly as sent, so no team rebuilds it.
+
+## Hypothesis
+
+Given a `PriceBreakdown` and the offer `total`, PriceBreakdown shows every provider-sent amount exactly as formatted by `formatMoney`, never summed, rounded or converted. It does this in a collapsible traveler view and an agent view that lists every line, for every price and traveler case, with no provider-specific branch and no accessibility violation in light or dark.
+
+**Rejected if** any case needs a provider branch, any shown amount differs from `formatMoney` of the input, folded content is missing from the page, or an accessibility check fails.
+
+**Status:** Accepted (2026-12-15). Every story passes its `play` test and the accessibility check in light and dark. No case needed a provider branch.
+
+**Limits:**
+
+- The size budget measures built JS only. CSS (about 2.1 kB gzipped) is not in the budget.
+- Chromatic baselines are not reviewed here. Approve them in Chromatic before merge.
+- Screen-reader behaviour of the traveler-view disclosure is not tested by hand.
+- Traveler text and touch targets follow ADR 0012's open item: no shared bar yet.
+- No component README yet ([component docs](../../../docs/dev/component-docs.md)).
+
+<Install name="PriceBreakdown" />
+
+## Two audiences
+
+The traveler view folds each Traveler type into one row: the total shows, base fare and taxes open on tap. The agent view lists every line open, with codes first: ADT, CHD, INF, then each tax with its Tax code and country code. The traveler view keeps the label and amount only. The agent view starts open and has one button, Hide breakdown, that folds everything above the total. The Total and Not included in the total stay shown.
+
+<State of={Stories.Traveler} />
+
+<State of={Stories.Agent} />
+
+## States
+
+### Infant and adult mixed
+
+<State of={Stories.WithInfant} />
+
+### Fee and discount
+
+<State of={Stories.FeeAndDiscount} />
+
+### Not included in the total
+
+<State of={Stories.NotIncludedInTotal} />
+
+### Zero-decimal currency
+
+<State of={Stories.ZeroDecimalCurrency} />
+
+### Long provider text
+
+<State of={Stories.LongLabel} />
+
+### Total only
+
+<State of={Stories.TotalOnly} />
+
+### Right to left
+
+<State of={Stories.RTL} />

@@ -5,5 +5,16 @@
     "import": "{ formatPlural, formatMessage, mergeMessages }",
     "limit": "1 kB",
     "gzip": true
+  },
+  {
+    "name": "PriceBreakdown (built JS, with core; CSS not measured, see conclusion)",
+    "path": "dist/index.js",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "3 kB",
+    "gzip": true
   }
 ]

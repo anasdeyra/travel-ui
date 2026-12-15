@@ -4,7 +4,7 @@
 |------|-------|
 | Frontend engineer (OTA, TMC, airline) | Install in minutes, own the code, no config, no style clashes. |
 | Designer | A documented state for every travel case; tokens to override. |
-| Travel agent | Codes, industry terms, dense detailed screens (agent view). |
+| Travel agent | Codes, industry terms, more information per screen (agent view). |
 | Traveler | Correct times, prices and availability; readable in their language; plain words at any age (traveler view). |
 
 ## Success metrics

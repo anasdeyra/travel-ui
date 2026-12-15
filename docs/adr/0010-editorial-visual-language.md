@@ -35,4 +35,4 @@ The first look (grey, violet accent, small radii, barely visible springs) felt f
 - Every Chromatic baseline changes; built-CSS tests allow the disclosure exception.
 - New tokens (display sizes, tracking, radius `xl`, density). Not breaking yet: nobody has installed the library.
 - Height motion must never be used on list items.
-- Every story must be checked in compact density too.
+- Density is a token switch, not a per-component or per-story concern. One whole-library compact pass runs in Sprint 3 (roadmap). Do not add compact stories or density props.

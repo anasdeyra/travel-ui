@@ -1,4 +1,4 @@
 import './styles/tokens.css';
 
-// No components yet. The catalogue is being re-planned (see docs/product/roadmap.md).
-export {};
+export { PriceBreakdown } from './offer/PriceBreakdown/PriceBreakdown';
+export type { PriceBreakdownProps, PriceBreakdownMessages } from './offer/PriceBreakdown/PriceBreakdown';

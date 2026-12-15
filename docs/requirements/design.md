@@ -8,7 +8,7 @@ Default look: clean and editorial ([ADR 0010](../adr/0010-editorial-visual-langu
 - **NFR-V2** Tokens resolve light and dark through `light-dark()` and `color-scheme`. Apps switch by setting `color-scheme` on any ancestor.
 - **NFR-V3** Token groups: colour (surface, text, muted, border, accent, positive, negative, warning), spacing, radius, elevation, type, focus ring, motion.
 - **NFR-V4** Still usable when an app overrides only the accent colour.
-- **NFR-V5** Airy spacing by default. `[data-tui-density="compact"]` on any ancestor switches to compact spacing.
+- **NFR-V5** Airy spacing by default. `[data-tui-density="compact"]` on any ancestor switches to compact spacing. Tokens only: no component or story is built or tested per density (one library-wide pass, Sprint 3).
 
 ## Motion
 

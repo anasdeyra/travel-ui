@@ -127,6 +127,10 @@ export interface PriceLine {
   readonly amount: Money;
   /** Provider text ("Airport tax", "VAT"), shown as sent and never translated. Absent: the label comes from messages, by kind. */
   readonly label?: string;
+  /** Technical code of the line, such as the IATA tax code "YQ" or "GB". Agent view only. */
+  readonly code?: string;
+  /** ISO 3166-1 alpha-2 country the line belongs to, such as the country that charges a tax. Agent view only. */
+  readonly countryCode?: string;
   /** Not part of Offer.price, e.g. a city tax paid at the hotel. It may be in another currency. Never added to anything. */
   readonly excludedFromTotal?: boolean;
 }

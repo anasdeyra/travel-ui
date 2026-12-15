@@ -1,0 +1,188 @@
+@layer travel-ui {
+  .tui-price-breakdown {
+    display: grid;
+    gap: var(--tui-space-3);
+    font-family: var(--tui-font-family);
+    font-size: var(--tui-font-size-md);
+    line-height: var(--tui-line-height-normal);
+    font-variant-numeric: var(--tui-font-numeric);
+    color: var(--tui-color-text);
+    interpolate-size: allow-keywords;
+  }
+  .tui-price-breakdown dl,
+  .tui-price-breakdown p {
+    margin: 0;
+  }
+  .tui-price-breakdown dd {
+    margin: 0;
+    text-align: end;
+    white-space: nowrap;
+  }
+  .tui-pb-row,
+  .tui-pb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--tui-space-4);
+  }
+  .tui-pb-label,
+  .tui-pb-row dt {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .tui-pb-tag {
+    margin-inline-start: var(--tui-space-2);
+    font-size: var(--tui-font-size-xs);
+    color: var(--tui-color-muted);
+  }
+  .tui-pb-lines {
+    display: grid;
+    gap: var(--tui-space-2);
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-sm);
+  }
+  .tui-pb-total {
+    padding-block-start: var(--tui-space-3);
+    border-block-start: 1px solid var(--tui-color-border);
+    font-size: var(--tui-font-size-xl);
+    font-weight: var(--tui-font-weight-bold);
+    letter-spacing: var(--tui-tracking-title);
+  }
+  .tui-pb-code {
+    display: inline-block;
+    min-inline-size: 3ch;
+    margin-inline-end: var(--tui-space-2);
+    font-weight: var(--tui-font-weight-semibold);
+    letter-spacing: 0.02em;
+    color: var(--tui-color-text);
+  }
+  .tui-pb-country {
+    margin-inline-start: var(--tui-space-2);
+    font-size: var(--tui-font-size-xs);
+    text-decoration: none;
+    color: var(--tui-color-muted);
+  }
+  .tui-pb-note {
+    font-size: var(--tui-font-size-sm);
+    font-weight: var(--tui-font-weight-medium);
+    color: var(--tui-color-muted);
+  }
+
+  /* Traveler view: one row per traveler type, price lines fold under it. */
+  .tui-price-breakdown[data-audience='traveler'] .tui-pb-group {
+    border-block-end: 1px solid var(--tui-color-border);
+  }
+  .tui-price-breakdown[data-audience='traveler'] .tui-pb-head {
+    padding-block: var(--tui-space-3);
+    font-weight: var(--tui-font-weight-medium);
+  }
+  .tui-price-breakdown[data-audience='traveler'] .tui-pb-lines {
+    padding-block-end: var(--tui-space-3);
+    padding-inline-start: var(--tui-space-4);
+  }
+  summary.tui-pb-head,
+  summary.tui-pb-fold-toggle {
+    list-style: none;
+    cursor: pointer;
+    min-block-size: var(--tui-target-min);
+    border-radius: var(--tui-radius-sm);
+  }
+  summary.tui-pb-head::-webkit-details-marker,
+  summary.tui-pb-fold-toggle::-webkit-details-marker {
+    display: none;
+  }
+  summary.tui-pb-head:hover,
+  summary.tui-pb-fold-toggle:hover {
+    background: var(--tui-color-state-hover);
+  }
+  summary.tui-pb-head:active,
+  summary.tui-pb-fold-toggle:active {
+    background: var(--tui-color-state-pressed);
+  }
+  summary.tui-pb-head:focus-visible,
+  summary.tui-pb-fold-toggle:focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+  summary.tui-pb-head .tui-pb-amount {
+    margin-inline-start: auto;
+  }
+  .tui-pb-chevron {
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    margin-inline-start: var(--tui-space-2);
+    border-inline-end: 2px solid var(--tui-color-muted);
+    border-block-end: 2px solid var(--tui-color-muted);
+    transform: translateY(-0.15rem) rotate(45deg);
+    transition: transform var(--tui-motion-spatial-fast);
+    align-self: center;
+  }
+  details[open] > summary .tui-pb-chevron {
+    transform: translateY(0.1rem) rotate(-135deg);
+  }
+  /* The one disclosure that animates height (ADR 0010). */
+  @supports selector(::details-content) {
+    .tui-pb-group::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size var(--tui-motion-spatial-default),
+        content-visibility var(--tui-motion-spatial-default) allow-discrete;
+    }
+    .tui-pb-group[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  /* Agent view: every line listed, open by default; one toggle folds them all. */
+  .tui-pb-fold {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-2);
+  }
+  @supports selector(::details-content) {
+    .tui-pb-fold::details-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--tui-space-2);
+    }
+  }
+  summary.tui-pb-fold-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-inline-end: var(--tui-space-1); /* the rotated chevron sticks out of its box */
+    min-block-size: var(--tui-target-min);
+    font-size: var(--tui-font-size-xs);
+    color: var(--tui-color-muted);
+  }
+  .tui-pb-fold:not([open]) .tui-pb-fold-hide,
+  .tui-pb-fold[open] .tui-pb-fold-show {
+    display: none;
+  }
+  .tui-pb-fold:not([open]) > summary .tui-pb-chevron {
+    transform: translateY(-0.15rem) rotate(45deg);
+  }
+  .tui-price-breakdown[data-audience='agent'] {
+    gap: var(--tui-space-2);
+    font-size: var(--tui-font-size-sm);
+  }
+  .tui-price-breakdown[data-audience='agent'] .tui-pb-group {
+    display: grid;
+    gap: var(--tui-space-1);
+    padding-block-start: var(--tui-space-2);
+    border-block-start: 1px solid var(--tui-color-border);
+  }
+  .tui-price-breakdown[data-audience='agent'] .tui-pb-head {
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-price-breakdown[data-audience='agent'] .tui-pb-lines {
+    gap: var(--tui-space-1);
+    padding-inline-start: var(--tui-space-4);
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-price-breakdown[data-audience='agent'] .tui-pb-total {
+    padding-block-start: var(--tui-space-2);
+    font-size: var(--tui-font-size-lg);
+  }
+}

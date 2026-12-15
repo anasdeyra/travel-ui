@@ -7,6 +7,9 @@ import { findSpokenNameProblems } from './spokenNames';
 
 type Messages = Partial<Record<string, Record<string, unknown>>>;
 
+/** Where the component lives in a real page. `width` is the container width; `card` draws the surface it sits on. */
+type Frame = { width?: string; card?: boolean };
+
 export default definePreview({
   addons: [addonA11y(), addonDocs()],
   tags: ['autodocs'],
@@ -31,6 +34,10 @@ export default definePreview({
         items: ['en', 'fr', 'de', 'ar', 'ja'],
         dynamicTitle: true,
       },
+    },
+    audience: {
+      description: 'Audience passed to components that accept `audience` (ADR 0012)',
+      toolbar: { title: 'Audience', icon: 'user', items: ['traveler', 'agent'], dynamicTitle: true },
     },
     dir: {
       description: 'Text direction',
@@ -58,6 +65,7 @@ export default definePreview({
   // `globals.scheme` keep their own.
   initialGlobals: {
     locale: 'en',
+    audience: 'traveler',
     dir: 'ltr',
     scheme: import.meta.env['VITE_TUI_SCHEME'] === 'dark' ? 'dark' : 'light',
     motion: 'no-preference',
@@ -69,18 +77,27 @@ export default definePreview({
   },
   decorators: [
     (Story, context) => {
-      const { locale, dir, scheme, motion } = context.globals as Record<string, string>;
+      const { locale, audience, dir, scheme, motion } = context.globals as Record<string, string>;
       // Components with text take `locale` and `messages` props (no provider). Storybook 11 removed
       // argTypes from the decorator context, so a story opts in by declaring `args: { locale: 'en' }`.
       const messages = (context.parameters['messages'] as Messages | undefined)?.[locale ?? ''];
+      // Same opt-in for `audience`: a story declares `args: { audience: 'traveler' }` and pins it with `globals`.
+      const withLocale = 'locale' in context.args;
+      const withAudience = 'audience' in context.args;
       const args =
-        'locale' in context.args
+        withLocale || withAudience
           ? {
               ...context.args,
-              locale,
-              ...(messages ? { messages: { ...messages, ...(context.args['messages'] as object | undefined) } } : {}),
+              ...(withLocale ? { locale } : {}),
+              ...(withAudience ? { audience } : {}),
+              ...(withLocale && messages
+                ? { messages: { ...messages, ...(context.args['messages'] as object | undefined) } }
+                : {}),
             }
           : undefined;
+      // A story sets `parameters.frame` to show the component in the container it has in a real page. No frame: full width.
+      const frame = context.parameters['frame'] as Frame | undefined;
+      const story = args ? <Story args={args} /> : <Story />;
       return (
         <div
           data-tui-root
@@ -93,11 +110,31 @@ export default definePreview({
             color: 'var(--tui-color-text)',
             fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
             padding: 'var(--tui-space-4)',
-            minHeight: '100vh',
+            // Docs canvases embed the story inline: a viewport-high wrapper would stretch each one.
+            minHeight: context.viewMode === 'docs' ? undefined : '100vh',
             boxSizing: 'border-box',
+            // A framed story is centered on both axes (vertical only shows in the story view, where the wrapper is viewport high).
+            ...(frame && { display: 'flex', alignItems: 'center', justifyContent: 'center' }),
           }}
         >
-          {args ? <Story args={args} /> : <Story />}
+          {frame ? (
+            <div
+              style={{
+                inlineSize: `min(100%, ${frame.width ?? '100%'})`,
+                boxSizing: 'border-box',
+                ...(frame.card && {
+                  padding: 'var(--tui-space-5)',
+                  background: 'var(--tui-color-surface-raised)',
+                  border: '1px solid var(--tui-color-border)',
+                  borderRadius: 'var(--tui-radius-lg)',
+                }),
+              }}
+            >
+              {story}
+            </div>
+          ) : (
+            story
+          )}
         </div>
       );
     },

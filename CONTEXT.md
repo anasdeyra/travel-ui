@@ -22,6 +22,7 @@ One meaning per term. Use these words in code, docs and stories.
 | **Availability** | Can it be booked now: available, limited (a known number left), on request, or sold out. |
 | **Price breakdown** | How the provider built the price: per Traveler type and per Price line. Shown as sent, never recalculated. |
 | **Price line** | One amount in a Price breakdown: base fare, taxes, fees or discount. A discount is negative. |
+| **Tax code** | The provider's short code for one tax on a Price line ("YQ", "GB"). Shown in the Agent view, never in the Traveler view. |
 | **Not included in the total** | A charge outside the price, such as a city tax paid at the hotel. Shown apart, never added. |
 
 ## Time
@@ -70,8 +71,8 @@ One meaning per term. Use these words in code, docs and stories.
 | Term | Meaning |
 |------|---------|
 | **Audience** | Who sees the component: agent or traveler. Changes wording and technical fields, never values. Traveler by default. |
-| **Agent view** | For travel staff: codes first, industry terms, every technical field. |
+| **Agent view** | For travel staff: codes first, industry terms, every technical field. Holds more information than the Traveler view; the layout is built for that. Not tighter spacing: that is Density. |
 | **Traveler view** | For anyone: names before codes, plain words, one next step. May drop technical-only fields, never price, bags, rules, timing or risk. |
-| **Density** | Spacing only: airy by default, or compact. Never hides data. Separate from Audience. |
+| **Density** | Spacing only: airy by default, or compact. Never hides data. Separate from Audience: an Audience never implies a Density, and no component or story is built per Density. |
 | **Carrier logo** | An airline's mark, owned by the airline. |
 | **Dark variant** | A logo version drawn for dark backgrounds. |
