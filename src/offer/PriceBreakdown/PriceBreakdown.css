@@ -134,7 +134,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--tui-space-2);
   }
-  /* The one disclosure that animates height (ADR 0010): the agent fold. The traveler per-type folds open without motion. */
+  /* The one disclosure that animates height (ADR 0010): the agent fold. It uses the effects easing: the spatial spring overshoots and the content would shrink back. The traveler per-type folds open without motion. */
   @supports selector(::details-content) {
     .tui-pb-fold::details-content {
       display: grid;
@@ -143,8 +143,8 @@
       block-size: 0;
       overflow: hidden;
       transition:
-        block-size var(--tui-motion-spatial-default),
-        content-visibility var(--tui-motion-spatial-default) allow-discrete;
+        block-size var(--tui-motion-effects-default),
+        content-visibility var(--tui-motion-effects-default) allow-discrete;
     }
     .tui-pb-fold[open]::details-content {
       block-size: auto;
