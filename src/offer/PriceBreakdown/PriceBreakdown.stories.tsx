@@ -24,6 +24,20 @@ export const Traveler = meta.story({
     const summary = canvas.getByText('2 adults').closest('summary')!;
     await expect(canvas.getByText('€824.00')).toBeVisible();
     await expect(canvas.getAllByText('Base fare')[0]).not.toBeVisible();
+  },
+});
+
+export const TravelerInteraction = meta.story({
+  tags: ['!dev', '!autodocs'],
+  args: { audience: 'traveler' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expectEveryAmountShown(canvasElement, standard);
+    await expect(canvasElement.textContent).not.toContain('YQ');
+    // Folded: the per-type total shows, the lines wait until opened.
+    const summary = canvas.getByText('2 adults').closest('summary')!;
+    await expect(canvas.getByText('€824.00')).toBeVisible();
+    await expect(canvas.getAllByText('Base fare')[0]).not.toBeVisible();
     await userEvent.click(summary);
     await expect(canvas.getAllByText('Base fare')[0]).toBeVisible();
     // Taxes fold into one row, added from the sent lines (45.00 + 12.40 + 14.60). Hovering (or focusing) the "i" button shows each tax as sent.
@@ -48,6 +62,26 @@ export const Traveler = meta.story({
 });
 
 export const Agent = meta.story({
+  args: { audience: 'agent' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expectEveryAmountShown(canvasElement, standard);
+    await expect(canvas.getByText('ADT × 2')).toBeVisible();
+    // Codes first: tax code and country code show next to each tax (the traveler view hides them).
+    await expect(canvas.getAllByText('YQ')[0]).toBeVisible();
+    await expect(canvas.getAllByTitle('France')[0]).toBeVisible();
+    // Open: every line is visible without interaction.
+    await expect(canvas.getAllByText('Base fare')[0]).toBeVisible();
+    // Every tax is its own line as sent: no Taxes row and no info button.
+    await expect(canvas.queryByRole('button', { name: 'Tax details' })).toBeNull();
+    await expect(canvas.getAllByText('Carrier surcharge')[0]).toBeVisible();
+    // One fold per Traveler type, all open. Folding one leaves the other and the total.
+    await expect(canvasElement.querySelectorAll('details[open]')).toHaveLength(2);
+  },
+});
+
+export const AgentInteraction = meta.story({
+  tags: ['!dev', '!autodocs'],
   args: { audience: 'agent' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -106,6 +140,16 @@ export const MixedCurrencyTaxes = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expectEveryAmountShown(canvasElement, mixedCurrencyTaxes);
+    await expect(canvas.queryByRole('button', { name: 'Tax details' })).toBeNull();
+  },
+});
+
+export const MixedCurrencyTaxesOpen = meta.story({
+  tags: ['!dev', '!autodocs'],
+  args: { breakdown: mixedCurrencyTaxes.breakdown, total: mixedCurrencyTaxes.total },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expectEveryAmountShown(canvasElement, mixedCurrencyTaxes);
     await userEvent.click(canvas.getByText('1 adult').closest('summary')!);
     // Euro and dollars cannot be added: each tax shows as sent, with no Taxes row.
     await expect(canvas.getByText('Departure tax')).toBeVisible();
@@ -134,6 +178,17 @@ export const LongLabel = meta.story({
 /** Most content: every field filled, longest text. Agent view, so nothing is folded. */
 export const MaxContent = meta.story({
   args: { breakdown: maxContent.breakdown, total: maxContent.total },
+  globals: { audience: 'agent' },
+  play: async ({ canvasElement }) => {
+    await expectEveryAmountShown(canvasElement, maxContent);
+    await expectNoOverflow(canvasElement);
+  },
+});
+
+/** Most content at phone width. */
+export const Mobile = meta.story({
+  args: { breakdown: maxContent.breakdown, total: maxContent.total },
+  parameters: { frame: { width: '20rem' } },
   globals: { audience: 'agent' },
   play: async ({ canvasElement }) => {
     await expectEveryAmountShown(canvasElement, maxContent);

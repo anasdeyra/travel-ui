@@ -29,7 +29,24 @@ const expectSummary = async (canvasElement: HTMLElement) => {
   await expect(fare.offsetHeight).toBeLessThan(parseFloat(getComputedStyle(fare).lineHeight) * 2.5);
 };
 
+/** The fold starts closed, so the overflow checks open it first. */
+const expectNoOverflowOpen = async (canvasElement: HTMLElement) => {
+  await userEvent.click(within(canvasElement).getByRole('button', { name: 'Flight details' }));
+  // Let the fold finish growing: axe misreads the colours of half-clipped text.
+  await Promise.all(canvasElement.getAnimations({ subtree: true }).map((a) => a.finished));
+  await expectNoOverflow(canvasElement);
+};
+
 export const Traveler = meta.story({
+  args: { audience: 'traveler', offer: risky },
+  play: async ({ canvasElement }) => {
+    await expectSummary(canvasElement);
+    await expect(canvasElement.querySelector<HTMLDetailsElement>('.tui-fo-details')!.open).toBe(false);
+  },
+});
+
+export const TravelerInteraction = meta.story({
+  tags: ['!dev', '!autodocs'],
   args: { audience: 'traveler', offer: risky },
   play: async ({ canvasElement, args }) => {
     await expectSummary(canvasElement);
@@ -71,7 +88,7 @@ export const Agent = meta.story({
   args: { audience: 'agent', offer: risky },
   play: async ({ canvasElement }) => {
     await expectSummary(canvasElement);
-    await expect(canvasElement.querySelector<HTMLDetailsElement>('.tui-fo-details')!.open).toBe(true);
+    await expect(canvasElement.querySelector<HTMLDetailsElement>('.tui-fo-details')!.open).toBe(false);
     await expect(canvasElement.textContent).toContain('UA 0032, UA 7975');
   },
 });
@@ -120,12 +137,27 @@ export const MaxContent = meta.story({
   play: async ({ canvasElement }) => expectNoOverflow(canvasElement),
 });
 
+export const MaxContentOpen = meta.story({
+  tags: ['!dev', '!autodocs'],
+  args: { offer: maxContent },
+  globals: { audience: 'agent' },
+  play: async ({ canvasElement }) => expectNoOverflowOpen(canvasElement),
+});
+
 /** Most content at phone width. */
-export const Phone = meta.story({
+export const Mobile = meta.story({
   args: { offer: maxContent },
   parameters: { frame: { width: '20rem' } },
   globals: { audience: 'agent' },
   play: async ({ canvasElement }) => expectNoOverflow(canvasElement),
+});
+
+export const MobileOpen = meta.story({
+  tags: ['!dev', '!autodocs'],
+  args: { offer: maxContent },
+  parameters: { frame: { width: '20rem' } },
+  globals: { audience: 'agent' },
+  play: async ({ canvasElement }) => expectNoOverflowOpen(canvasElement),
 });
 
 /** Least content: nothing about bags, cabin or rules was sent, so nothing is claimed. */

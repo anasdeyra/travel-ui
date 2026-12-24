@@ -63,8 +63,15 @@ export const OvernightConnection = meta.story({
   },
 });
 
-/** Most content, narrow frame. */
+/** Most content. */
 export const MaxContent = meta.story({
+  args: { leg: maxContent },
+  globals: { audience: 'agent' },
+  play: async ({ canvasElement }) => expectNoOverflow(canvasElement),
+});
+
+/** Most content at phone width. */
+export const Mobile = meta.story({
   args: { leg: maxContent },
   parameters: { frame: { width: '20rem' } },
   globals: { audience: 'agent' },

@@ -45,7 +45,7 @@ Without opening anything, a traveler sees each Leg and, beside the total price, 
 
 ## Two audiences
 
-The traveler view starts with the fold closed and names carriers. The agent view starts open and shows flight numbers and codes. The traveler view drops those. Price, bags, rules and risks show in both.
+The fold starts closed in both views, so a results list stays short. The traveler view names carriers. The agent view shows flight numbers and codes, which the traveler view drops. Price, bags, rules and risks show in both.
 
 <div className="tui-docs-pair">
   <div>
@@ -69,6 +69,8 @@ The traveler view starts with the fold closed and names carriers. The agent view
 **Amenities get one summary.** Their tip gives the lowest value for the whole Offer, tags the rows that differ and lists no flight: each flight's values are in the fold. Bags keep the flight list, because one flight without a checked bag changes what is paid at the airport.
 
 **The tip is a list, not a sentence.** A small title, then one row per value with the icon of the card. A "no" is muted and struck. Flights with the same values share one route heading, so only real differences take space. Rejected: a comparison table, which gets tight from three flights and needs a short label per value in every language.
+
+**Each date sits with its time.** Departure and arrival each show their own date under the time, and the `+1` marker stays for a quick scan. The Carrier and "Operated by" share one line and wrap when it is full. Rejected: the departure date beside the Carrier, which parts it from the time it dates.
 
 **Fare rules keep their words.** They are money facts, so a shape only repeats them. The brand name and rules run inline and wrap into one or two rows.
 

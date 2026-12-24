@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type HTMLAttributes, type ReactNode } from 'react';
+import { Fragment, useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import {
   DEFAULT_LOCALE,
   dayOffset,
@@ -154,9 +154,8 @@ export function FlightOfferCard({
   const agent = audience === 'agent';
   const priceId = useId();
   const foldId = useId();
-  // Open in the agent view. The fold reports back, so find-in-page keeps the button right.
-  const [open, setOpen] = useState(agent);
-  useEffect(() => setOpen(agent), [agent]);
+  // Closed in both views (ADR 0012). The fold reports back, so find-in-page keeps the button right.
+  const [open, setOpen] = useState(false);
   const money = (value: Money) => formatMoney(value, locale) ?? `${value.amount} ${value.currency}`;
   const state = offerState(offer, now);
   const moved = state === 'repriced' ? repriceDirection(offer) : undefined;
@@ -221,6 +220,22 @@ export function FlightOfferCard({
   const time = (value: Segment['departure']['time']) => formatPlaceLocalTime(value, 'time', locale) ?? value.dateTime;
   const number = (s: Segment) => formatFlightNumber(s.marketingCarrier.iataCode, s.marketingFlightNumber);
 
+  // The airport and the date of one end, under its time.
+  const place = ({ location, time: at }: Segment['departure']) => {
+    const date = formatPlaceLocalTime(at, 'date', locale);
+    return (
+      <span className="tui-fo-muted">
+        {location.iataCode}
+        {date ? (
+          <>
+            <span className="tui-fo-sep"> · </span>
+            <span className="tui-fo-date">{date}</span>
+          </>
+        ) : null}
+      </span>
+    );
+  };
+
   const summary = (leg: Leg) => {
     const [first, last] = ends(leg);
     const offset = dayOffset(first.departure.time, last.arrival.time);
@@ -238,6 +253,7 @@ export function FlightOfferCard({
       ),
     );
     const code = first.marketingCarrier.iataCode;
+    const flownBy = [carriers.join(', '), ...operators.map((carrier) => formatMessage(m.operatedBy, { carrier }, locale))];
     return (
       <li className="tui-fo-leg" key={leg.id}>
         <span className="tui-fo-logo" aria-hidden="true">
@@ -248,7 +264,7 @@ export function FlightOfferCard({
         <div className="tui-fo-journey">
           <p>
             <span className="tui-fo-time">{time(first.departure.time)}</span>
-            <span className="tui-fo-muted">{first.departure.location.iataCode}</span>
+            {place(first.departure)}
           </p>
           <div className="tui-fo-path">
             {minutes === undefined ? null : <p className="tui-fo-muted">{formatDuration(minutes, locale)}</p>}
@@ -264,19 +280,20 @@ export function FlightOfferCard({
               {time(last.arrival.time)}
               {offset ? <sup>{formatDayOffset(offset, locale)}</sup> : null}
             </span>
-            <span className="tui-fo-muted">{last.arrival.location.iataCode}</span>
+            {place(last.arrival)}
           </p>
         </div>
-        <div className="tui-fo-meta">
-          <p className="tui-fo-muted">
-            {formatPlaceLocalTime(first.departure.time, 'date', locale)} · {carriers.join(', ')}
-          </p>
-          {operators.map((carrier) => (
-            <p className="tui-fo-muted" key={carrier}>
-              {formatMessage(m.operatedBy, { carrier }, locale)}
-            </p>
+        {/* One line while it fits. The dot stays with the part before it, so no line starts with one. */}
+        <p className="tui-fo-meta tui-fo-muted">
+          {flownBy.map((part, i) => (
+            <Fragment key={part}>
+              <span>
+                {part}
+                {i < flownBy.length - 1 ? ' ·' : null}
+              </span>{' '}
+            </Fragment>
           ))}
-        </div>
+        </p>
       </li>
     );
   };

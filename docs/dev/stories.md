@@ -4,8 +4,10 @@ Storybook is the lab. A story proves one case. How the lab frames and drives a s
 
 - **One story, one data case.** Name it after the case: `Default`, `Expired`, `MixedCurrency`, `SoldOut`, `LongLocationName`, `Loading`, `Error`, `Empty`. **Convention.**
 - **Two content bounds, always.** Every component has `MaxContent` (every field filled, longest text) and `MinContent` (only the required fields). They are the two ends every other case sits between. **Convention.**
+- **One phone size, always.** Every component has `Mobile`: the `MaxContent` data in a `20rem` frame. `MaxContent` keeps the component's normal frame. So `MinContent`, `MaxContent` and `Mobile` are required. **Convention.**
 - **Vary through args and controls.** No hard-coded values in render functions. **Convention.**
 - **Interactive stories have a `play` function** for the main interaction. **Convention.** Every story with a `play` function runs in `npm test`.
+- **A story you can see never clicks or hovers.** `play` runs on load, so folds would flash open. Put interactions in a second story tagged `['!dev', '!autodocs']`, for example `TravelerInteraction`: hidden in Storybook, still tested. **Convention.**
 - **No font, language or direction stories in a component.** They live once, in Storybook under Foundations, "Fonts, languages and directions" ([typography](typography.md)). **Convention.**
 - **Edge-case stories pin the toolbar** (locale, direction, audience, scheme) with `globals`.
 - **Text and formatted values** take `LocaleProps<M>` from `@travel-ui/core` (`locale`, default `'en'`, and `messages`) and use `formatPlural` for counts. No locale provider or context. **Convention.**

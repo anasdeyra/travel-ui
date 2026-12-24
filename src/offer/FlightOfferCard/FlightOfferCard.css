@@ -54,11 +54,7 @@
   }
   .tui-fo-legs {
     display: grid;
-    gap: var(--tui-space-4);
-  }
-  .tui-fo-legs > li + li {
-    padding-block-start: var(--tui-space-4);
-    border-block-start: 1px solid var(--tui-color-border);
+    gap: var(--tui-space-6);
   }
   .tui-fo-leg {
     display: grid;
@@ -68,14 +64,16 @@
   }
   .tui-fo-meta {
     grid-column: 2;
-    display: grid;
-    justify-items: start;
-    gap: var(--tui-space-2);
+  }
+  /* A part moves to the next line whole. */
+  .tui-fo-meta > span {
+    display: inline-block;
   }
   /* Departure, a line with one dot per Stop, arrival. */
   .tui-fo-journey {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    /* The path keeps room for its duration, so a date wraps under its airport first. */
+    grid-template-columns: auto minmax(3rem, 1fr) auto;
     align-items: center;
     column-gap: var(--tui-space-3);
   }
@@ -91,6 +89,9 @@
     justify-items: center;
     min-inline-size: 0;
     text-align: center;
+  }
+  .tui-fo-path > p:first-child {
+    white-space: nowrap;
   }
   .tui-fo-line {
     position: relative;
@@ -138,6 +139,10 @@
     object-fit: contain;
     background-color: #fff;
   }
+  .tui-fo-date {
+    display: inline-block;
+    white-space: nowrap;
+  }
   .tui-fo-time {
     font-size: var(--tui-font-size-md);
     font-weight: var(--tui-font-weight-semibold);
@@ -146,7 +151,7 @@
     margin-inline-start: 0.125rem;
     font-size: var(--tui-font-size-xs);
     line-height: 0;
-    color: var(--tui-color-muted);
+    color: var(--tui-color-warning);
   }
   .tui-fo-summary {
     margin-block-start: var(--tui-space-2);
@@ -314,6 +319,15 @@
     }
     .tui-fo-details[open]::details-content {
       block-size: auto;
+    }
+  }
+  /* Phone: the date takes its own line under the airport, without the dot. */
+  @container (max-width: 25rem) {
+    .tui-fo-sep {
+      display: none;
+    }
+    .tui-fo-date {
+      display: block;
     }
   }
   /* Wide: price beside the Legs, one line per Leg. */
