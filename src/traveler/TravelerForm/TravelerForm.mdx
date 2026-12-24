@@ -1,0 +1,121 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import * as Stories from './TravelerForm.stories';
+
+<Meta of={Stories} />
+
+# TravelerForm
+
+<StatusBadge of={Stories} />
+
+The details of every Traveler of an Offer and the Booking contact, typed by hand or filled from Saved travelers.
+
+## Problem
+
+A family of four means about thirty required fields, copied from passports, where one wrong letter or year can stop someone at the gate. Most booking forms check late, hide which fields are optional, and leave the pairing of infants and adults unclear. See [FR-C10](../../../docs/requirements/catalogue.md).
+
+## Hypothesis
+
+One form fits a guest, a signed-in traveler and an agent. Each Traveler shows four fields at first: first name, last name, gender and date of birth. A required passport has its own section, which opens once those four are filled, and everything else is one tap away. Dates, names, phone and document numbers are accepted as people write them and tidied by the form. A complete Saved traveler takes two taps: ask for the search, pick. The Lap infant pairing shows on the infant's row and changes from either person. No provider-specific branch.
+
+**Rejected if** a required field stays closed after "Next" asks for it, a common way to write a date or phone number is refused, an adult can hold two infants, a change to someone else happens without being said, a value is changed in a way the person cannot see, or an accessibility check fails.
+
+**Status:** Accepted (2026-12-24). Every story passes its `play` test and the accessibility check in light and dark.
+
+**Limits:**
+
+- No usability test with people. "Intuitive" rests on published research and on the choices below, not on measured completion time.
+- Not tried with a screen reader by hand, nor with the keyboard of a real phone.
+- The number of digits is checked only for countries whose mobile length is known and fixed. Other numbers are grouped as typed.
+- Passport numbers are only checked for being too short. No country's exact format is known to the form.
+- Less than six months left on a passport is a warning, not an error: entry rules differ and are not in the data.
+- A person with a single name has no field for it: both names are required, because providers ask for both.
+- One passport and one other Travel document per Traveler. A Saved traveler with more keeps them only in the app.
+- Nothing is stored while typing. An app that wants a draft to survive a reload must do it.
+- The `fr`, `de`, `ar` and `ja` reference messages are machine-written. A native speaker has not checked them.
+- The size budget measures built JS only, not CSS.
+
+<Install name="TravelerForm" />
+
+## Two audiences
+
+A traveler gets one person at a time, with guidance under the fields. An agent gets every row closed, opens as many as needed, and gets four fields a line, codes first, a client search and little guidance. Both have the same fields and the same checks. The traveler view keeps the issuing country behind a tap, because its default is right for most people and is written on screen.
+
+<div className="tui-docs-pair">
+  <div>
+    <State of={Stories.Traveler} />
+  </div>
+  <div>
+    <State of={Stories.Agent} />
+  </div>
+</div>
+
+## Implementation process
+
+**Research.** Baymard: mark required and optional fields both: marking only the optional ones gave 32% of users validation errors, and a single "all fields are required" line is overlooked ([required and optional](https://baymard.com/blog/required-optional-form-fields)). 89% typed a phone number in another format than the example ([input masks](https://baymard.com/blog/input-masking-form-field)), and most sites do not say why they ask for it ([phone field](https://baymard.com/blog/explain-phone-number-field)). GOV.UK: match the document's date format, never offer only a calendar ([dates](https://design-system.service.gov.uk/patterns/dates/)); support accents, avoid asking for a title ([names](https://design-system.service.gov.uk/patterns/names/)); move focus to a list of errors that links to each field ([error summary](https://design-system.service.gov.uk/components/error-summary/)). They differ on phone masks: GOV.UK avoids them, Baymard wants them localised. Duffel says when a document is needed (`passenger_identity_documents_required`) and limits which document types it takes ([Duffel offers](https://duffel.com/docs/api/v2/offers)). Most airlines allow one Lap infant per adult and want a seat from the second birthday ([JetBlue](https://www.jetblue.com/help/traveling-with-lap-infants)). Baymard's guidance on flight passenger forms is paywalled.
+
+**One Traveler at a time, one row each.** The closed row says who it is and what is left. Its ring has one dash per required field: filled, wrong or still to do, around a drawing of the Traveler type, a check or a warning. It counts the same errors the fields show. An infant's row also says whose lap. Rejected: a wizard with one page per person, which hides how much is left; all forms open for travelers, thirty empty fields at once.
+
+**Four fields first.** The Traveler sees first name, last name, gender and date of birth. Passport fields and any other Travel document sit in a section below, marked with a star when the Offer requires a passport. It opens by itself once the four are filled, and "Next" or "Continue" opens it too. When no passport is needed it stays closed and optional. Replaced: every required field in view, which read as a wall of boxes.
+
+**Chips for what few people need.** The Lap infant or seat, the Name on ticket with its title, frequent flyer, meal and assistance, own contact details, border and security. They fit in one or two lines, and one panel opens at a time below them. On a phone the chip itself opens into its fields, so they are never screens away from the tap. Each chip says what it holds ("Meal and assistance: Vegan") or what is wrong, so nothing filled is hidden. Panels start closed in both views ([ADR 0012](../../../docs/adr/0012-audience-agent-and-traveler-views.md) item 6). Rejected: five stacked folds, which were tall and only said "Added"; one fold holding every field, long once open.
+
+**Saved travelers and countries are search boxes.** Type to filter, then pick: the same control for a family of four and an agency's thousands. A Saved traveler's row gives the reason when a passport will not do. Only people whose age fits the fare show, and someone already used leaves the list. A country is found by name or two-letter code, accents optional. Replaced: tiles, which showed only a few people, and a native list of 240 countries, which cannot be searched.
+
+**Keyboard.** In a search box, the arrows open and move through the list, Enter picks, Escape closes. Leaving a country box takes a full or only match; other text goes back to the last choice, and an emptied box clears it. Leaving the Saved traveler box fills nothing.
+
+**Gender is F or M.** It is a list of two, because providers such as Duffel take only those. A holder of an X passport has to choose one.
+
+**Saved travelers, once picked.** "Choose a saved traveler" is a button on the row's title, and turns into the search box in its place (the icon alone on a phone). A complete pick closes the row and opens the next person. An incomplete one stays open on the first empty field. "Choose someone else" brings back what was typed before.
+
+**Defaults that show.** The phone country comes from the country of departure. The issuing country follows the nationality. The title follows the sex. An empty Booking contact takes the first adult picked. Nationality is suggested at the top of its list but never chosen, because a wrong one that looks filled in stops people at the border.
+
+**One box per date.** It adds its own separators, in the order of the locale or of `dateOrder`, and also takes "27 March 1988", "27MAR88" and ISO dates. The date is written back in words with the age on departure, so a swapped day and month is seen. A month name that could mean two months is refused, not guessed. Rejected: three boxes, two more stops per date; a calendar, decades of clicks for a birth date.
+
+**Phone numbers group only when the country is known.** That joins both sides of the research: known countries get their usual grouping, others stay as typed. A pasted `+44` changes the country code, and the code's box is searched by country name or digits.
+
+**Problems show when a field is left, and empty ones only after "Next".** The text replaces the hint and says how to fix it. "Continue" is never greyed out: it opens a list with one line per person, and each line leads to the field.
+
+**The progress and Continue stick to the bottom,** so a long booking never loses them. On a phone they are one line in a bar docked to the edge, so little of the form is covered and none shows under it.
+
+**Nothing to choose, nothing to ask.** With one adult and one infant and no Own seat on offer, the pairing is a sentence, not a list of one.
+
+**One setting for a Lap infant, on both forms.** Choosing a taken lap swaps the two infants and says who moved. An infant who turns 2 before the last flight is caught here.
+
+**An Own seat is a request.** It changes the price, so `onInfantSeatRequest` tells the app, and the lap stays until a new Offer comes. The form waits for that answer before it submits. Without the prop, only laps show.
+
+**The Name on ticket shows as it will be printed.** That is the check people can do against the passport. It shows on its chip once both names are typed, and the chip opens the optional middle name and the title, filled from the gender. The middle name prints after the first name.
+
+**Assistance is asked in plain words and sent as IATA codes.** Rejected: a free-text box, which has no field at the provider and collects health details nobody reads.
+
+**No trip recap beside the form.** Prices and flights belong to CheckoutShell (FR-C12).
+
+## Data contract
+
+Types from `@travel-ui/core`:
+
+<TypeDef names={['Traveler', 'TravelerDetails', 'SavedTraveler', 'TravelDocument', 'Sex', 'Title']} />
+
+Props. Every other `form` attribute passes through.
+
+| Prop | Type | Meaning |
+| --- | --- | --- |
+| `offer` | `FlightOffer`, required | One form per Traveler. Its flights date the age and passport checks. `travelDocumentRequired` shows the passport fields, `loyaltyPrograms` fills the frequent flyer list. |
+| `onSubmit` | function, required | Called with `TravelerFormValue` once everything is valid. |
+| `savedTravelers` | `SavedTraveler[]`, optional | People to fill from. Absent (a guest): no picker and nothing to save to. |
+| `onSavedTravelerSearch` | function, optional | For a long list: gets the typed text, and the app answers with a new `savedTravelers`. |
+| `onInfantSeatRequest` | function, optional | Gets the infant's id and `own` or `lap`. The app answers with a new `offer` that keeps the Traveler ids. |
+| `defaultValue` | optional | Details already known. Takes the last submitted value back. |
+| `defaultCountry` | country code, optional | Default: the country of departure, then the locale's. |
+| `dateOrder` | `dmy` or `mdy`, optional | Day first or month first in the date boxes. Default: the locale's order. Dates written in words do not change. |
+| `adultAge` | number | Default `12`. Some providers sell adult fares from another age. |
+| `audience` | `agent` or `traveler` | Default `traveler`. |
+| `locale` | string | Default `en`. |
+| `messages` | optional | Label overrides. |
+
+The submitted value has one entry per Traveler (their details, `lapInfantId` on an adult, `savedTravelerId`, and `save` when the box was ticked) and the `contact`. Phone numbers are E.164, dates ISO 8601. On `save`, merge the entry into the Saved traveler, do not replace it: the form returns only the fields it shows.
+
+A typed fixture, shown as the story's args:
+
+<Fixture of={Stories.NoPassportNeeded} arg="offer" />

@@ -111,6 +111,49 @@ export interface Traveler {
   readonly givenName?: string;
   readonly familyName?: string;
   readonly age?: number;
+  /** Infants only. True: an Own seat. Absent or false: a Lap infant. */
+  readonly hasSeat?: boolean;
+}
+
+/** ISO 3166-1 alpha-2, e.g. "TN". */
+export type CountryCode = string;
+/** As printed in the passport (ICAO 9303). */
+export type Sex = 'F' | 'M';
+export type Title = 'mr' | 'ms' | 'mrs' | 'miss' | 'master' | 'dr';
+export interface TravelDocument {
+  readonly type: 'passport' | 'nationalId' | 'residencePermit' | 'visa';
+  readonly number: string;
+  readonly expiresOn?: IsoDate;
+  readonly issuingCountry?: CountryCode;
+}
+/** What a booking needs to know about one Traveler. Names keep their accents: the airline makes the Name on ticket. */
+export interface TravelerDetails {
+  readonly givenName: string;
+  /** Printed after the given name on the ticket. */
+  readonly middleName?: string;
+  readonly familyName: string;
+  readonly bornOn: IsoDate;
+  readonly sex: Sex;
+  readonly title?: Title;
+  readonly nationality?: CountryCode;
+  readonly documents?: readonly TravelDocument[];
+  readonly email?: string;
+  /** E.164, e.g. "+33639980012". */
+  readonly phone?: string;
+  /** `program` is the airline's IATA code. */
+  readonly loyalty?: { readonly program: string; readonly number: string };
+  /** IATA special service codes, e.g. "VGML", "WCHR". Requests: the airline confirms them. */
+  readonly specialServices?: readonly string[];
+  readonly residenceCountry?: CountryCode;
+  readonly birthPlace?: string;
+  readonly destinationAddress?: string;
+  /** US TSA PreCheck and similar programs. */
+  readonly knownTravelerNumber?: string;
+  readonly redressNumber?: string;
+}
+/** Traveler details the app keeps for reuse. Any of them may be missing. */
+export interface SavedTraveler extends Partial<TravelerDetails> {
+  readonly id: string;
 }
 
 export type Availability =
@@ -188,6 +231,10 @@ export interface FlightOffer extends Offer {
   readonly travelers: readonly Traveler[];
   readonly fareBrand?: FareBrand;
   readonly baggage?: readonly BaggageAllowance[];
+  /** The provider needs a passport for every Traveler to book (Duffel `passenger_identity_documents_required`). */
+  readonly travelDocumentRequired?: boolean;
+  /** Airlines whose frequent flyer numbers this Offer accepts (Duffel `supported_loyalty_programmes`). */
+  readonly loyaltyPrograms?: readonly Carrier[];
 }
 
 export type BoardBasis = 'roomOnly' | 'breakfast' | 'halfBoard' | 'fullBoard' | 'allInclusive';

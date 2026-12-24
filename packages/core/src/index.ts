@@ -8,3 +8,6 @@ export * from './connection';
 export * from './offer';
 export * from './flight';
 export * from './date';
+export * from './dateInput';
+export * from './country';
+export * from './phone';

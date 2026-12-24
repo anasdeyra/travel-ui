@@ -52,6 +52,19 @@ One meaning per term. Use these words in code, docs and stories.
 | **Amenity** | An in-cabin feature on a Segment: Wi-Fi, meal, power, seat pitch or seat type. Provider data about the cabin, not an Ancillary the traveler buys. Wi-Fi and meal may be **included** in the ticket or **paid** on board. Not sent means unknown, never "no". |
 | **Traveler type** | Adult, child or infant, by the provider's age rules. |
 
+## Travelers
+
+| Term | Meaning |
+|------|---------|
+| **Traveler details** | What a booking needs to know about one Traveler: name, birth date, sex, Travel document and optional requests. Not "passenger information". |
+| **Saved traveler** | Traveler details the app keeps for reuse: someone's family, or an agency's clients ("client" in the Agent view). Not "profile". |
+| **Travel document** | A passport, national ID card, residence permit or visa, with its number, expiry and issuing country. |
+| **Sex** | F or M, as the Travel document prints it. Labelled "Gender" on screen. |
+| **Lap infant** | An infant without a seat, held by one adult. One per adult. |
+| **Own seat** | A seat bought for an infant. It changes the price, so only the app can grant it, with a new Offer. |
+| **Name on ticket** | The name as an airline prints it: surname, given names, title, in capitals without accents ("MANSOUR/LEILA MS"). |
+| **Booking contact** | The one email and mobile number that get the tickets and flight changes for everyone. |
+
 ## Fares and bags
 
 | Term | Meaning |

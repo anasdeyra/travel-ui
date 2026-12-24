@@ -13,7 +13,7 @@ Flights only for v1. 14 components, built in [roadmap](../product/roadmap.md) or
 | FR-C7 | FareRulesDrawer | Selection | Show every Penalty rule in plain words, as sent ([ADR 0011](../adr/0011-penalty-rule.md)), without leaving the booking flow. |
 | FR-C8 | FilterSortPanel | Results | Sidebar on wide screens, bottom sheet on narrow. Filter by stops, layover, airline, times, refundable, bags, with live counts and "clear all". Sort by cheapest, fastest, best. Under 100 ms per interaction at 200 offers. |
 | FR-C9 | PriceCalendar | Search | Pick a date range with a price per day, mark the cheapest, show days with no price. Flexible-date matrix. Targets at least 44 px. |
-| FR-C10 | TravelerForm | Checkout | Fields per Traveler type. Check birth date against age rules, names against the travel document, document expiry. Fill from saved travelers. |
+| FR-C10 | TravelerForm | Checkout | Traveler details per Traveler type, by hand or from Saved travelers, and the Booking contact. Check birth date against age rules, names against the Travel document, document expiry. Pair each Lap infant with an adult, from either form. Ask the app for an Own seat. |
 | FR-C11 | FlightSearchBar | Search | Place combobox (recents, grouped by city, airport, region). Trip types incl. open-jaw and multi-city. Traveler counts by type with child ages. Collapse to an editable summary; remember the last search. |
 | FR-C12 | CheckoutShell | Checkout | Stepper with a sticky summary. Guest checkout, live validation, add-on steps. Surface FR-C2 states. |
 | FR-C13 | ManageTrip | Post-booking | Change and cancel flows with a penalty and refund preview from the Penalty rule. Show disruption status. |
