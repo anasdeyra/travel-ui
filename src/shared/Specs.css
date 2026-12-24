@@ -46,6 +46,18 @@
   .tui-spec-icon > .tui-icon + .tui-icon {
     margin-inline-start: 0.0625rem;
   }
+  /* A deck: the second icon sits lower and in front, so the row keeps its height. */
+  .tui-spec-icon[data-overlap] > .tui-icon {
+    transform: translateY(-0.1875rem);
+  }
+  .tui-spec-icon[data-overlap] > .tui-icon + .tui-icon {
+    margin-inline-start: -0.625rem;
+    transform: translateY(0.1875rem);
+  }
+  .tui-spec-more::before {
+    content: '+';
+    font-weight: var(--tui-font-weight-semibold);
+  }
   .tui-spec-mark {
     position: absolute;
     inset-block-end: -0.25rem;
@@ -77,14 +89,12 @@
   .tui-spec-times::before {
     content: '×' attr(data-times);
   }
-  /* Dots under each value that differs, and one sign for the group. */
+  /* Dots under each value that differs, and one word for the group. */
   .tui-spec[data-varies] {
     border-block-end: 2px dotted var(--tui-color-muted);
   }
-  .tui-spec-group:has([data-varies])::after {
-    content: '≠';
+  .tui-spec-varies {
     color: var(--tui-color-muted);
-    font-weight: var(--tui-font-weight-semibold);
   }
   /* The tip: title and caption small and muted, route and cabin strong, one row per value. */
   .tui-spec-tip {

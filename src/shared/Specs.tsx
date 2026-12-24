@@ -13,7 +13,7 @@ const ICONS = {
   bed: 'M2 3v10M2 10h12v3M5 7.5h.01M8 10V7h4a2 2 0 0 1 2 2v1',
   change: 'M3 5.5h9L9.5 3M13 10.5H4L6.5 13',
   refund: 'M3.5 5.5A5 5 0 1 1 3 8.5M3 2.5v3h3',
-  warning: 'M8 2.5 14.5 13.5h-13zM8 7v3M8 12h.01',
+  warning: 'M1.5 8a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0-13 0M8 4.75v4M8 11.25h.01',
 } as const;
 export type IconName = keyof typeof ICONS;
 
@@ -49,9 +49,9 @@ export function Icon({ name }: { name: IconName }) {
 }
 
 /** The icon with its corner mark. `none` is struck through by CSS. */
-function Shape({ icon, state, stack = 1 }: { icon: IconName; state: Spec['state']; stack?: number }) {
+function Shape({ icon, state, stack = 1, overlap }: { icon: IconName; state: Spec['state']; stack?: number; overlap?: boolean | undefined }) {
   return (
-    <span className="tui-spec-icon">
+    <span className="tui-spec-icon" data-overlap={(overlap && stack > 1) || undefined}>
       {Array.from({ length: stack }, (_, i) => (
         <Icon name={icon} key={i} />
       ))}
@@ -108,11 +108,15 @@ export interface SpecGroupProps {
   detail?: SpecDetail | undefined;
   caption?: string | undefined;
   variesTag?: string | undefined;
+  /** Counted icons overlap, two at most, with a "+" for more. Absent: side by side, a number past three. */
+  overlap?: boolean | undefined;
 }
 
-export function SpecGroup({ specs, title, detail, caption, variesTag }: SpecGroupProps) {
+export function SpecGroup({ specs, title, detail, caption, variesTag, overlap }: SpecGroupProps) {
   if (!specs.length) return null;
-  const label = specs.map((spec) => spec.label).join(' · ');
+  const tag = specs.some((spec) => spec.varies) ? variesTag : undefined;
+  // The visible word is part of the name too (WCAG 2.5.3), so it is also heard.
+  const label = [...specs.map((spec) => spec.label), tag].filter(Boolean).join(' · ');
   return (
     <HoverTip
       className="tui-spec-group"
@@ -143,16 +147,19 @@ export function SpecGroup({ specs, title, detail, caption, variesTag }: SpecGrou
       }
     >
       {specs.map((spec) => {
-        const stack = spec.count !== undefined && spec.count > 1 && spec.count <= MAX_STACK ? spec.count : 1;
+        const count = spec.count ?? 1;
+        const stack = overlap ? Math.max(1, Math.min(count, 2)) : count > 1 && count <= MAX_STACK ? count : 1;
         return (
           <span className="tui-spec" data-state={spec.state} data-varies={spec.varies || undefined} key={spec.key}>
-            {spec.icon ? <Shape icon={spec.icon} state={spec.state} stack={stack} /> : null}
-            {/* Drawn by CSS: it is a shape, and the button's name already says it. */}
-            {spec.count !== undefined && spec.count > MAX_STACK ? <span className="tui-spec-times" data-times={spec.count} /> : null}
+            {spec.icon ? <Shape icon={spec.icon} state={spec.state} stack={stack} overlap={overlap} /> : null}
+            {/* Drawn by CSS: they are shapes, and the button's name already says the count. */}
+            {overlap && count > 2 ? <span className="tui-spec-more" /> : null}
+            {!overlap && count > MAX_STACK ? <span className="tui-spec-times" data-times={count} /> : null}
             {spec.text ? <span>{spec.text}</span> : null}
           </span>
         );
       })}
+      {tag ? <span className="tui-spec-varies">{tag}</span> : null}
     </HoverTip>
   );
 }

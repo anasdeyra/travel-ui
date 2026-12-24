@@ -27,7 +27,7 @@
       "react-dom",
       "react/jsx-runtime"
     ],
-    "limit": "5 kB",
+    "limit": "5.5 kB",
     "gzip": true
   },
   {

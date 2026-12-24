@@ -101,6 +101,7 @@ const CHANGE = { included: 'changeIncluded', withFee: 'changeWithFee', notAllowe
 const REFUND = { included: 'refundIncluded', withFee: 'refundWithFee', notAllowed: 'refundNotAllowed' } as const satisfies Record<FareRule, string>;
 const RISKS = ['selfTransfer', 'shortConnection', 'airportChange', 'overnight'] as const;
 const PRICE = { up: 'priceUp', down: 'priceDown', changed: 'priceChanged' } as const;
+const ARROW = { up: '↑', down: '↓', changed: '↕' } as const;
 
 export interface FlightOfferCardProps extends AudienceProps, LocaleProps<FlightOfferCardMessages>, Omit<HTMLAttributes<HTMLElement>, 'children' | 'onSelect'> {
   offer: FlightOffer;
@@ -121,16 +122,27 @@ export interface FlightOfferCardProps extends AudienceProps, LocaleProps<FlightO
 const ends = (leg: Leg) => [leg.segments[0], leg.segments[leg.segments.length - 1]!] as const;
 const route = (leg: Leg) => `${ends(leg)[0].departure.location.iataCode}–${ends(leg)[1].arrival.location.iataCode}`;
 const unique = <T,>(list: readonly T[]) => [...new Set(list)];
-const legRisks = (leg: Leg) => {
-  const connections = leg.segments.slice(1).map((s, i) => describeConnection(leg.segments[i]!, s, leg.connections?.[i]));
-  const found = {
-    selfTransfer: connections.some((c) => c.selfTransfer),
-    shortConnection: connections.some((c) => c.short),
-    airportChange: connections.some((c) => c.airportChange),
-    overnight: connections.some((c) => c.overnight),
-  };
-  return RISKS.filter((risk) => found[risk]);
-};
+// Each Connection of a Leg with its risks, in RISKS order.
+const connectionRisks = (leg: Leg) =>
+  leg.segments.slice(1).map((next, i) => {
+    const landing = leg.segments[i]!.arrival.location.iataCode;
+    const takeoff = next.departure.location.iataCode;
+    const found = describeConnection(leg.segments[i]!, next, leg.connections?.[i]);
+    const flags = { selfTransfer: found.selfTransfer, shortConnection: found.short, airportChange: found.airportChange, overnight: found.overnight };
+    return {
+      // Where the Stop is. An airport change names both ends, and may only wrap after the arrow.
+      at:
+        landing === takeoff ? (
+          landing
+        ) : (
+          <>
+            {landing}→<wbr />
+            {takeoff}
+          </>
+        ),
+      risks: RISKS.filter((risk) => flags[risk]),
+    };
+  });
 
 /** One FlightOffer as a result row: each Leg, then the price with what it includes and its risks, and the full Offer in a fold. */
 export function FlightOfferCard({
@@ -171,7 +183,7 @@ export function FlightOfferCard({
   const bagLabel = (kind: 'carryOn' | 'checked', bag: BagQuantity | undefined) =>
     bag && (bag.quantity === 0 ? m[kind === 'carryOn' ? 'noCarryOn' : 'noChecked'] : formatPlural(m[kind], bag.quantity, locale));
   // The lowest count per kind stands for the Segments; the detail lists each when they differ.
-  const bagSpecs = (segments: readonly Segment[]): { specs: Spec[]; title: string; detail: SpecDetail | undefined } => {
+  const bagSpecs = (segments: readonly Segment[]): { specs: Spec[]; title: string; detail: SpecDetail | undefined; variesTag: string } => {
     const specs = (['carryOn', 'checked'] as const).flatMap((kind): Spec[] => {
       const all = segments.flatMap((segment) => travelerIds.map((id) => allowance(segment, id, kind)));
       const [lowest] = all.filter((bag) => bag !== undefined).sort((a, b) => a.quantity - b.quantity);
@@ -198,7 +210,7 @@ export function FlightOfferCard({
     const detail = specs.some((spec) => spec.varies)
       ? { caption: it.varies, notStated: it.notStated, flights: segments.map((segment) => ({ route: segmentRoute(segment), sets: sets(segment) })) }
       : undefined;
-    return { specs, title: m.bagsTitle, detail };
+    return { specs, title: m.bagsTitle, detail, variesTag: it.variesTag };
   };
 
   const { fareBrand } = offer;
@@ -207,14 +219,33 @@ export function FlightOfferCard({
     fareBrand?.change && { icon: 'change' as const, rule: fareBrand.change, label: m[CHANGE[fareBrand.change]] },
     fareBrand?.refund && { icon: 'refund' as const, rule: fareBrand.refund, label: m[REFUND[fareBrand.refund]] },
   ].filter((rule) => !!rule);
-  // One summary for the whole Offer, beside the price. The warning's tip lists the risks of each Leg and the seats left.
   const segments = offer.legs.flatMap((leg) => leg.segments);
-  const risksByLeg = offer.legs.map((leg) => ({ leg, risks: legRisks(leg) })).filter((l) => l.risks.length);
-  const risks = RISKS.filter((risk) => risksByLeg.some((l) => l.risks.includes(risk)));
   // One summary for the whole Offer: the flight details in the fold give each flight's own values.
   const cabin = cabinSpecs(segments, it, locale);
+  // The cabin is a word on the fare line; the Amenities stay shapes.
+  const cabinClass = cabin.specs.find((spec) => spec.key === 'cabin');
+  const amenities = cabin.specs.filter((spec) => spec !== cabinClass);
   const excluded = [...(offer.priceBreakdown?.lines ?? []), ...(offer.priceBreakdown?.travelerTypes ?? []).flatMap((t) => t.lines ?? [])].filter(
     (line) => line.excludedFromTotal,
+  );
+
+  // Bags and Amenities of the whole Offer. A one-way on a wide card has room for them under its Leg, so CSS shows one of the two places.
+  const oneWay = offer.legs.length === 1;
+  const included = (place: string) => (
+    <div className={`tui-specs tui-fo-summary ${place}`}>
+      <SpecGroup {...bagSpecs(segments)} overlap />
+      <SpecGroup specs={amenities} caption={amenities.some((spec) => spec.varies) ? cabin.detail?.caption : undefined} variesTag={it.variesTag} />
+    </div>
+  );
+
+  // One airline on every flight: its logo and name show once, above the Legs.
+  const brand = unique(segments.map((s) => s.marketingCarrier.iataCode)).length === 1 ? segments[0]!.marketingCarrier : undefined;
+  const logo = (code: string) => (
+    <span className="tui-fo-logo" aria-hidden="true">
+      {code}
+      {/* shortcut: always the light mark on a light tile; add ADR 0005's dark-file swap when the logo code lists exist. */}
+      {logoBaseUrl === undefined ? null : <img src={`${logoBaseUrl}${code}.svg`} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />}
+    </span>
   );
 
   const time = (value: Segment['departure']['time']) => formatPlaceLocalTime(value, 'time', locale) ?? value.dateTime;
@@ -241,7 +272,8 @@ export function FlightOfferCard({
     const offset = dayOffset(first.departure.time, last.arrival.time);
     const minutes = (leg.duration === undefined ? undefined : parseIsoDuration(leg.duration)) ?? elapsedMinutes(first.departure.time, last.arrival.time);
     const stops = leg.segments.length - 1;
-    const via = leg.segments.slice(0, -1).map((s) => s.arrival.location.iataCode);
+    const connections = connectionRisks(leg);
+    const risky = connections.filter((c) => c.risks.length);
     const carriers = unique(
       leg.segments.map((s) => (agent ? number(s) : (s.marketingCarrier.name ?? s.marketingCarrier.iataCode))),
     );
@@ -252,28 +284,62 @@ export function FlightOfferCard({
           : [],
       ),
     );
-    const code = first.marketingCarrier.iataCode;
-    const flownBy = [carriers.join(', '), ...operators.map((carrier) => formatMessage(m.operatedBy, { carrier }, locale))];
+    // The header already names the one airline, so the traveler view does not repeat it on each Leg.
+    const flownBy = [...(brand && !agent ? [] : [carriers.join(', ')]), ...operators.map((carrier) => formatMessage(m.operatedBy, { carrier }, locale))];
     return (
       <li className="tui-fo-leg" key={leg.id}>
-        <span className="tui-fo-logo" aria-hidden="true">
-          {code}
-          {/* shortcut: always the light mark on a light tile; add ADR 0005's dark-file swap when the logo code lists exist. */}
-          {logoBaseUrl === undefined ? null : <img src={`${logoBaseUrl}${code}.svg`} alt="" loading="lazy" onError={(e) => e.currentTarget.remove()} />}
-        </span>
         <div className="tui-fo-journey">
           <p>
             <span className="tui-fo-time">{time(first.departure.time)}</span>
             {place(first.departure)}
           </p>
-          <div className="tui-fo-path">
+          <div className="tui-fo-path" data-risk={risky.length ? '' : undefined}>
             {minutes === undefined ? null : <p className="tui-fo-muted">{formatDuration(minutes, locale)}</p>}
             <span className="tui-fo-line" aria-hidden="true">
-              {via.map((code, i) => (
-                <i key={i} />
-              ))}
+              {connections.map((c, at) => (c.risks.length ? <Icon key={at} name="warning" /> : <i key={at} />))}
             </span>
-            <p className="tui-fo-muted">{stops ? `${formatPlural(m.stops, stops, locale)} · ${via.join(', ')}` : m.nonstop}</p>
+            <p className="tui-fo-muted tui-fo-stops">
+              {stops ? (
+                <>
+                  <span>{formatPlural(m.stops, stops, locale)} ·</span>{' '}
+                  {connections.map((c, at) => (
+                    <Fragment key={at}>
+                      <span>
+                        {c.at}
+                        {at < connections.length - 1 ? ',' : null}
+                      </span>{' '}
+                    </Fragment>
+                  ))}
+                </>
+              ) : (
+                m.nonstop
+              )}
+            </p>
+            {/* Over the whole path, so the Stop is easy to tap. */}
+            {risky.length ? (
+              <HoverTip
+                className="tui-fo-stop-risk"
+                label={unique(risky.flatMap((c) => c.risks))
+                  .map((risk) => m[risk])
+                  .join(' · ')}
+                tip={
+                  <ul className="tui-fo-risk-list">
+                    {risky.map((c, at) => (
+                      <li key={at}>
+                        <strong>{c.at}</strong>
+                        <ul>
+                          {c.risks.map((risk) => (
+                            <li key={risk}>{m[risk]}</li>
+                          ))}
+                        </ul>
+                      </li>
+                    ))}
+                  </ul>
+                }
+              >
+                {null}
+              </HoverTip>
+            ) : null}
           </div>
           <p>
             <span className="tui-fo-time">
@@ -284,16 +350,19 @@ export function FlightOfferCard({
           </p>
         </div>
         {/* One line while it fits. The dot stays with the part before it, so no line starts with one. */}
-        <p className="tui-fo-meta tui-fo-muted">
-          {flownBy.map((part, i) => (
-            <Fragment key={part}>
-              <span>
-                {part}
-                {i < flownBy.length - 1 ? ' ·' : null}
-              </span>{' '}
-            </Fragment>
-          ))}
-        </p>
+        {flownBy.length ? (
+          <p className="tui-fo-muted tui-fo-meta">
+            {brand ? null : logo(first.marketingCarrier.iataCode)}
+            {flownBy.map((part, i) => (
+              <Fragment key={part}>
+                <span>
+                  {part}
+                  {i < flownBy.length - 1 ? ' ·' : null}
+                </span>{' '}
+              </Fragment>
+            ))}
+          </p>
+        ) : null}
       </li>
     );
   };
@@ -314,63 +383,68 @@ export function FlightOfferCard({
               <div>{badges}</div>
             </div>
           ) : null}
+          {brand ? (
+            <p className="tui-fo-brand">
+              {logo(brand.iataCode)}
+              <span className="tui-fo-strong">{brand.name ?? brand.iataCode}</span>
+              {fareBrand ? (
+                <>
+                  <span className="tui-fo-muted tui-fo-brand-fare" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="tui-fo-brand-fare">{fareBrand.name}</span>
+                </>
+              ) : null}
+            </p>
+          ) : null}
           <ul className="tui-fo-legs">{offer.legs.map(summary)}</ul>
+          {oneWay ? included('tui-fo-summary-legs') : null}
         </div>
         <div className="tui-fo-buy">
           <div className="tui-fo-price-row">
-            <p className="tui-fo-price" id={priceId}>
+            <p className="tui-fo-price" id={priceId} data-moved={moved}>
+              {/* The arrow and the colour show a reprice; the words are for screen readers. */}
+              {moved ? (
+                <>
+                  <span className="tui-fo-arrow" aria-hidden="true" title={m[PRICE[moved]]}>
+                    {ARROW[moved]}{' '}
+                  </span>
+                  <span className="tui-visually-hidden">{m[PRICE[moved]]}</span>
+                </>
+              ) : null}
               {money(offer.price)}
             </p>
-            {moved ? (
-              <p className="tui-fo-moved">
-                <span aria-hidden="true">{moved === 'up' ? '↑ ' : moved === 'down' ? '↓ ' : ''}</span>
-                {m[PRICE[moved]]}
-              </p>
-            ) : null}
+            {seats ? <p className="tui-fo-seats">{seats}</p> : null}
           </div>
           {excluded.map((line, i) => (
             <p className="tui-fo-muted" key={i}>
               {formatMessage(m.notIncluded, { amount: money(line.amount) }, locale)}
             </p>
           ))}
-          <div className="tui-specs tui-fo-summary">
-            {risks.length || seats ? (
-              <HoverTip
-                className="tui-spec-group tui-fo-warning"
-                label={[...risks.map((risk) => m[risk]), seats].filter(Boolean).join(' · ')}
-                tip={
-                  <ul className="tui-fo-risk-list">
-                    {risksByLeg.map((l) => (
-                      <li key={l.leg.id}>
-                        <strong>{route(l.leg)}</strong>
-                        <ul>
-                          {l.risks.map((risk) => (
-                            <li key={risk}>{m[risk]}</li>
-                          ))}
-                        </ul>
+          {included(oneWay ? 'tui-fo-summary-moves' : '')}
+          {cabinClass || fareBrand ? (
+            <div className="tui-fo-fare">
+              {cabinClass ? (
+                <p>
+                  {cabinClass.label}
+                  {/* A mixed Offer shows its lowest cabin, so it says so. */}
+                  {cabinClass.varies ? <span className="tui-fo-muted"> {it.variesTag}</span> : null}
+                </p>
+              ) : null}
+              {fareBrand ? (
+                <>
+                  {/* The airline row names the fare family. Without that row, or on a phone, it is named here: CSS shows one of the two. */}
+                  <p className={brand ? 'tui-fo-strong tui-fo-fare-name' : 'tui-fo-strong'}>{fareBrand.name}</p>
+                  <ul>
+                    {rules.map(({ icon, rule, label }) => (
+                      <li key={icon} data-rule={rule}>
+                        <Icon name={icon} />
+                        {label}
                       </li>
                     ))}
-                    {seats ? <li>{seats}</li> : null}
                   </ul>
-                }
-              >
-                <Icon name="warning" />
-              </HoverTip>
-            ) : null}
-            <SpecGroup {...bagSpecs(segments)} />
-            <SpecGroup specs={cabin.specs} caption={cabin.detail?.caption} variesTag={it.variesTag} />
-          </div>
-          {fareBrand ? (
-            <div className="tui-fo-fare">
-              <p className="tui-fo-strong">{fareBrand.name}</p>
-              <ul>
-                {rules.map(({ icon, rule, label }) => (
-                  <li key={icon} data-rule={rule}>
-                    <Icon name={icon} />
-                    {label}
-                  </li>
-                ))}
-              </ul>
+                </>
+              ) : null}
             </div>
           ) : null}
           {status ? <p className="tui-fo-status">{status}</p> : null}

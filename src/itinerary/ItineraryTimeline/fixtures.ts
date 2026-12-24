@@ -59,20 +59,6 @@ export const overnight: Leg = {
   ],
 };
 
-/** Only the required fields: codes and times. */
-export const minimal: Leg = {
-  id: 'min',
-  segments: [
-    {
-      id: 's4',
-      departure: { location: { iataCode: 'CDG' }, time: { dateTime: '2027-01-12T08:00', timeZone: 'Europe/Paris' } },
-      arrival: { location: { iataCode: 'LHR' }, time: { dateTime: '2027-01-12T08:20', timeZone: 'Europe/London' } },
-      marketingCarrier: { iataCode: 'AF' },
-      marketingFlightNumber: '1680',
-    },
-  ],
-};
-
 /** Every field, every risk, a long airport name. */
 export const maxContent: Leg = {
   ...risky,

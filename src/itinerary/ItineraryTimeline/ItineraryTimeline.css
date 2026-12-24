@@ -1,6 +1,7 @@
 @layer travel-ui {
   /* Three columns shared by every row: time, rail, content. */
   .tui-itinerary {
+    container-type: inline-size;
     display: grid;
     grid-template-columns: fit-content(40%) var(--tui-space-4) minmax(0, 1fr);
     column-gap: var(--tui-space-2);
@@ -163,5 +164,44 @@
   .tui-it-risks .tui-icon {
     margin-block-start: 0.0625rem;
     fill: none;
+  }
+
+  /* Phone: no time column. The rail sits at the start and each time leads its airport's line. */
+  @container (max-width: 25rem) {
+    .tui-it-segment,
+    .tui-it-connection {
+      grid-template-columns: var(--tui-space-4) minmax(0, 1fr);
+      column-gap: var(--tui-space-2);
+    }
+    .tui-it-place,
+    .tui-it-flight > p,
+    .tui-it-specs,
+    .tui-it-layover {
+      grid-column: 2;
+    }
+    .tui-it-flight::before,
+    .tui-it-connection::before {
+      grid-column: 1 / 2;
+    }
+    .tui-it-end {
+      display: block;
+      padding-inline-start: calc(var(--tui-space-4) + var(--tui-space-2));
+    }
+    .tui-it-place {
+      display: inline;
+    }
+    .tui-it-place > * {
+      margin-inline-start: var(--tui-space-2);
+    }
+    .tui-it-place > .tui-it-meta {
+      display: block;
+      margin-inline-start: 0;
+    }
+    .tui-it-end::before {
+      inset-inline-start: calc(var(--tui-space-4) / 2 - 1px);
+    }
+    .tui-it-end::after {
+      inset-inline-start: calc(var(--tui-space-4) / 2 - 0.3125rem);
+    }
   }
 }

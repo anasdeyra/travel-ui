@@ -189,7 +189,7 @@ export const MaxContent = meta.story({
 export const Mobile = meta.story({
   args: { breakdown: maxContent.breakdown, total: maxContent.total },
   parameters: { frame: { width: '20rem' } },
-  globals: { audience: 'agent' },
+  globals: { audience: 'traveler' },
   play: async ({ canvasElement }) => {
     await expectEveryAmountShown(canvasElement, maxContent);
     await expectNoOverflow(canvasElement);

@@ -17,22 +17,23 @@ A results list repeats one row many times. It must stay small, yet a traveler mu
 
 ## Hypothesis
 
-Without opening anything, a traveler sees each Leg and, beside the total price, what is not included, the bags, cabin, Amenities, risks and fare rules of the whole Offer. Bags and Amenities are shapes and risks and seats left are one warning triangle, with their words one hover, focus or tap away. The fold holds the rest. No provider-specific branch.
+Without opening anything, a traveler sees each Leg and, beside the total price, what is not included, the seats left, bags, cabin, Amenities and fare rules of the whole Offer (on a one-way on a wide card, bags and Amenities sit under the Leg instead), and on each Stop a warning mark when it has a risk. Bags and Amenities are shapes and a risky Stop is a warning circle, with their words one hover, focus or tap away. The fold holds the rest. No provider-specific branch.
 
 **Rejected if** any case needs a provider branch, one of those facts is absent from the closed card, a risk is not marked or a fare rule needs a tap, unsent data is shown as "no" or claimed for a flight that did not send it, or an accessibility check fails.
 
-**Status:** Accepted (2026-12-23). Every story passes its `play` test and the accessibility check in light and dark.
+**Status:** Accepted (2026-12-24). Every story passes its `play` test and the accessibility check in light and dark.
 
 **Limits:**
 
 - No usability test with people. Compactness was judged by eye, not measured. Whether people read the icons without their words is the open risk.
 - A value that one flight did not send shows only in the fold, unless it is a "no".
 - The closed card does not say how many travelers the price covers. The fold's price breakdown does.
-- Risks and seats left show as one triangle. What they are and on which Leg needs a hover, focus or tap, and was not tested with people.
+- A risk shows as a warning circle on its Stop. Which risk it is needs a hover, focus or tap, and was not tested with people.
+- A reprice shows as a coloured arrow. Whether people read it without words was not tested.
 - Meal data was not checked against a provider payload: Duffel sends none.
 - Flight numbers are padded to four digits for display (`UA 0032`).
 - Carrier logos use the light mark on a light tile in both schemes. The dark files of [ADR 0005](../../../docs/adr/0005-carrier-logos-from-soaring-symbols.md) are not used yet.
-- Only the first Carrier logo of a Leg shows.
+- When airlines differ, only the logo of each Leg's first Carrier shows.
 - Fare rules come from `FareBrand`. Penalty amounts wait for FareRulesDrawer (FR-C7).
 - Bag weights are not shown.
 - Expiry has no countdown and there is no re-quote action: that is OfferStateBanner (FR-C2).
@@ -58,23 +59,33 @@ The fold starts closed in both views, so a results list stays short. The travele
 
 ## Implementation process
 
-**Research** (short pass). Price is the main choice criterion ([Smashing Magazine](https://www.smashingmagazine.com/2023/07/reimagining-flight-search-ux)). Google Flights shows bag icons on the result row ([Thrifty Traveler](https://thriftytraveler.com/guides/google-flights/baggage-allowance-search-results)), and Booking.com users praised clear bag icons ([Lyssna](https://www.lyssna.com/blog/flight-search-ux-booking-vs-expedia/)). Nothing was found on tooltips for icon rows. Kayak's price covers taxes and mandatory fees but not optional extras ([Kayak help](https://www.kayak.co.uk/c/help/pricing/baggage-fees-flight-prices.62030.faq)). Nothing was found on self-transfer warnings in result lists. Baymard's card guidelines are paywalled.
+**Research** (short pass). Price is the main choice criterion ([Smashing Magazine](https://www.smashingmagazine.com/2023/07/reimagining-flight-search-ux)). Google Flights shows bag icons on the result row ([Thrifty Traveler](https://thriftytraveler.com/guides/google-flights/baggage-allowance-search-results)), and Booking.com users praised clear bag icons ([Lyssna](https://www.lyssna.com/blog/flight-search-ux-booking-vs-expedia/)). Nothing was found on tooltips for icon rows. Kayak's price covers taxes and mandatory fees but not optional extras ([Kayak help](https://www.kayak.co.uk/c/help/pricing/baggage-fees-flight-prices.62030.faq)). Google Flights puts "Self transfer" and "Separate tickets" warnings on the result card ([9to5Google](https://9to5google.com/2024/10/16/google-flights-cheapest/)). No test of such warnings on phones was found. Baymard's card guidelines are paywalled.
 
-**All Legs in one card.** One Offer, one price, one Select. Rejected: one Leg per card, which shows a whole-trip price beside one direction.
+**All Legs in one card.** One Offer, one price, one Select. Rejected: "Outbound" and "Return" headings, which made the card taller; one Leg per card, which shows a whole-trip price beside one direction.
 
-**One summary beside the price.** Bags as stacked icons (one per bag), cabin and Amenity icons (a check for included, `$` for paid, struck through for none), with one warning triangle before the bags when any Leg has a risk or few seats are left. Its tip lists the risks of each Leg and the seats left. It stands for the whole Offer, so Leg rows keep times, Stops and carriers. Rejected: a strip and risk words on each Leg row, which repeated shapes and grew the card.
+**One summary beside the price.** Bags as overlapped icons (one per bag, two at most, then "+"), Amenity icons (a check for included, `$` for paid, struck through for none). It stands for the whole Offer, so Leg rows keep times, Stops and carriers.
 
-**Mixed flights show the lowest, marked.** Dots under the value and a `≠` for the group. For bags, hover, focus or tap lists each flight.
+**A one-way moves it under the Leg.** On a wide card (36rem and up) one Leg is shorter than the price column, so bags and Amenities sit under it and the card gets shorter (180px to 148px, measured on the one-way story). Cabin and fare rules stay with the price. Cards with two or more Legs, and narrower cards, do not change.
+
+**A risk sits on its Stop.** A circle with "!" replaces that Stop's dot on the path and the Stop words turn to the warning colour. The whole path is the button: its tip lists the risks under each Stop. Seats left is not about a Stop, so it sits in words on the price row, at the far end. Rejected: one warning mark beside the price, which did not say where the risk was; risk words under each Leg, which grew the card.
+
+**Mixed flights show the lowest, marked.** Dots under the value and the word "varies" for the group. A `≠` sign was tried: it does not read without a hover, which a phone lacks. For bags, hover, focus or tap lists each flight.
 
 **Amenities get one summary.** Their tip gives the lowest value for the whole Offer, tags the rows that differ and lists no flight: each flight's values are in the fold. Bags keep the flight list, because one flight without a checked bag changes what is paid at the airport.
 
 **The tip is a list, not a sentence.** A small title, then one row per value with the icon of the card. A "no" is muted and struck. Flights with the same values share one route heading, so only real differences take space. Rejected: a comparison table, which gets tight from three flights and needs a short label per value in every language.
 
-**Each date sits with its time.** Departure and arrival each show their own date under the time, and the `+1` marker stays for a quick scan. The Carrier and "Operated by" share one line and wrap when it is full. Rejected: the departure date beside the Carrier, which parts it from the time it dates.
+**An airport change shows in the path.** The Stop reads "NRT→HND", so it is seen without opening the warning.
+
+**Each date sits with its time.** Departure and arrival each show their own date under the time, and the `+1` marker stays for a quick scan. The Carrier and "Operated by" share one line and wrap when it is full. Times never wrap. Rejected: the departure date beside the Carrier, which parts it from the time it dates.
+
+**One airline is named once.** When every flight has the same marketing Carrier, its logo and name sit above the Legs with the fare family name, and the traveler view drops the name from each Leg. On a phone-width card (25rem and under) the fare family name moves to the fare line beside the price, so the airline name keeps one line. Otherwise each Leg's Carrier line starts with its logo. Rejected: a logo column beside the Legs, which squeezed the times on a phone until they wrapped; a small logo on the first Leg only, which reads as that Leg's airline.
+
+**The cabin is a word on the fare line.** It reads with the fare rules, and says "varies" when flights differ. The Amenity icons keep their own summary.
 
 **Fare rules keep their words.** They are money facts, so a shape only repeats them. The brand name and rules run inline and wrap into one or two rows.
 
-**A reprice sits beside the price.** A small arrow and words, so the change is read with the amount it changed.
+**A reprice is an arrow before the price.** Up is in the negative (danger) colour, down in the positive (success) colour, with the words for screen readers. A change across currencies has a two-way arrow in the warning colour. The amount keeps the text colour. Rejected: a coloured amount, which shouted over the rest of the card.
 
 **Bags are never guessed.** An unsent allowance shows nothing, and nothing is claimed for a flight that sent none.
 
@@ -103,4 +114,4 @@ Props. Every other `article` attribute passes through.
 
 A typed fixture, shown as the story's args:
 
-<Fixture of={Stories.MinContent} arg="offer" />
+<Fixture of={Stories.OneWayNonstop} arg="offer" />

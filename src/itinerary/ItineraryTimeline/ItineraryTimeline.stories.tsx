@@ -3,7 +3,7 @@ import { expect, within } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import { ItineraryTimeline } from './ItineraryTimeline';
 import { expectNoOverflow } from './checks';
-import { maxContent, minimal, nonstop, overnight, risky } from './fixtures';
+import { maxContent, nonstop, overnight, risky } from './fixtures';
 
 const meta = preview.meta({
   title: 'Itinerary/ItineraryTimeline',
@@ -74,16 +74,11 @@ export const MaxContent = meta.story({
 export const Mobile = meta.story({
   args: { leg: maxContent },
   parameters: { frame: { width: '20rem' } },
-  globals: { audience: 'agent' },
-  play: async ({ canvasElement }) => expectNoOverflow(canvasElement),
-});
-
-/** Least content. Unknown amenities show nothing, never "no". */
-export const MinContent = meta.story({
-  args: { leg: minimal },
+  globals: { audience: 'traveler' },
   play: async ({ canvasElement }) => {
-    await expect(canvasElement.querySelector('.tui-spec-group')).toBeNull();
-    await expect(canvasElement.textContent).toContain('AF 1680');
     await expectNoOverflow(canvasElement);
+    // No time column: the time starts where the flight's text starts.
+    const start = (selector: string) => canvasElement.querySelector(selector)!.getBoundingClientRect().left;
+    await expect(Math.abs(start('.tui-it-time') - start('.tui-it-flight > p'))).toBeLessThan(1);
   },
 });

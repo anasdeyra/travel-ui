@@ -1,4 +1,4 @@
-import { useId, useRef, type ReactNode } from 'react';
+import { useId, useRef, type PointerEvent, type ReactNode } from 'react';
 
 import './HoverTip.css';
 
@@ -33,6 +33,10 @@ export function HoverTip({ label, tip, describe = true, className, tipClassName,
       if (popover.current?.matches(':popover-open')) popover.current.hidePopover();
     }, 150);
   };
+  // A finger "leaves" as soon as it lifts, so touch never hides: a tap outside closes the popover.
+  const leave = (event: PointerEvent) => {
+    if (event.pointerType !== 'touch') hide();
+  };
   return (
     <>
       <button
@@ -42,7 +46,7 @@ export function HoverTip({ label, tip, describe = true, className, tipClassName,
         aria-label={label}
         aria-describedby={describe ? id : undefined}
         onMouseEnter={show}
-        onMouseLeave={hide}
+        onPointerLeave={leave}
         onFocus={show}
         onBlur={hide}
         onClick={show}
@@ -56,7 +60,7 @@ export function HoverTip({ label, tip, describe = true, className, tipClassName,
         className={['tui-tip', tipClassName].filter(Boolean).join(' ')}
         style={{ positionAnchor: anchor }}
         onMouseEnter={show}
-        onMouseLeave={hide}
+        onPointerLeave={leave}
       >
         {tip}
       </div>

@@ -58,16 +58,20 @@
   }
   .tui-fo-leg {
     display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr);
-    column-gap: var(--tui-space-3);
     row-gap: var(--tui-space-2);
   }
-  .tui-fo-meta {
-    grid-column: 2;
+  .tui-fo-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-2);
   }
   /* A part moves to the next line whole. */
-  .tui-fo-meta > span {
+  .tui-fo-meta > span:not(.tui-fo-logo),
+  .tui-fo-stops > span {
     display: inline-block;
+  }
+  .tui-fo-stops > span {
+    overflow-wrap: normal;
   }
   /* Departure, a line with one dot per Stop, arrival. */
   .tui-fo-journey {
@@ -119,15 +123,19 @@
     background: var(--tui-color-surface-raised);
   }
   .tui-fo-logo {
-    display: grid;
+    display: inline-grid;
+    flex: none;
     place-items: center;
-    align-self: start;
-    inline-size: 2rem;
-    block-size: 2rem;
+    vertical-align: middle;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
     border-radius: var(--tui-radius-sm);
     border: 1px solid var(--tui-color-border);
     font-size: var(--tui-font-size-xs);
     overflow: hidden;
+  }
+  .tui-fo-meta > .tui-fo-logo {
+    margin-inline-end: var(--tui-space-2);
   }
   .tui-fo-logo > * {
     grid-area: 1 / 1;
@@ -144,6 +152,7 @@
     white-space: nowrap;
   }
   .tui-fo-time {
+    white-space: nowrap;
     font-size: var(--tui-font-size-md);
     font-weight: var(--tui-font-weight-semibold);
   }
@@ -156,13 +165,43 @@
   .tui-fo-summary {
     margin-block-start: var(--tui-space-2);
   }
-  .tui-fo-warning {
-    justify-content: center;
-    color: var(--tui-color-warning);
-    box-shadow: inset 0 0 0 1px var(--tui-color-warning);
+  /* Under the Leg only on a wide card (see below). */
+  .tui-fo-summary.tui-fo-summary-legs {
+    display: none;
+    margin: 0;
   }
-  .tui-fo-warning .tui-icon {
-    fill: none;
+  /* Tight, so bags and Amenities share a row when the width allows. */
+  .tui-fo-summary .tui-spec-group {
+    column-gap: var(--tui-space-2);
+    padding-inline: var(--tui-space-2);
+  }
+  /* A risky Stop: a warning circle replaces its dot, and the words turn to the warning colour. */
+  .tui-fo-line > .tui-icon {
+    position: relative;
+    color: var(--tui-color-warning);
+  }
+  .tui-fo-path[data-risk] > .tui-fo-stops {
+    color: var(--tui-color-warning);
+  }
+  .tui-fo-path {
+    position: relative;
+  }
+  .tui-fo-stop-risk {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tui-radius-sm);
+    background: transparent;
+    cursor: help;
+  }
+  .tui-fo-stop-risk:focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+  .tui-fo-path .tui-tip {
+    text-align: start;
   }
   .tui-fo-risk-list ul {
     list-style: disc;
@@ -172,7 +211,11 @@
     margin-block-start: var(--tui-space-2);
     font-size: var(--tui-font-size-xs);
   }
-  /* The brand name and its rules run inline and wrap, so they take one or two rows. */
+  /* Named in the airline row instead, unless the card is phone width. */
+  .tui-fo-fare-name {
+    display: none;
+  }
+  /* The cabin, the rules and, with mixed airlines or on a phone, the fare family run inline and wrap. */
   .tui-fo-fare,
   .tui-fo-fare ul {
     display: flex;
@@ -204,7 +247,19 @@
     letter-spacing: var(--tui-tracking-display);
     line-height: var(--tui-line-height-tight);
   }
-  .tui-fo-moved {
+  /* Only the arrow takes a colour: up is bad news, down is good, a change across currencies is neither. */
+  .tui-fo-arrow {
+    color: var(--tui-color-warning);
+  }
+  .tui-fo-price[data-moved='up'] > .tui-fo-arrow {
+    color: var(--tui-color-negative);
+  }
+  .tui-fo-price[data-moved='down'] > .tui-fo-arrow {
+    color: var(--tui-color-positive);
+  }
+  .tui-fo-seats {
+    /* At the far end, apart from the price. */
+    margin-inline-start: auto;
     font-size: var(--tui-font-size-xs);
     font-weight: var(--tui-font-weight-semibold);
     color: var(--tui-color-warning);
@@ -296,6 +351,8 @@
   }
   .tui-fo-fold .tui-itinerary {
     grid-column: 1 / -1;
+    /* The card is the width that counts here, and a container could not share the fold's columns. */
+    container-type: normal;
   }
   .tui-fo-fold > section + * {
     padding-block-start: var(--tui-space-4);
@@ -321,8 +378,18 @@
       block-size: auto;
     }
   }
-  /* Phone: the date takes its own line under the airport, without the dot. */
+  /* Phone: the date takes its own line under the airport, without the dot. The fare family leaves the
+     airline row for the fare line, so the airline name keeps one line. */
   @container (max-width: 25rem) {
+    .tui-fo-brand-fare {
+      display: none;
+    }
+    .tui-fo-fare-name {
+      display: block;
+    }
+    .tui-fo-journey {
+      column-gap: var(--tui-space-2);
+    }
     .tui-fo-sep {
       display: none;
     }
@@ -338,6 +405,13 @@
     .tui-fo-buy {
       border-block-start: 0;
       border-inline-start: 1px solid var(--tui-color-border);
+    }
+    /* One Leg is shorter than the price column: bags and Amenities fill that space, and the card gets shorter. */
+    .tui-fo-summary.tui-fo-summary-legs {
+      display: flex;
+    }
+    .tui-fo-summary-moves {
+      display: none;
     }
   }
 }

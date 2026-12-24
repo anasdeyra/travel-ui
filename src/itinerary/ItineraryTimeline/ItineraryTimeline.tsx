@@ -124,6 +124,8 @@ export function ItineraryTimeline({ leg, segmentExtra, audience = 'traveler', lo
   const agent = audience === 'agent';
   const text = (template: string, values: Record<string, string>) => formatMessage(template, values, locale);
   const departure = leg.segments[0].departure.time;
+  // A duration never breaks between its hours and minutes.
+  const duration = (minutes: number) => formatDuration(minutes, locale).replace(/ /g, '\u00a0');
 
   const endpoint = ({ location, time, terminal }: SegmentEndpoint) => {
     const offset = dayOffset(departure, time);
@@ -156,7 +158,7 @@ export function ItineraryTimeline({ leg, segmentExtra, audience = 'traveler', lo
       <div className="tui-it-row tui-it-flight">
         <p>
           {(agent ? [number, marketing.name] : [marketing.name ?? marketing.iataCode, number])
-            .concat(minutes === undefined ? undefined : formatDuration(minutes, locale))
+            .concat(minutes === undefined ? undefined : duration(minutes))
             .filter(Boolean)
             .join(' · ')}
         </p>
@@ -195,8 +197,8 @@ export function ItineraryTimeline({ leg, segmentExtra, audience = 'traveler', lo
       <li className="tui-it-connection" key={`c-${departing.id}`} data-risk={risks.length ? '' : undefined}>
         <div className="tui-it-layover">
           <p>
-            {found.minutes === undefined ? text(m.connectionUnknown, { place }) : text(m.connection, { duration: formatDuration(found.minutes, locale), place })}
-            {agent && minimum !== undefined ? <span className="tui-it-muted">{text(m.minimumConnectionTime, { duration: formatDuration(minimum, locale) })}</span> : null}
+            {found.minutes === undefined ? text(m.connectionUnknown, { place }) : text(m.connection, { duration: duration(found.minutes), place })}
+            {agent && minimum !== undefined ? <span className="tui-it-muted">{text(m.minimumConnectionTime, { duration: duration(minimum) })}</span> : null}
           </p>
           {risks.length ? (
             <ul className="tui-it-risks">
