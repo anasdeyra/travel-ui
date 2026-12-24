@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   ageOn,
   countryName,
@@ -155,7 +155,8 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
   // Passport fields wait for the four above, then their section opens by itself if something is missing.
   const due = passportRequired && !problems.givenName && !problems.familyName && !problems.sex && !problems.bornOn && PASSPORT.some((field) => problems[field]);
   const docs = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
+  // Before paint, so a section that is due on load is never seen (or tested) closed.
+  useLayoutEffect(() => {
     if (due && docs.current) docs.current.open = true;
   }, [due]);
   const docsBad = [...PASSPORT, ...OTHER_DOCUMENT].filter((field) => error(field)).length;
