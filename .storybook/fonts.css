@@ -14,3 +14,12 @@
   --lab-font-apple: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--lab-font);
   --lab-font-microsoft: 'Segoe UI Variable Text', 'Segoe UI', var(--lab-font);
 }
+
+/* Opening a fold must not change the width: the page scrollbar's space is always reserved. */
+html {
+  scrollbar-gutter: stable;
+}
+/* The reserved space follows the story's scheme. */
+html:has(#storybook-root [data-tui-root][style*='color-scheme: dark']) {
+  color-scheme: dark;
+}

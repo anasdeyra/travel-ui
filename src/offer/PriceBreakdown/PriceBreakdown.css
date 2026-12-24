@@ -203,34 +203,9 @@
     outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
     outline-offset: var(--tui-focus-ring-offset);
   }
-  .tui-pb-popover {
-    inline-size: max-content;
-    max-inline-size: min(20rem, calc(100vw - 2 * var(--tui-space-4)));
-    padding-block: var(--tui-space-3);
-    padding-inline: 0;
-    border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-lg);
-    background: var(--tui-color-surface-raised);
-    /* Above the component, which sits flat on its card. */
-    box-shadow: var(--tui-elevation-2);
-    color: var(--tui-color-text);
-    font-size: var(--tui-font-size-sm);
-    font-weight: var(--tui-font-weight-regular);
-    line-height: var(--tui-line-height-normal);
-  }
   .tui-pb-taxlist {
     display: grid;
     gap: var(--tui-space-1);
-    margin: 0;
-    padding-inline: var(--tui-pb-gutter);
-  }
-  /* Next to the button when the browser supports anchor positioning; otherwise the UA centres it in the viewport. */
-  @supports (position-area: bottom) {
-    .tui-pb-popover:popover-open {
-      margin: var(--tui-space-1);
-      position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block, flip-inline;
-    }
   }
 
   /* Agent view: every Traveler type open by default, tax codes first. */

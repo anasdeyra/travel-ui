@@ -3,8 +3,24 @@ import { expect } from 'storybook/test';
 import preview from '../../.storybook/preview';
 import { expectEveryAmountShown, expectFontIndependentLayout } from '../offer/PriceBreakdown/checks';
 import { maxContent } from '../offer/PriceBreakdown/fixtures';
-import { referenceMessages } from '../offer/PriceBreakdown/messages';
+import { expectNoOverflow as expectCardFits } from '../offer/FlightOfferCard/checks';
+import { maxContent as fullOffer } from '../offer/FlightOfferCard/fixtures';
+import { FlightOfferCard, type FlightOfferCardMessages } from '../offer/FlightOfferCard/FlightOfferCard';
+import { referenceMessages as cardMessages } from '../offer/FlightOfferCard/messages';
+import { referenceMessages as priceMessages } from '../offer/PriceBreakdown/messages';
 import { PriceBreakdown } from '../offer/PriceBreakdown/PriceBreakdown';
+import { expectNoOverflow as expectTimelineFits } from '../itinerary/ItineraryTimeline/checks';
+import { maxContent as longLeg } from '../itinerary/ItineraryTimeline/fixtures';
+import { ItineraryTimeline, type ItineraryTimelineMessages } from '../itinerary/ItineraryTimeline/ItineraryTimeline';
+import { referenceMessages as timelineMessages } from '../itinerary/ItineraryTimeline/messages';
+
+// These two share no message key. FlightOfferCard reuses some of the timeline's key names, so it gets its own set below.
+const referenceMessages = {
+  fr: { ...priceMessages.fr, ...timelineMessages.fr },
+  de: { ...priceMessages.de, ...timelineMessages.de },
+  ar: { ...priceMessages.ar, ...timelineMessages.ar },
+  ja: { ...priceMessages.ja, ...timelineMessages.ja },
+};
 
 // One component per row of this page: add each new component here with its max-content fixture (docs/dev/typography.md).
 const meta = preview.meta({
@@ -13,13 +29,37 @@ const meta = preview.meta({
   args: { locale: 'en', ...maxContent },
   parameters: { frame: { width: '20rem', card: true, flush: true }, messages: referenceMessages },
   globals: { audience: 'agent' },
+  render: (args) => (
+    <>
+      <PriceBreakdown {...args} />
+      <ItineraryTimeline
+        leg={longLeg}
+        audience="agent"
+        locale={args.locale}
+        messages={args.messages as Partial<ItineraryTimelineMessages> | undefined}
+        style={{ paddingInline: 'var(--tui-space-4)', marginBlockStart: 'var(--tui-space-4)' }}
+      />
+      <FlightOfferCard
+        offer={fullOffer}
+        audience="agent"
+        locale={args.locale}
+        messages={cardMessages[args.locale as keyof typeof cardMessages] as Partial<FlightOfferCardMessages> | undefined}
+        itineraryMessages={timelineMessages[args.locale as keyof typeof timelineMessages]}
+        priceMessages={priceMessages[args.locale as keyof typeof priceMessages]}
+      />
+    </>
+  ),
 });
 
 /** Layout holds in this font: no overflow, line box unchanged. */
 const font = (name: 'roboto' | 'apple' | 'microsoft' | 'open-sans' | 'montserrat' | 'oswald' | 'merriweather') =>
   ({
     globals: { font: name },
-    play: async ({ canvasElement }: { canvasElement: HTMLElement }) => expectFontIndependentLayout(canvasElement),
+    play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+      await expectFontIndependentLayout(canvasElement);
+      await expectTimelineFits(canvasElement);
+      await expectCardFits(canvasElement);
+    },
   }) as const;
 
 // An OS font cannot be bundled: it differs per machine, so Chromatic does not snapshot it. The checks still run.

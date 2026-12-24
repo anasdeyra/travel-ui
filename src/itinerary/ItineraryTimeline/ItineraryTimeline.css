@@ -1,0 +1,207 @@
+@layer travel-ui {
+  /* Three columns shared by every row: time, rail, content. */
+  .tui-itinerary {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: fit-content(40%) var(--tui-space-4) minmax(0, 1fr);
+    column-gap: var(--tui-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--tui-font-family);
+    font-size: var(--tui-font-size-sm);
+    line-height: var(--tui-line-height-normal);
+    font-variant-numeric: var(--tui-font-numeric);
+    color: var(--tui-color-text);
+    overflow-wrap: anywhere;
+  }
+  .tui-itinerary p,
+  :where(.tui-itinerary ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tui-it-segment,
+  .tui-it-row {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+  .tui-it-time {
+    grid-column: 1;
+    text-align: end;
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-it-time sup {
+    margin-inline-start: 0.125rem;
+    font-size: var(--tui-font-size-xs);
+    line-height: 0;
+    color: var(--tui-color-muted);
+  }
+  .tui-it-place,
+  .tui-it-flight > p,
+  .tui-it-specs,
+  .tui-it-layover {
+    grid-column: 3;
+  }
+  .tui-it-place {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--tui-space-2);
+    min-inline-size: 0;
+  }
+  .tui-it-muted,
+  .tui-it-meta,
+  .tui-it-flight {
+    color: var(--tui-color-muted);
+  }
+  .tui-it-meta {
+    flex-basis: 100%;
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-it-flight {
+    padding-block: var(--tui-space-2);
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-it-specs {
+    margin-block-start: var(--tui-space-1);
+  }
+
+  /*
+   * Rail, in the middle column of each row: absolutely placed, so each piece spans its row's full height and meets the
+   * next one. A dot sits on the middle of the first line (0.75em at line height 1.5).
+   */
+  .tui-it-end,
+  .tui-it-flight,
+  .tui-it-connection {
+    --tui-it-dot: 0.75em;
+    --tui-it-dotted: repeating-linear-gradient(var(--tui-color-border) 0 3px, transparent 3px 6px);
+    --tui-it-solid: linear-gradient(var(--tui-color-border) 0 0);
+    position: relative;
+  }
+  .tui-it-end::before,
+  .tui-it-flight::before,
+  .tui-it-connection::before,
+  .tui-it-end::after {
+    content: '';
+    position: absolute;
+    /* Both lines named: with only a start line, an absolute item would run to the row's far edge. */
+    grid-column: 2 / 3;
+    inset-block: 0;
+    inset-inline-start: calc(50% - 1px);
+    inline-size: 2px;
+    background: var(--tui-it-solid);
+  }
+  .tui-it-connection::before {
+    background: var(--tui-it-dotted);
+  }
+  /* A Leg starts and ends at a dot. */
+  .tui-it-segment:first-child > .tui-it-end:first-child::before {
+    inset-block-start: var(--tui-it-dot);
+  }
+  .tui-it-segment:last-child > .tui-it-end:last-child::before {
+    inset-block-end: auto;
+    block-size: var(--tui-it-dot);
+  }
+  /* Around a Connection the rail turns dotted at the dot. */
+  .tui-it-segment:not(:last-child) > .tui-it-end:last-child::before {
+    background:
+      var(--tui-it-solid) top / 100% var(--tui-it-dot) no-repeat,
+      var(--tui-it-dotted);
+  }
+  .tui-it-segment:not(:first-child) > .tui-it-end:first-child::before {
+    background:
+      var(--tui-it-solid) bottom / 100% calc(100% - var(--tui-it-dot)) no-repeat,
+      var(--tui-it-dotted);
+  }
+  .tui-it-end::after {
+    inset-block: calc(var(--tui-it-dot) - 0.3125rem) auto;
+    inset-inline-start: calc(50% - 0.3125rem);
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    box-sizing: border-box;
+    border: 2px solid var(--tui-color-muted);
+    border-radius: var(--tui-radius-full);
+    background: var(--tui-color-surface-raised);
+  }
+
+  .tui-it-connection {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+  .tui-it-layover {
+    margin-block: var(--tui-space-3);
+    padding-block: var(--tui-space-2);
+    padding-inline: var(--tui-space-3);
+    border: 1px solid transparent;
+    border-radius: var(--tui-radius-md);
+    background: var(--tui-color-state-hover);
+    font-weight: var(--tui-font-weight-medium);
+  }
+  .tui-it-connection[data-risk] .tui-it-layover {
+    border-color: var(--tui-color-warning);
+  }
+  .tui-it-layover > p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--tui-space-3);
+  }
+  /* The words carry the warning; colour and icon only repeat it. */
+  .tui-itinerary .tui-it-risks {
+    display: grid;
+    gap: var(--tui-space-1);
+    margin-block-start: var(--tui-space-1);
+    color: var(--tui-color-warning);
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-it-risks > li {
+    display: flex;
+    gap: var(--tui-space-2);
+  }
+  .tui-it-risks .tui-icon {
+    margin-block-start: 0.0625rem;
+    fill: none;
+  }
+
+  /* Phone: no time column. The rail sits at the start and each time leads its airport's line. */
+  @container (max-width: 25rem) {
+    .tui-it-segment,
+    .tui-it-connection {
+      grid-template-columns: var(--tui-space-4) minmax(0, 1fr);
+      column-gap: var(--tui-space-2);
+    }
+    .tui-it-place,
+    .tui-it-flight > p,
+    .tui-it-specs,
+    .tui-it-layover {
+      grid-column: 2;
+    }
+    .tui-it-flight::before,
+    .tui-it-connection::before {
+      grid-column: 1 / 2;
+    }
+    .tui-it-end {
+      display: block;
+      padding-inline-start: calc(var(--tui-space-4) + var(--tui-space-2));
+    }
+    .tui-it-place {
+      display: inline;
+    }
+    .tui-it-place > * {
+      margin-inline-start: var(--tui-space-2);
+    }
+    .tui-it-place > .tui-it-meta {
+      display: block;
+      margin-inline-start: 0;
+    }
+    .tui-it-end::before {
+      inset-inline-start: calc(var(--tui-space-4) / 2 - 1px);
+    }
+    .tui-it-end::after {
+      inset-inline-start: calc(var(--tui-space-4) / 2 - 0.3125rem);
+    }
+  }
+}

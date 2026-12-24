@@ -6,7 +6,7 @@ Flights only for v1. 14 components, built in [roadmap](../product/roadmap.md) or
 |----|-----------|------|------|
 | FR-C1 | PriceBreakdown | Results | Show the Price breakdown per Traveler type and Price line, with "Not included in the total" apart. Never add, multiply or round. Reusable on card, details and checkout. |
 | FR-C2 | OfferStateBanner | Selection | Show Offer state in order: sold out, expired, repriced, bookable. Reprice as up, down or changed. Countdown uses the app's `now`. Offer a re-quote action. |
-| FR-C3 | FlightOfferCard | Results | Show one Leg: Place-local times, Day offset, Stops, Carrier logo, Codeshare, Availability, total price with fees. |
+| FR-C3 | FlightOfferCard | Results | Show one Offer, one row per Leg: Place-local times, Day offset, Stops, Carrier logo, Codeshare, Availability, one total price with fees. The full Offer opens in a fold on the same card, with FR-C4 inside. |
 | FR-C4 | ItineraryTimeline | Selection | Show Segments and Connections. Flag Short connection, Self-transfer, Airport change, Terminal change, Overnight connection. Work out Connection time, never store it. Usable in checkout and trip management. |
 | FR-C5 | FareBrandCompare | Selection | Compare Fare brands side by side: bags (Piece concept), change and refund rules, seat choice. Stack as cards on narrow screens. |
 | FR-C6 | BookingConfirmation | Post-booking | Show confirmed, pending and failed, the booking reference, ticket and calendar actions, a recovery message on failure. |
