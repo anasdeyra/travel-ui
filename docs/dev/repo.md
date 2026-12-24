@@ -4,6 +4,7 @@
 
 ```
 src/<Group>/<Name>/  one component: .tsx, .css, .stories.tsx, .mdx, fixtures.ts (for example src/offer/PriceBreakdown/)
+src/shared/          internal parts components share: hover tip, icon Specs
 src/index.ts         public exports
 src/styles/          tokens.css (--tui-* tokens), token and built-CSS tests
 src/foundations/     token stories

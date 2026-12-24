@@ -1,0 +1,149 @@
+@layer travel-ui {
+  .tui-icon {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    /* Filled with the surface, so stacked icons cover each other cleanly. */
+    fill: var(--tui-color-surface-raised);
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tui-spec-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--tui-space-3);
+    min-inline-size: var(--tui-target-min);
+    min-block-size: var(--tui-target-min);
+    padding: var(--tui-space-1) var(--tui-space-3);
+    border: 0;
+    border-radius: var(--tui-radius-md);
+    background: var(--tui-color-state-hover);
+    color: var(--tui-color-text);
+    font: inherit;
+    font-size: var(--tui-font-size-xs);
+    cursor: help;
+    transition: background var(--tui-motion-effects-fast);
+  }
+  .tui-spec-group:hover {
+    background: var(--tui-color-state-pressed);
+  }
+  .tui-spec-group:focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+  .tui-spec {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tui-space-1);
+  }
+  .tui-spec-icon {
+    position: relative;
+    display: inline-flex;
+  }
+  .tui-spec-icon > .tui-icon + .tui-icon {
+    margin-inline-start: 0.0625rem;
+  }
+  .tui-spec-mark {
+    position: absolute;
+    inset-block-end: -0.25rem;
+    inset-inline-end: -0.375rem;
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    border-radius: var(--tui-radius-full);
+    background: var(--tui-color-surface-raised);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .tui-spec[data-state='included'] .tui-spec-mark {
+    color: var(--tui-color-positive);
+  }
+  .tui-spec[data-state='none'] {
+    color: var(--tui-color-muted);
+  }
+  .tui-spec[data-state='none'] .tui-spec-icon::after {
+    content: '';
+    position: absolute;
+    inset-inline: -0.125rem;
+    inset-block-start: calc(50% - 0.75px);
+    border-block-start: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  .tui-spec-times::before {
+    content: '×' attr(data-times);
+  }
+  /* Dots under each value that differs, and one sign for the group. */
+  .tui-spec[data-varies] {
+    border-block-end: 2px dotted var(--tui-color-muted);
+  }
+  .tui-spec-group:has([data-varies])::after {
+    content: '≠';
+    color: var(--tui-color-muted);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  /* The tip: title and caption small and muted, route and cabin strong, one row per value. */
+  .tui-spec-tip {
+    display: grid;
+    gap: var(--tui-space-2);
+  }
+  .tui-spec-tip :is(p, ul) {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: inherit;
+  }
+  .tui-spec-tip ul {
+    display: grid;
+    gap: var(--tui-space-2);
+  }
+  .tui-spec-tip .tui-spec-title,
+  .tui-spec-tip .tui-spec-caption {
+    font-size: var(--tui-font-size-xs);
+    color: var(--tui-color-muted);
+  }
+  .tui-spec-title {
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-spec-route,
+  .tui-spec-row:not(:has(.tui-spec-icon), [data-state='none']) {
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  /* Under a route, the cabin steps down to an overline so the two headings do not compete. */
+  .tui-spec-tip section .tui-spec-row:not(:has(.tui-spec-icon), [data-state='none']) {
+    font-size: var(--tui-font-size-xs);
+    color: var(--tui-color-muted);
+    text-transform: uppercase;
+  }
+  .tui-spec-tip section {
+    display: grid;
+    gap: var(--tui-space-2);
+    padding-block-start: var(--tui-space-2);
+    border-block-start: 1px solid var(--tui-color-border);
+  }
+  /* A second set of Travelers on the same flight. */
+  .tui-spec-tip ul + ul {
+    padding-block-start: var(--tui-space-2);
+    border-block-start: 1px dashed var(--tui-color-border);
+  }
+  .tui-spec-row {
+    display: flex;
+    gap: var(--tui-space-3);
+  }
+  .tui-spec-tag {
+    margin-inline-start: auto;
+    font-size: var(--tui-font-size-xs);
+    font-weight: var(--tui-font-weight-regular);
+    color: var(--tui-color-muted);
+  }
+  .tui-specs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tui-space-2);
+  }
+}

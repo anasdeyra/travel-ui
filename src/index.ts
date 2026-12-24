@@ -2,3 +2,7 @@ import './styles/tokens.css';
 
 export { PriceBreakdown } from './offer/PriceBreakdown/PriceBreakdown';
 export type { PriceBreakdownProps, PriceBreakdownMessages } from './offer/PriceBreakdown/PriceBreakdown';
+export { FlightOfferCard } from './offer/FlightOfferCard/FlightOfferCard';
+export type { FlightOfferCardProps, FlightOfferCardMessages } from './offer/FlightOfferCard/FlightOfferCard';
+export { ItineraryTimeline } from './itinerary/ItineraryTimeline/ItineraryTimeline';
+export type { ItineraryTimelineProps, ItineraryTimelineMessages } from './itinerary/ItineraryTimeline/ItineraryTimeline';

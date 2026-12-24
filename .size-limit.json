@@ -9,12 +9,37 @@
   {
     "name": "PriceBreakdown (built JS, with core; CSS not measured, see conclusion)",
     "path": "dist/index.js",
+    "import": "{ PriceBreakdown }",
     "ignore": [
       "react",
       "react-dom",
       "react/jsx-runtime"
     ],
     "limit": "3 kB",
+    "gzip": true
+  },
+  {
+    "name": "ItineraryTimeline (built JS, with core; CSS not measured)",
+    "path": "dist/index.js",
+    "import": "{ ItineraryTimeline }",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "5 kB",
+    "gzip": true
+  },
+  {
+    "name": "FlightOfferCard (built JS, with core, timeline and price breakdown; CSS not measured)",
+    "path": "dist/index.js",
+    "import": "{ FlightOfferCard }",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "10 kB",
     "gzip": true
   }
 ]

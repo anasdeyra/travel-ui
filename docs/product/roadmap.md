@@ -6,7 +6,7 @@ v1 is flights only: 14 components ([catalogue](../requirements/catalogue.md)), b
 
 | Tier | Components |
 |------|------------|
-| 1. Display only | PriceBreakdown (C1), OfferStateBanner (C2), FlightOfferCard (C3), ItineraryTimeline (C4) |
+| 1. Display only | PriceBreakdown (C1), OfferStateBanner (C2), ItineraryTimeline (C4), then FlightOfferCard (C3), which uses it |
 | 2. Grids and drawers | FareBrandCompare (C5), BookingConfirmation (C6), FareRulesDrawer (C7) |
 | 3. Interactive | FilterSortPanel (C8), PriceCalendar (C9), TravelerForm (C10) |
 | 4. Composites | FlightSearchBar (C11), CheckoutShell (C12), ManageTrip (C13), SeatMap (C14) |

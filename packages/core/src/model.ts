@@ -51,6 +51,25 @@ export interface RatingValue {
 
 export type CabinClass = 'economy' | 'premiumEconomy' | 'business' | 'first';
 
+/** A service on board: offered or not, and whether the ticket includes it. No `cost`: the provider did not say. */
+export interface CabinService {
+  readonly available: boolean;
+  readonly cost?: 'free' | 'paid' | 'freeOrPaid';
+}
+
+/**
+ * In-cabin features of one Segment, for the cabin sold (Duffel `cabin.amenities`). Every field is optional:
+ * absent means unknown, never "no".
+ */
+export interface Amenities {
+  readonly wifi?: CabinService;
+  /** A meal or snack served on board. */
+  readonly meal?: CabinService;
+  readonly power?: boolean;
+  readonly seatPitch?: 'less' | 'standard' | 'more';
+  readonly seatType?: 'standard' | 'extraLegroom' | 'skycouch' | 'recliner' | 'angleFlat' | 'fullFlat' | 'suite';
+}
+
 /** One flight with one flight number. Codeshare when operatingCarrier differs from marketingCarrier. */
 export interface Segment {
   readonly id: string;
@@ -64,6 +83,7 @@ export interface Segment {
   readonly operatingFlightNumber?: string;
   readonly duration?: IsoDuration;
   readonly cabin?: CabinClass;
+  readonly amenities?: Amenities;
 }
 /**
  * Provider facts about one Connection that its two Segments cannot show.

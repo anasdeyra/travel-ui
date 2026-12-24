@@ -49,6 +49,7 @@ One meaning per term. Use these words in code, docs and stories.
 | **Terminal change** | Same airport, both terminals known, and they differ. |
 | **Open-jaw** | A round trip where exactly one end differs between the two Legs. Both ends differ is multi-city. |
 | **Codeshare** | A flight sold under one airline's number and flown by another. |
+| **Amenity** | An in-cabin feature on a Segment: Wi-Fi, meal, power, seat pitch or seat type. Provider data about the cabin, not an Ancillary the traveler buys. Wi-Fi and meal may be **included** in the ticket or **paid** on board. Not sent means unknown, never "no". |
 | **Traveler type** | Adult, child or infant, by the provider's age rules. |
 
 ## Fares and bags

@@ -1,0 +1,104 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import * as Stories from './FlightOfferCard.stories';
+
+<Meta of={Stories} />
+
+# FlightOfferCard
+
+<StatusBadge of={Stories} />
+
+One flight Offer as a compact result row, with the full Offer in a fold.
+
+## Problem
+
+A results list repeats one row many times. It must stay small, yet a traveler must not pick an Offer without seeing its price, bags, fare rules and risks. See [FR-C3](../../../docs/requirements/catalogue.md).
+
+## Hypothesis
+
+Without opening anything, a traveler sees each Leg and, beside the total price, what is not included, the bags, cabin, Amenities, risks and fare rules of the whole Offer. Bags and Amenities are shapes and risks and seats left are one warning triangle, with their words one hover, focus or tap away. The fold holds the rest. No provider-specific branch.
+
+**Rejected if** any case needs a provider branch, one of those facts is absent from the closed card, a risk is not marked or a fare rule needs a tap, unsent data is shown as "no" or claimed for a flight that did not send it, or an accessibility check fails.
+
+**Status:** Accepted (2026-12-23). Every story passes its `play` test and the accessibility check in light and dark.
+
+**Limits:**
+
+- No usability test with people. Compactness was judged by eye, not measured. Whether people read the icons without their words is the open risk.
+- A value that one flight did not send shows only in the fold, unless it is a "no".
+- The closed card does not say how many travelers the price covers. The fold's price breakdown does.
+- Risks and seats left show as one triangle. What they are and on which Leg needs a hover, focus or tap, and was not tested with people.
+- Meal data was not checked against a provider payload: Duffel sends none.
+- Flight numbers are padded to four digits for display (`UA 0032`).
+- Carrier logos use the light mark on a light tile in both schemes. The dark files of [ADR 0005](../../../docs/adr/0005-carrier-logos-from-soaring-symbols.md) are not used yet.
+- Only the first Carrier logo of a Leg shows.
+- Fare rules come from `FareBrand`. Penalty amounts wait for FareRulesDrawer (FR-C7).
+- Bag weights are not shown.
+- Expiry has no countdown and there is no re-quote action: that is OfferStateBanner (FR-C2).
+- A terminal change shows in the fold only.
+- The `fr`, `de`, `ar` and `ja` reference messages are machine-written. A native speaker has not checked them.
+- The size budget measures built JS only, not CSS.
+- Not tried with a screen reader by hand.
+
+<Install name="FlightOfferCard" />
+
+## Two audiences
+
+The traveler view starts with the fold closed and names carriers. The agent view starts open and shows flight numbers and codes. The traveler view drops those. Price, bags, rules and risks show in both.
+
+<div className="tui-docs-pair">
+  <div>
+    <State of={Stories.Traveler} />
+  </div>
+  <div>
+    <State of={Stories.Agent} />
+  </div>
+</div>
+
+## Implementation process
+
+**Research** (short pass). Price is the main choice criterion ([Smashing Magazine](https://www.smashingmagazine.com/2023/07/reimagining-flight-search-ux)). Google Flights shows bag icons on the result row ([Thrifty Traveler](https://thriftytraveler.com/guides/google-flights/baggage-allowance-search-results)), and Booking.com users praised clear bag icons ([Lyssna](https://www.lyssna.com/blog/flight-search-ux-booking-vs-expedia/)). Nothing was found on tooltips for icon rows. Kayak's price covers taxes and mandatory fees but not optional extras ([Kayak help](https://www.kayak.co.uk/c/help/pricing/baggage-fees-flight-prices.62030.faq)). Nothing was found on self-transfer warnings in result lists. Baymard's card guidelines are paywalled.
+
+**All Legs in one card.** One Offer, one price, one Select. Rejected: one Leg per card, which shows a whole-trip price beside one direction.
+
+**One summary beside the price.** Bags as stacked icons (one per bag), cabin and Amenity icons (a check for included, `$` for paid, struck through for none), with one warning triangle before the bags when any Leg has a risk or few seats are left. Its tip lists the risks of each Leg and the seats left. It stands for the whole Offer, so Leg rows keep times, Stops and carriers. Rejected: a strip and risk words on each Leg row, which repeated shapes and grew the card.
+
+**Mixed flights show the lowest, marked.** Dots under the value and a `≠` for the group. For bags, hover, focus or tap lists each flight.
+
+**Amenities get one summary.** Their tip gives the lowest value for the whole Offer, tags the rows that differ and lists no flight: each flight's values are in the fold. Bags keep the flight list, because one flight without a checked bag changes what is paid at the airport.
+
+**The tip is a list, not a sentence.** A small title, then one row per value with the icon of the card. A "no" is muted and struck. Flights with the same values share one route heading, so only real differences take space. Rejected: a comparison table, which gets tight from three flights and needs a short label per value in every language.
+
+**Fare rules keep their words.** They are money facts, so a shape only repeats them. The brand name and rules run inline and wrap into one or two rows.
+
+**A reprice sits beside the price.** A small arrow and words, so the change is read with the amount it changed.
+
+**Bags are never guessed.** An unsent allowance shows nothing, and nothing is claimed for a flight that sent none.
+
+**Two empty slots.** `badges` and `actions` take app content. Ranking, saving and comparing belong to the app. Rejected: built-in buttons and per-Leg checkboxes.
+
+**One fold, native `details`, opened by a round button beside Select.** The button keeps both actions in one place and drops the full-width row. Its name is read and shown on hover as "Flight details". It holds ItineraryTimeline per Leg, with each Segment's bags, and PriceBreakdown. Rejected: a drawer, and a callback only.
+
+## Data contract
+
+Input types, from `@travel-ui/core`:
+
+<TypeDef names={['Offer', 'FlightOffer', 'Availability', 'BaggageAllowance', 'FareBrand']} />
+
+Props. Every other `article` attribute passes through.
+
+| Prop | Type | Meaning |
+| --- | --- | --- |
+| `offer` | `FlightOffer`, required | The Offer as the provider sent it. |
+| `onSelect` | function, optional | Called with the Offer. Absent: no button. |
+| `badges`, `actions` | React nodes, optional | App content in the header. |
+| `now` | string, optional | ISO 8601 instant. Needed to show an expired Offer. |
+| `logoBaseUrl` | string, optional | Folder with the carrier logo files. |
+| `audience` | `agent` or `traveler` | Default `traveler`. |
+| `locale` | string | Default `en`. |
+| `messages`, `itineraryMessages`, `priceMessages` | optional | Label overrides for the card, the timeline and the price breakdown. |
+
+A typed fixture, shown as the story's args:
+
+<Fixture of={Stories.MinContent} arg="offer" />

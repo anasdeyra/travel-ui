@@ -1,0 +1,86 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import * as Stories from './ItineraryTimeline.stories';
+
+<Meta of={Stories} />
+
+# ItineraryTimeline
+
+<StatusBadge of={Stories} />
+
+One Leg read top to bottom: each Segment, and each Connection with its risks.
+
+## Problem
+
+A result row says "1 stop" and hides what the stop costs: another airport, separate tickets, a night, a different operating carrier. Teams hand-build the detail view per provider and drop some of these. See [FR-C4](../../../docs/requirements/catalogue.md).
+
+## Hypothesis
+
+A traveler can find every Connection risk, operating carrier, cabin and Amenity of a Leg in one top-to-bottom list, with no provider-specific branch. Risks, carrier and cabin need no tap. Amenities show as icons, with their words on hover, focus or tap.
+
+**Rejected if** any case needs a provider branch, a risk or operating carrier is hidden or absent in either view, or an accessibility check fails.
+
+**Status:** Accepted (2026-12-23). Every story passes its `play` test and the accessibility check in light and dark. No case needed a provider branch.
+
+**Limits:**
+
+- No usability test with people: "can find" rests on everything being visible, which the stories check.
+- One cabin and one set of Amenities per Segment. Travelers in different cabins on one Segment are not modelled.
+- Technical stops and aircraft type are not modelled, so they do not show.
+- Carrier logos do not show.
+- Bags belong to the Offer, not the Leg: a parent may add them per Segment through `segmentExtra`.
+- No test with people on whether the icons read without their words.
+- The Amenities shape follows the Duffel SDK types (4.24.0). It was not checked against a live response or an NDC message.
+- The `fr`, `de`, `ar` and `ja` reference messages are machine-written. A native speaker has not checked them.
+- The size budget measures built JS only, not CSS.
+- Not tried with a screen reader by hand.
+
+<Install name="ItineraryTimeline" />
+
+## Two audiences
+
+Both views show every Segment, Connection and risk, with nothing folded. The traveler view names places first. The agent view puts IATA codes first, adds the operating flight number and the minimum connection time (MCT). The traveler view drops those two.
+
+<div className="tui-docs-pair">
+  <div>
+    <State of={Stories.Traveler} />
+  </div>
+  <div>
+    <State of={Stories.Agent} />
+  </div>
+</div>
+
+## Implementation process
+
+**Research** (short pass). The [Duffel SDK types](https://cdn.jsdelivr.net/npm/@duffel/api@4.24.0/dist/booking/Offers/OfferTypes.d.ts) send Wi-Fi, power, seat pitch and seat type per passenger and Segment, and no meals. The [US DOT 2016 rule](https://www.federalregister.gov/documents/2016/11/03/2016-26178/enhancing-airline-passenger-protections-iii) requires the operating carrier before booking, including on mobile. EU rules were not checked. An [Alaska Airlines student study](https://www.hcde.washington.edu/files/imgs/capstone/2019/alaska-transfer.pdf) found price and layover time drive the choice. Baymard's flight guidelines are paywalled. No teardown of Google Flights or Kayak was found.
+
+**Vertical rail.** Rejected: a proportional horizontal bar. It compares durations well, but has no room for risks or details on a phone.
+
+**One Leg per timeline.** The card renders one per Leg, and checkout or trip management can use it without an Offer.
+
+**Amenities on Segment.** An optional, additive field beside `cabin`, with `meal` shaped like `wifi`. Absent means unknown, so nothing shows; a struck-through icon shows only when the provider says no.
+
+**Icons, not a list of words.** A check means included, `$` paid. Rejected: words under each flight, which made every Segment four lines.
+
+**Risks as words.** Facts come from `describeConnection`. Colour and border only repeat the words. Nothing is folded, so the parent decides what to fold.
+
+## Data contract
+
+Input types, from `@travel-ui/core`:
+
+<TypeDef names={['Leg', 'Connection', 'Segment', 'SegmentEndpoint', 'Amenities']} />
+
+Props. Every other `ol` attribute passes through.
+
+| Prop | Type | Meaning |
+| --- | --- | --- |
+| `leg` | `Leg`, required | The Segments and Connection facts of one direction. |
+| `segmentExtra` | function, optional | Returns extra content for one Segment, shown before its cabin and Amenities. |
+| `audience` | `agent` or `traveler` | Which view. Default `traveler`. |
+| `locale` | string | Default `en`. Formats times, dates and durations. |
+| `messages` | `ItineraryTimelineMessages`, optional | Overrides any label. Reference sets: `fr`, `de`, `ar`, `ja`. |
+
+A typed fixture, shown as the story's args:
+
+<Fixture of={Stories.Nonstop} />
