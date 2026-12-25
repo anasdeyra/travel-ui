@@ -8,6 +8,8 @@ export interface ComboOption {
   label: string;
   /** Shown in the box once chosen. Absent: the label. */
   short?: string | undefined;
+  /** The end of `short` that stays in view when a narrow box truncates it, such as "(DFW)". */
+  keep?: string | undefined;
   /** A second line under the label. */
   detail?: string | undefined;
   tone?: 'warning' | undefined;

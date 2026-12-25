@@ -344,6 +344,7 @@ export function FlightSearchBar({
         key: place.id,
         label: agent && place.iataCode ? `${place.iataCode} · ${place.name}` : place.name,
         short: agent ? `${place.iataCode ?? ''} ${cityOf(place)}`.trim() : place.iataCode ? `${cityOf(place)} (${place.iataCode})` : place.name,
+        keep: !agent && place.iataCode ? `(${place.iataCode})` : undefined,
         detail: [agent ? undefined : place.iataCode, place.kind === 'airport' ? place.cityName : undefined].filter(Boolean).join(' · ') || undefined,
         group,
         exact: [place.name, ...(place.iataCode ? [place.iataCode] : [])],
@@ -795,10 +796,22 @@ export function FlightSearchBar({
           errorId={error ? `${uid}-${name}-error` : undefined}
           face={
             <>
+              {set.length ? (
+                <span className="tui-fsb-mark">
+                  <Icon name="check" />
+                </span>
+              ) : null}
+              {/* A narrow bar writes the values. A wider one shows a count, so its chips keep one row. */}
               <span className="tui-fsb-face" aria-hidden={set.length > 0 || undefined}>
                 {label}
+                {set.length ? (
+                  <span className="tui-fsb-values">
+                    {': '}
+                    <bdi>{set.slice(0, 2).join(', ')}</bdi>
+                    {set.length > 2 ? ` +${set.length - 2}` : ''}
+                  </span>
+                ) : null}
               </span>
-              {/* A count on screen, so a set chip stays about as wide as an empty one. The values are spoken. */}
               {set.length ? (
                 <>
                   <span className="tui-visually-hidden">

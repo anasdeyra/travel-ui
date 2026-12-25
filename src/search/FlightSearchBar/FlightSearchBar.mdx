@@ -79,7 +79,7 @@ The controls added later: typing is often the fastest way to give a date, and ca
 
 **Travelers: one stepper per type,** with its age rule taken from `adultAge`. Picked over steppers in one row and number chips. A stepper stops where the next press would make an invalid Search. "Done" is not accent-filled: Search alone is.
 
-**One popover per topic.** Picked over one sheet with everything and an inline panel. A button that holds values has a dark border and a count badge; an open one has a filled background. A screen reader hears the values. Picked over naming them on the button, which made it grow until the rows wrapped and lost their alignment; the cost is that a sighted user opens it to read them. The travelers chip counts people and shows no names. Blue stays for Search.
+**One popover per topic.** Picked over one sheet with everything and an inline panel. A button that holds values has a dark border; an open one has a filled background. From 36rem it shows a count in a pale accent tint (picked over a bare accent number and an accent outline): naming the values made buttons grow until the rows wrapped and lost their alignment, so a sighted user opens one to read them. Narrower, the buttons stack at full width, where they have room for a check mark and the values (the first two, then a count of the rest). A screen reader always hears every value. The travelers button counts people and shows no names. The accent fill stays for Search.
 
 **Codes live in the fares popover,** for both audiences. Picked over a row in the agent's view: the form is shorter, at one more press for an agent.
 
@@ -93,7 +93,7 @@ The controls added later: typing is often the fastest way to give a date, and ca
 
 **The other end of a flight is not offered,** so a Search cannot go from a place to itself.
 
-**A long place name wraps** in its box instead of being cut off.
+**A long place name is truncated** to one line in its box, so every box keeps one height. The airport code after it is never cut, and focusing the box shows the typed text. Picked over wrapping, which made From two rows high.
 
 **The search boxes turn React Aria's own filtering off.** The options arrive filtered. With it on, a grouped list crashes the performance logging of React 19 in development builds.
 

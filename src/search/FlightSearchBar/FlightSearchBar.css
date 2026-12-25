@@ -36,6 +36,17 @@
     font-size: var(--tui-font-size-xs);
   }
 
+  /* Tighter date parts, so a range stays on one row on a phone. */
+  .tui-search-bar .tui-dates {
+    padding-inline-start: var(--tui-space-1);
+  }
+  .tui-search-bar .tui-dates .tui-part[data-type='year'] {
+    padding-inline: 1px;
+  }
+  .tui-search-bar .tui-date-dash {
+    padding-inline: 2px;
+  }
+
   /* One column on a phone, two from 36rem. */
   .tui-fsb-places,
   .tui-fsb-row,
@@ -184,18 +195,60 @@
     gap: var(--tui-space-1);
     min-inline-size: 0;
   }
+  /* Narrow: one full-width chip per topic, its values written inside. */
+  .tui-fsb-actions > .tui-fsb-topics {
+    flex: 1 0 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tui-fsb-actions .tui-fsb-topic {
+    justify-items: stretch;
+  }
+  .tui-fsb-actions .tui-chip {
+    justify-content: flex-start;
+  }
   .tui-fsb-face {
     text-align: start;
   }
+  .tui-fsb-actions .tui-fsb-face {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .tui-fsb-values {
+    color: var(--tui-color-muted);
+    font-weight: var(--tui-font-weight-regular);
+  }
   .tui-fsb-count {
-    display: inline-grid;
+    display: none;
     place-items: center;
     min-inline-size: 1.25rem;
     block-size: 1.25rem;
     border-radius: var(--tui-radius-sm);
-    background: var(--tui-color-text);
-    color: var(--tui-color-surface-raised);
+    background: color-mix(in srgb, var(--tui-color-accent) 12%, var(--tui-color-surface-raised));
+    color: var(--tui-color-accent);
     font-size: var(--tui-font-size-xs);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  /* From the two-column width: a count in place of the values. */
+  @container (min-inline-size: 36rem) {
+    .tui-fsb-actions > .tui-fsb-topics {
+      flex: 0 1 auto;
+      flex-direction: row;
+      align-items: start;
+    }
+    .tui-fsb-actions .tui-chip {
+      justify-content: center;
+    }
+    .tui-fsb-actions .tui-fsb-face {
+      flex: none;
+    }
+    .tui-fsb-mark,
+    .tui-fsb-values {
+      display: none;
+    }
+    .tui-fsb-count {
+      display: inline-grid;
+    }
   }
   /* The fill alone would vanish in forced colors. */
   @media (forced-colors: active) {

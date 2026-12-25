@@ -64,6 +64,10 @@ export const MobileInteraction = meta.story({
   parameters: { frame: { width: '20rem', card: true } },
   play: async ({ canvasElement }) => {
     await expectNoOverflow(canvasElement.querySelector<HTMLElement>('.tui-search-bar')!);
+    // One row each: a long place is cut before its code, and the two dates sit side by side.
+    const from = canvasElement.querySelector<HTMLElement>('.tui-wrap-text')!;
+    await expect(from).toHaveTextContent('(DFW)');
+    for (const box of [from, canvasElement.querySelector<HTMLElement>('.tui-dates')!]) await expect(box.offsetHeight).toBeLessThan(48);
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('button', { name: /Who is flying/ }).compareDocumentPosition(canvas.getByRole('combobox', { name: 'From' }))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
     for (const name of [/Who is flying/, /Cabin & bags/, /Stops & times/, /Airlines/, /Fares/]) {

@@ -96,7 +96,7 @@
     color: var(--tui-color-muted);
   }
 
-  /* A long chosen name wraps: the text shows over the box, and the box takes its height. */
+  /* A long chosen name is truncated: the text shows over the box, its `keep` end always whole. */
   .tui-wrap {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -111,13 +111,20 @@
     visibility: hidden;
   }
   .tui-wrap-text {
+    display: flex;
+    gap: 0.25em;
+    white-space: nowrap;
     align-self: center;
     min-inline-size: 0;
     padding: var(--tui-space-2) var(--tui-space-3);
     border-inline: 1px solid transparent;
     font-size: var(--tui-font-size-md);
-    overflow-wrap: anywhere;
     pointer-events: none;
+  }
+  .tui-wrap-text > .tui-cut {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* Popovers and lists */

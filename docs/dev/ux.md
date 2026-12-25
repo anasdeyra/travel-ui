@@ -12,7 +12,7 @@ Every component follows these. Where they clash with "use the platform feature f
 
 ## Hierarchy and layout
 
-- One primary action per component: last in reading and tab order, the only accent fill beside it, raised by an elevation token. A selected state is not accent-filled, except the chosen calendar days. **Convention.**
+- One primary action per component: last in reading and tab order, the only accent fill beside it, raised by an elevation token. A selected state is not accent-filled, except the chosen calendar days; a count may sit on a pale accent tint. **Convention.**
 - Pickers and options open over the page. Opening never moves content. Outside click and Escape close. Reading folds follow [disclosure](patterns/disclosure.md). **Convention.**
 - About 7 controls per visible group at most. Past that, split, fold or use presets. **Convention.**
 - The gap between fields is at least twice the label-to-field gap. **Convention.**

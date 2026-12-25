@@ -288,8 +288,8 @@ function HighlightFirst({ first, query, latest }: { first: string | undefined; q
   return null;
 }
 
-/** The box. A press lists everything, and a long chosen name wraps instead of being cut off. */
-function ComboInput({ shown, typed, placeholder, invalid, errorId, onType, onLeave }: { shown: string; typed: boolean; placeholder?: string | undefined; invalid: boolean; errorId?: string | undefined; onType: (text: string | null) => void; onLeave: () => void }) {
+/** The box. A press lists everything. A long chosen name is truncated on one line, never its `keep` part. */
+function ComboInput({ shown, keep = '', typed, placeholder, invalid, errorId, onType, onLeave }: { shown: string; keep?: string | undefined; typed: boolean; placeholder?: string | undefined; invalid: boolean; errorId?: string | undefined; onType: (text: string | null) => void; onLeave: () => void }) {
   const state = useContext(ComboBoxStateContext);
   return (
     <span className="tui-wrap">
@@ -321,7 +321,8 @@ function ComboInput({ shown, typed, placeholder, invalid, errorId, onType, onLea
         }}
       />
       <span className="tui-wrap-text" aria-hidden="true">
-        {shown}
+        <bdi className="tui-cut">{keep ? shown.slice(0, -keep.length).trimEnd() : shown}</bdi>
+        {keep ? <bdi>{keep}</bdi> : null}
       </span>
     </span>
   );
@@ -415,7 +416,7 @@ export function ComboSelect({
       }}
     >
       <FieldLabel label={label} name={name} />
-      <ComboInput shown={shown} typed={query !== null} placeholder={placeholder} invalid={Boolean(error)} errorId={error ? errorId : undefined} onType={type} onLeave={leave} />
+      <ComboInput shown={shown} keep={query === null ? picked?.keep : undefined} typed={query !== null} placeholder={placeholder} invalid={Boolean(error)} errorId={error ? errorId : undefined} onType={type} onLeave={leave} />
       <HighlightFirst first={found[0]?.key} query={query} latest={state} />
       <Overlay className="tui-menu">
         <ListBox className="tui-list" renderEmptyState={() => <span className="tui-empty">{noMatch}</span>}>
