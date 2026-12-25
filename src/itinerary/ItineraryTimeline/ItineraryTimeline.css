@@ -122,7 +122,7 @@
     block-size: 0.625rem;
     box-sizing: border-box;
     border: 2px solid var(--tui-color-muted);
-    border-radius: var(--tui-radius-full);
+    border-radius: 50%;
     background: var(--tui-color-surface-raised);
   }
 

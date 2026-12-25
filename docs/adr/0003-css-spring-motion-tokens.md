@@ -1,6 +1,6 @@
 # 3. Spring motion through CSS tokens, no motion library
 
-**Status:** Accepted (2026-12-09). Spring values and disclosure height changed by [ADR 0010](./0010-editorial-visual-language.md).
+**Status:** Accepted (2026-12-09). Spring values and disclosure height changed by [ADR 0010](./0010-editorial-visual-language.md). Runtime dependency rule changed by [ADR 0013](./0013-react-aria-for-interactive-controls.md).
 
 ## Context
 

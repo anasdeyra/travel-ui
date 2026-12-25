@@ -12,10 +12,12 @@
     overflow-wrap: anywhere;
     interpolate-size: allow-keywords;
     --tui-tf-control: 2.75rem;
+    --tui-combo-row: var(--tui-tf-control);
     --tui-tf-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5'/%3E%3C/svg%3E") center / 1rem no-repeat;
   }
   .tui-traveler-form[data-audience='agent'] {
     --tui-tf-control: 2.25rem;
+    --tui-combo-row: var(--tui-tf-control);
     gap: var(--tui-space-3);
   }
   /* Zero specificity, so the reset never outranks a class. */
@@ -199,7 +201,10 @@
   .tui-tf-grid > .tui-tf-check {
     grid-column: 1 / -1;
   }
+  /* The same label as .tui-label. */
   .tui-tf-field > :is(label, legend) {
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
     font-weight: var(--tui-font-weight-medium);
   }
   /* The slash gives the star no spoken text: aria-required already says it. */
@@ -207,16 +212,18 @@
     content: ' *' / '';
     color: var(--tui-color-negative);
   }
-  /* The muted colour, not the border one: an input's edge needs 3:1. */
   .tui-tf-input {
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
     min-block-size: var(--tui-tf-control);
-    border: 1px solid var(--tui-color-muted);
-    border-radius: var(--tui-radius-sm);
+    border: 1px solid var(--tui-field-border);
+    border-radius: var(--tui-radius-control);
     background: var(--tui-color-surface-raised);
     color: inherit;
+  }
+  .tui-tf-input:hover {
+    border-color: var(--tui-color-text);
   }
   .tui-tf-input {
     margin: 0;
@@ -239,6 +246,12 @@
   .tui-tf-input[aria-invalid] {
     border-color: var(--tui-color-negative);
     box-shadow: inset 0 0 0 1px var(--tui-color-negative);
+  }
+  /* As in controls.css: a focused field in error shows one accent border, no ring. */
+  .tui-traveler-form .tui-tf-input.tui-tf-input[aria-invalid]:focus-visible {
+    border-color: var(--tui-focus-ring-color);
+    box-shadow: inset 0 0 0 1px var(--tui-focus-ring-color);
+    outline-color: transparent;
   }
   .tui-tf-select {
     position: relative;
@@ -278,7 +291,7 @@
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  .tui-tf-calling .tui-tf-listbox {
+  .tui-tf-calling .tui-listbox {
     inset-inline-end: auto;
     inline-size: 16rem;
   }
@@ -304,13 +317,20 @@
     min-block-size: var(--tui-target-min);
     padding: 0;
     border: 0;
+    border-radius: var(--tui-radius-control);
     background: none;
-    color: inherit;
+    color: var(--tui-color-accent);
     font: inherit;
+    font-weight: var(--tui-font-weight-medium);
     text-align: start;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
     cursor: pointer;
+  }
+  .tui-tf-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .tui-tf-link:active {
+    color: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
   }
   .tui-tf-check {
     display: flex;
@@ -337,58 +357,6 @@
     font-weight: var(--tui-font-weight-semibold);
   }
 
-  /* A search box and its list */
-  .tui-tf-combo {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .tui-tf-combo > [role='status']:not(:empty) {
-    margin-block-start: var(--tui-space-1);
-  }
-  .tui-tf-listbox {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: calc(100% + var(--tui-space-1));
-    z-index: 10;
-    box-sizing: border-box;
-    max-block-size: 16rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: var(--tui-space-1);
-    border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-md);
-    background: var(--tui-color-surface-raised);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
-    font-weight: var(--tui-font-weight-regular);
-  }
-  .tui-tf-option {
-    display: grid;
-    align-content: center;
-    min-block-size: var(--tui-tf-control);
-    padding: var(--tui-space-1) var(--tui-space-2);
-    border-radius: var(--tui-radius-sm);
-    cursor: pointer;
-  }
-  .tui-tf-option > span + span {
-    color: var(--tui-color-muted);
-    font-size: var(--tui-font-size-xs);
-  }
-  .tui-tf-option[aria-selected='true'] {
-    background: var(--tui-color-state-hover);
-  }
-  .tui-tf-option[data-chosen] {
-    font-weight: var(--tui-font-weight-semibold);
-  }
-  /* Names in another direction than the box they belong to. */
-  .tui-tf-option > span {
-    unicode-bidi: plaintext;
-  }
-  .tui-tf-option-group {
-    padding: var(--tui-space-2) var(--tui-space-2) var(--tui-space-1);
-    color: var(--tui-color-muted);
-    font-size: var(--tui-font-size-xs);
-  }
   .tui-tf-filled {
     display: flex;
     flex-wrap: wrap;
@@ -486,7 +454,7 @@
     block-size: 2.25rem;
     padding-inline: var(--tui-space-3);
     border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-full);
+    border-radius: var(--tui-radius-control);
   }
   .tui-tf-find-button {
     background: var(--tui-color-surface-raised);
@@ -525,7 +493,7 @@
     min-block-size: var(--tui-tf-control);
     padding: var(--tui-space-1) var(--tui-space-3);
     border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-lg);
+    border-radius: var(--tui-radius-control);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -548,17 +516,10 @@
     margin-inline-start: var(--tui-space-1);
     color: var(--tui-color-muted);
   }
-  /* Status colours the icon, the border and the value, never the chip's background. */
-  .tui-tf-chip[data-filled] > .tui-icon {
-    color: var(--tui-color-accent);
-  }
+  /* Holds values: a dark border, a check and the value, as the search bar's buttons. Errors alone take a colour. */
   .tui-tf-chip[data-filled] {
-    border-color: var(--tui-color-accent);
+    border-color: var(--tui-color-text);
     font-weight: var(--tui-font-weight-medium);
-  }
-  /* Closed chips only: on the open chip's tint the accent fails contrast in dark. */
-  .tui-tf-chip[data-filled]:where([aria-expanded='false']) .tui-tf-chip-value {
-    color: var(--tui-color-accent);
   }
   /* Closed, a chip is one line and clips what it holds. Open, or with something wrong, it shows everything. */
   .tui-tf-chip[aria-expanded='false']:not([data-tone='error']) {
@@ -604,9 +565,8 @@
     color: inherit;
   }
   .tui-tf-chip[aria-expanded='true'] {
-    border-color: var(--tui-color-accent);
-    box-shadow: inset 0 0 0 1px var(--tui-color-accent);
-    background: var(--tui-color-state-hover);
+    border-color: var(--tui-color-text);
+    background: var(--tui-color-state-pressed);
   }
   /* Open with something wrong: the ring still says open, and the error keeps its colour. */
   .tui-tf-chip[data-tone='error'][aria-expanded='true'] {
@@ -652,7 +612,7 @@
     padding-inline-start: var(--tui-space-4);
     background: var(--tui-color-surface-raised);
     border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-full);
+    border-radius: var(--tui-radius-lg);
     box-shadow:
       0 -2px 8px rgb(0 0 0 / 0.06),
       0 10px 28px rgb(0 0 0 / 0.18);
@@ -669,7 +629,7 @@
     min-block-size: var(--tui-tf-control);
     padding: var(--tui-space-1) var(--tui-space-5);
     border: 1px solid var(--tui-color-accent);
-    border-radius: var(--tui-radius-full);
+    border-radius: var(--tui-radius-control);
     background: transparent;
     color: var(--tui-color-accent);
     font: inherit;
@@ -715,7 +675,7 @@
     min-block-size: 2.25rem;
     padding-inline: var(--tui-space-3);
     border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-full);
+    border-radius: var(--tui-radius-control);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -805,9 +765,9 @@
     .tui-tf-panel {
       order: 0;
       margin-block-start: calc(-1 * var(--tui-space-2));
-      border-color: var(--tui-color-accent);
+      border-color: var(--tui-color-text);
       border-block-start: 0;
-      border-radius: 0 0 var(--tui-radius-lg) var(--tui-radius-lg);
+      border-radius: 0 0 var(--tui-radius-control) var(--tui-radius-control);
     }
     .tui-tf-chip[data-tone='error'] + .tui-tf-panel {
       border-color: var(--tui-color-negative);

@@ -34,3 +34,9 @@ export function monthsBetween(from: IsoDate, to: IsoDate): number {
 export function formatDate(date: IsoDate, locale: string = DEFAULT_LOCALE): string {
   return safeIntl((l) => new Intl.DateTimeFormat(l, { dateStyle: 'long', timeZone: 'UTC' }), locale).format(toUtc(date));
 }
+
+/** A short date or range for dense summaries: "Jan 12", "Jan 12 – 19". No year: searches are about the months ahead. */
+export function formatDayRange(start: IsoDate, end: IsoDate | undefined, locale: string = DEFAULT_LOCALE): string {
+  const format = safeIntl((l) => new Intl.DateTimeFormat(l, { day: 'numeric', month: 'short', timeZone: 'UTC' }), locale);
+  return end && end !== start ? format.formatRange(toUtc(start), toUtc(end)) : format.format(toUtc(start));
+}

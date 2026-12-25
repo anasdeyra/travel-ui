@@ -30,6 +30,7 @@
     "test:dark": "VITE_TUI_SCHEME=dark vitest run --project storybook",
     "checkpoint": "npm run typecheck && npm test && npm run test:dark && npm run build && REQUIRE_DIST=1 vitest run --project unit builtCss && npm run size",
     "size": "size-limit",
+    "shots": "node scripts/screenshot-stories.mjs",
     "logos": "node scripts/download-carrier-logos.mjs"
   },
   "peerDependencies": {
@@ -76,6 +77,8 @@
     "packages/*"
   ],
   "dependencies": {
-    "@travel-ui/core": "0.0.0"
+    "@internationalized/date": "^3.12.4",
+    "@travel-ui/core": "0.0.0",
+    "react-aria-components": "^1.23.0"
   }
 }

@@ -20,6 +20,7 @@ Work is not done until every check passes. `npm run checkpoint` runs the first s
 | `npm run storybook` | Lab at http://localhost:6006. |
 | `npm run build-storybook` | Static site into `storybook-static/`. CI builds it in the `site` job. |
 | `npx vitest run --project unit` | Unit tests only (`packages/*/src`, `src/**/*.test.ts`). |
+| `npm run shots` | Screenshots every story, popover, phone and dark state into `screenshots/`. Add a prefix to narrow: `-- search`. |
 | `npm run logos` | Downloads airline logos. |
 
 ## Rules

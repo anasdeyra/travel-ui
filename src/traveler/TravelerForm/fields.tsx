@@ -2,8 +2,8 @@ import { Fragment, useMemo, type InputHTMLAttributes, type ReactNode } from 'rea
 import { callingCode, countryList, countryName, dateText, isDateComplete, isIsoDate, maskDate, parseDate, readPhone, type CountryCode, type DateShape } from '@travel-ui/core';
 
 import { Icon, type IconName } from '../../shared/Specs';
-import { Combobox, type ComboOption } from './Combobox';
-import { searchable } from './draft';
+import { Combobox, type ComboOption } from '../../shared/Combobox';
+import { searchable } from '../../shared/searchable';
 
 /** One field, tied to its place in the form's state. */
 export interface Bound {
@@ -174,7 +174,7 @@ export function CountryField({ locale, codes, suggested, labels, placeholder, no
   };
   return (
     <Shell {...shell}>
-      <Combobox {...aria(field)} aria-label={shell.label} value={field.value} options={options} onPick={field.leave} noMatch={noMatch} placeholder={placeholder} commitOnLeave />
+      <Combobox className="tui-tf-input" {...aria(field)} aria-label={shell.label} value={field.value} options={options} onPick={field.leave} noMatch={noMatch} placeholder={placeholder} commitOnLeave />
     </Shell>
   );
 }
@@ -205,6 +205,7 @@ export function PhoneField({ country, countryLabel, locale, placeholder, noMatch
       <span className="tui-tf-phone" dir="ltr" role="group" aria-label={shell.label}>
         <span className="tui-tf-select tui-tf-calling">
           <Combobox
+            className="tui-tf-input"
             id={`${field.id}-country`}
             aria-label={countryLabel}
             value={country.value}

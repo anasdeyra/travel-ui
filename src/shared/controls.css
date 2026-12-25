@@ -1,0 +1,590 @@
+@import './field-border.css';
+
+@layer travel-ui {
+  /* Shared controls (controls.tsx, dates.tsx). A root has .tui-controls and sets --tui-control, the control height. */
+  .tui-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--tui-space-1);
+    min-inline-size: 0;
+  }
+  .tui-label {
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
+    font-weight: var(--tui-font-weight-medium);
+  }
+  .tui-hint {
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-error {
+    color: var(--tui-color-negative);
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-error:not(:first-child) {
+    display: block;
+  }
+  /* Scoped: Specs.css has its own .tui-icon, and the built package is one file. */
+  :where(.tui-controls) .tui-icon {
+    flex: none;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* Arrows that point along the reading direction. */
+  .tui-icon:is([data-icon='previous'], [data-icon='next']):dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  /* Boxes: typed, or a button that shows a value. */
+  .tui-input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--tui-control, 2.75rem);
+    margin: 0;
+    padding: var(--tui-space-1) var(--tui-space-3);
+    border: 1px solid var(--tui-field-border, var(--tui-color-muted));
+    border-radius: var(--tui-radius-control);
+    background: var(--tui-color-surface-raised);
+    color: var(--tui-color-text);
+    font: inherit;
+    /* 1rem: below it, iOS zooms the page into the field. */
+    font-size: var(--tui-font-size-md);
+    text-align: match-parent;
+    transition: border-color var(--tui-motion-effects-fast), background-color var(--tui-motion-effects-fast);
+  }
+  .tui-input:is(:hover, [data-hovered]) {
+    border-color: var(--tui-color-text);
+  }
+  button.tui-input {
+    cursor: pointer;
+  }
+  button.tui-input:is(:active, [data-pressed]) {
+    background: var(--tui-color-state-pressed);
+  }
+  .tui-input[aria-expanded='true'] {
+    border-color: var(--tui-color-text);
+    background: var(--tui-color-state-hover);
+  }
+  .tui-input::placeholder {
+    color: var(--tui-color-muted);
+    opacity: 1;
+  }
+  .tui-input:is([aria-invalid], [data-invalid]),
+  [data-invalid] > .tui-input {
+    border-color: var(--tui-color-negative);
+    box-shadow: inset 0 0 0 1px var(--tui-color-negative);
+  }
+  .tui-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tui-space-2);
+  }
+  .tui-value {
+    flex: 1;
+    min-inline-size: 0;
+    text-align: start;
+  }
+  .tui-value[data-placeholder] {
+    color: var(--tui-color-muted);
+  }
+
+  /* A long chosen name is truncated: the text shows over the box, its `keep` end always whole. */
+  .tui-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tui-wrap > * {
+    grid-area: 1 / 1;
+  }
+  .tui-wrap > input:not(:focus) {
+    color: transparent;
+  }
+  .tui-wrap > input:focus + .tui-wrap-text {
+    visibility: hidden;
+  }
+  .tui-wrap-text {
+    display: flex;
+    gap: 0.25em;
+    white-space: nowrap;
+    align-self: center;
+    min-inline-size: 0;
+    padding: var(--tui-space-2) var(--tui-space-3);
+    border-inline: 1px solid transparent;
+    font-size: var(--tui-font-size-md);
+    pointer-events: none;
+  }
+  .tui-wrap-text > .tui-cut {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Popovers and lists */
+  .tui-popover {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    /* As wide as its widest control, within reason. */
+    inline-size: max-content;
+    min-inline-size: min(22rem, 100vw - 1.5rem);
+    max-inline-size: min(30rem, 100vw - 1.5rem);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-lg);
+    background: var(--tui-color-surface-raised);
+    box-shadow: var(--tui-elevation-2);
+    color: var(--tui-color-text);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .tui-popover.tui-menu {
+    inline-size: max(var(--trigger-width), min(14rem, 100vw - 1.5rem));
+    min-inline-size: 0;
+    max-inline-size: calc(100vw - 1.5rem);
+  }
+  .tui-popover.tui-calendar {
+    inline-size: max-content;
+    min-inline-size: 0;
+    max-inline-size: calc(100vw - 1.5rem);
+  }
+  .tui-dialog {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-3);
+    padding: var(--tui-space-4);
+  }
+  .tui-dialog:focus {
+    outline: none;
+  }
+  .tui-calendar > .tui-dialog {
+    justify-content: center;
+    grid-template-columns: auto;
+    padding: var(--tui-space-3);
+  }
+  .tui-list {
+    padding: var(--tui-space-1);
+    outline: none;
+  }
+  .tui-item {
+    display: grid;
+    align-content: center;
+    min-block-size: var(--tui-control, 2.75rem);
+    padding: var(--tui-space-1) var(--tui-space-2);
+    border-radius: var(--tui-radius-sm);
+    cursor: pointer;
+    outline: none;
+  }
+  /* Names in another direction than the box they belong to. */
+  .tui-item > span {
+    unicode-bidi: plaintext;
+  }
+  .tui-item:is([data-hovered], [data-focused]) {
+    background: var(--tui-color-state-hover);
+  }
+  .tui-item[data-pressed] {
+    background: var(--tui-color-state-pressed);
+  }
+  .tui-item:is([data-selected], [data-chosen]) {
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-group {
+    padding: var(--tui-space-2) var(--tui-space-2) var(--tui-space-1);
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-empty {
+    display: block;
+    padding: var(--tui-space-2);
+    color: var(--tui-color-muted);
+  }
+
+  /* Buttons */
+  .tui-round {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--tui-control, 2.75rem);
+    block-size: var(--tui-control, 2.75rem);
+    padding: 0;
+    border: 1px solid var(--tui-field-border, var(--tui-color-muted));
+    border-radius: var(--tui-radius-control);
+    background: var(--tui-color-surface-raised);
+    color: var(--tui-color-text);
+    cursor: pointer;
+    transition: background-color var(--tui-motion-effects-fast), scale var(--tui-motion-spatial-fast);
+  }
+  .tui-chip,
+  .tui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tui-space-2);
+    box-sizing: border-box;
+    min-block-size: var(--tui-control, 2.75rem);
+    padding: var(--tui-space-1) var(--tui-space-4);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-control);
+    background: var(--tui-color-surface-raised);
+    color: var(--tui-color-text);
+    font: inherit;
+    font-weight: var(--tui-font-weight-medium);
+    cursor: pointer;
+    transition: background-color var(--tui-motion-effects-fast), border-color var(--tui-motion-effects-fast), scale var(--tui-motion-spatial-fast);
+  }
+  .tui-button {
+    justify-self: end;
+    border-color: var(--tui-color-text);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  :is(.tui-round, .tui-chip, .tui-button):is(:hover, [data-hovered]):not(:disabled) {
+    background: var(--tui-color-state-hover);
+    border-color: var(--tui-color-text);
+  }
+  :is(.tui-round, .tui-chip, .tui-button):is(:active, [data-pressed]):not(:disabled) {
+    background: var(--tui-color-state-pressed);
+    scale: var(--tui-scale-pressed);
+  }
+  .tui-round:disabled {
+    border-color: var(--tui-color-border);
+    color: var(--tui-color-border);
+    cursor: default;
+  }
+  /* Holds values: a dark border and a count. Open: a filled ground and the chevron turned. */
+  .tui-chip[data-filled] {
+    border-color: var(--tui-color-text);
+  }
+  .tui-chip[aria-expanded='true'] {
+    background: var(--tui-color-state-pressed);
+  }
+  .tui-chip[data-invalid] {
+    border-color: var(--tui-color-negative);
+    box-shadow: inset 0 0 0 1px var(--tui-color-negative);
+  }
+  :is(.tui-chip, .tui-select) > .tui-icon[data-icon='down'] {
+    transition: rotate var(--tui-motion-spatial-fast);
+  }
+  [aria-expanded='true'] > .tui-icon[data-icon='down'] {
+    rotate: 180deg;
+  }
+  .tui-link {
+    justify-self: start;
+    min-block-size: var(--tui-control, 2.75rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--tui-radius-control);
+    background: none;
+    color: var(--tui-color-accent);
+    font: inherit;
+    font-weight: var(--tui-font-weight-medium);
+    cursor: pointer;
+  }
+  .tui-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .tui-link:active {
+    color: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
+  }
+
+  /* Segmented control: a neutral track, the choice raised on it. */
+  .tui-segments {
+    display: flex;
+    justify-self: start;
+    box-sizing: border-box;
+    gap: 2px;
+    max-inline-size: 100%;
+    padding: 2px;
+    border-radius: var(--tui-radius-control);
+    background: var(--tui-color-state-pressed);
+  }
+  .tui-segments[data-stacked] {
+    flex-direction: column;
+    justify-self: stretch;
+  }
+  /* A row only while every label fits on one line: one that would not makes the row overflow, and it turns into a column. */
+  .tui-segments > label {
+    position: relative;
+    flex: 1 0 auto;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-block-size: calc(var(--tui-control, 2.75rem) - 4px);
+    max-inline-size: 100%;
+    padding-inline: clamp(var(--tui-space-1), 8cqi - 1.5rem, var(--tui-space-3));
+    border: 1px solid transparent;
+    border-radius: calc(var(--tui-radius-control) - 2px);
+    color: var(--tui-color-text);
+    font-size: var(--tui-font-size-sm);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color var(--tui-motion-effects-fast);
+  }
+  /* Only a box narrower than one label gets here. */
+  .tui-segments[data-stacked] > label {
+    white-space: normal;
+  }
+  /* A popover is narrow: less room beside each word keeps more controls on one row. */
+  .tui-popover .tui-segments > label {
+    padding-inline: clamp(var(--tui-space-1), 8cqi - 1.5rem, var(--tui-space-2));
+  }
+  .tui-segments > label:hover {
+    background: var(--tui-color-state-hover);
+  }
+  .tui-segments > label:active {
+    background: var(--tui-color-state-pressed);
+  }
+  .tui-segments > label:has(:checked) {
+    border-color: var(--tui-field-border, var(--tui-color-muted));
+    background: var(--tui-color-surface-raised);
+    box-shadow: var(--tui-elevation-1);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-segments input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    appearance: none;
+    border-radius: inherit;
+    cursor: inherit;
+  }
+
+  /* Stepper row: what is counted, then − 1 + */
+  .tui-stepper {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--tui-space-3);
+    padding-block: var(--tui-space-2);
+    border-block-end: 1px solid var(--tui-color-border);
+  }
+  .tui-stepper-text {
+    display: grid;
+  }
+  .tui-stepper-group {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-1);
+  }
+  .tui-stepper input {
+    box-sizing: border-box;
+    inline-size: 2.5rem;
+    min-block-size: var(--tui-control, 2.75rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--tui-radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--tui-font-size-md);
+    font-weight: var(--tui-font-weight-semibold);
+    text-align: center;
+  }
+  .tui-stepper input:hover {
+    background: var(--tui-color-state-hover);
+  }
+  .tui-stepper > .tui-error {
+    grid-column: 1 / -1;
+  }
+
+  /* Dates and times, typed by part */
+  .tui-dates {
+    display: flex;
+    align-items: center;
+    padding-block: 0;
+    padding-inline: var(--tui-space-2) 0;
+  }
+  .tui-date-parts {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    min-inline-size: 0;
+    min-block-size: calc(var(--tui-control, 2.75rem) - 2px);
+  }
+  /* The box keeps the control height, so two wrapped dates sit close together. */
+  .tui-date-parts .tui-date > .tui-parts {
+    min-block-size: 0;
+  }
+  .tui-date-end {
+    display: flex;
+    align-items: center;
+  }
+  .tui-date-dash {
+    padding-inline: var(--tui-space-1);
+  }
+  .tui-dates > .tui-open-calendar {
+    inline-size: min(var(--tui-control, 2.75rem), 2.25rem);
+    border: 0;
+    background: none;
+    block-size: calc(var(--tui-control, 2.75rem) - 2px);
+  }
+  .tui-parts {
+    display: flex;
+    align-items: center;
+    /* Day, month and year keep their order inside a right-to-left page. */
+    unicode-bidi: isolate;
+  }
+  .tui-date > .tui-parts {
+    min-block-size: calc(var(--tui-control, 2.75rem) - 2px);
+  }
+  .tui-part {
+    min-inline-size: var(--tui-target-min);
+    padding: var(--tui-space-1) 1px;
+    border-radius: 4px;
+    text-align: center;
+    caret-color: transparent;
+    outline: none;
+  }
+  .tui-part[data-type='year'] {
+    padding-inline: var(--tui-space-1);
+  }
+  .tui-part[data-type='literal'] {
+    min-inline-size: 0;
+    padding-inline: 0;
+  }
+  .tui-part[data-placeholder] {
+    color: var(--tui-color-muted);
+  }
+  .tui-part:not([data-type='literal']):is(:hover, [data-hovered]) {
+    background: var(--tui-color-state-pressed);
+  }
+  /* Outranks hover: a focused part under the pointer would otherwise be light on light. */
+  .tui-part.tui-part:focus {
+    background: color-mix(in srgb, var(--tui-color-accent) 18%, transparent);
+    color: var(--tui-color-text);
+  }
+
+  .tui-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tui-space-2);
+  }
+  .tui-calendar-header h2 {
+    margin: 0;
+    font-size: var(--tui-font-size-md);
+    font-weight: var(--tui-font-weight-semibold);
+    text-align: center;
+  }
+  .tui-months {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: center;
+    gap: var(--tui-space-4);
+    --tui-day: min(var(--tui-control, 2.75rem), (100vw - 3.5rem) / 7);
+  }
+  .tui-grid {
+    border-collapse: collapse;
+  }
+  .tui-grid th {
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
+    font-weight: var(--tui-font-weight-medium);
+  }
+  .tui-grid td {
+    padding: 0;
+  }
+  .tui-day {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--tui-day);
+    block-size: var(--tui-control, 2.75rem);
+    border: 1px solid transparent;
+    border-radius: var(--tui-radius-control);
+    cursor: pointer;
+    outline: none;
+  }
+  .tui-day-today {
+    border-color: var(--tui-color-accent);
+    font-weight: var(--tui-font-weight-bold);
+  }
+  /* The focus ring is accent too: two rings would stack. */
+  .tui-day-today[data-focus-visible] {
+    border-color: transparent;
+  }
+  .tui-day[data-hovered] {
+    background: var(--tui-color-state-pressed);
+  }
+  .tui-day[data-selected] {
+    border-radius: 0;
+    background: var(--tui-color-state-pressed);
+  }
+  /* The ends of the choice. */
+  .tui-day[data-selected]:is([data-selection-start], [data-selection-end]),
+  .tui-single .tui-day[data-selected] {
+    border-radius: var(--tui-radius-control);
+    background: var(--tui-color-accent);
+    color: var(--tui-color-accent-contrast);
+  }
+  .tui-day[data-disabled] {
+    color: var(--tui-color-muted);
+    opacity: 0.45;
+    cursor: default;
+  }
+  .tui-day[data-outside-month] {
+    visibility: hidden;
+  }
+
+  /* The whole field or track is the target, while what is painted keeps its size. */
+  .tui-part:not([data-type='literal']),
+  .tui-dates > .tui-open-calendar {
+    position: relative;
+  }
+  .tui-part:not([data-type='literal'])::after,
+  .tui-dates > .tui-open-calendar::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+  }
+  .tui-part:not([data-type='literal'])::after,
+  .tui-dates > .tui-open-calendar::after,
+  .tui-segments:not([data-stacked]) input {
+    inset-block: 50% auto;
+    block-size: var(--tui-control, 2.75rem);
+    translate: 0 -50%;
+  }
+  .tui-segments[data-stacked] > label {
+    min-block-size: var(--tui-control, 2.75rem);
+  }
+  /* A word on a button is never cut in two, unless it is wider than the button by itself. */
+  .tui-controls :is(button, summary) {
+    overflow-wrap: break-word;
+  }
+
+  /* Keyboard focus, the same everywhere. */
+  :is(.tui-input, .tui-round, .tui-chip, .tui-button, .tui-link, .tui-day):is(:focus-visible, [data-focus-visible]),
+  .tui-segments > label:has(:focus-visible),
+  .tui-item[data-focus-visible],
+  .tui-stepper input:focus-visible,
+  .tui-dates:has(.tui-part:focus-visible) {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+  /* A focused field in error: one accent border replaces the red one and the ring. The message stays red. */
+  .tui-input.tui-input:is([aria-invalid], [data-invalid]):is(:focus-visible, [data-focus-visible]),
+  [data-invalid] > .tui-input.tui-input:is(:focus-visible, [data-focus-visible]),
+  .tui-chip.tui-chip[data-invalid]:is(:focus-visible, [data-focus-visible]),
+  .tui-dates.tui-dates[data-invalid]:has(.tui-part:focus-visible) {
+    border-color: var(--tui-focus-ring-color);
+    box-shadow: inset 0 0 0 1px var(--tui-focus-ring-color);
+    /* Transparent, not none: forced colors still draws it. */
+    outline-color: transparent;
+  }
+  /* Inside a clipped list the ring turns inward. */
+  .tui-item[data-focus-visible] {
+    outline-offset: calc(-1 * var(--tui-focus-ring-width));
+  }
+}
