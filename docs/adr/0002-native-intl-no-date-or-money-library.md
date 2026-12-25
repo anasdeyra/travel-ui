@@ -1,6 +1,6 @@
 # 2. Native Intl only; money as decimal strings; place-local times
 
-**Status:** Accepted (2026-12-09)
+**Status:** Accepted (2026-12-09) Date library rule changed by [ADR 0013](./0013-react-aria-for-interactive-controls.md).
 
 ## Context
 

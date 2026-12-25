@@ -22,7 +22,7 @@ export default defineConfig({
       cssFileName: 'travel-ui',
     },
     rolldownOptions: {
-      external: ['react', 'react-dom', 'react/jsx-runtime'],
+      external: ['react', 'react-dom', 'react/jsx-runtime', /^react-aria-components($|\/)/, /^@internationalized\//],
     },
   },
 });

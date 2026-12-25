@@ -76,6 +76,8 @@
     "packages/*"
   ],
   "dependencies": {
-    "@travel-ui/core": "0.0.0"
+    "@internationalized/date": "^3.12.4",
+    "@travel-ui/core": "0.0.0",
+    "react-aria-components": "^1.23.0"
   }
 }

@@ -1,0 +1,116 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { Fixture, Install, State, StatusBadge, TypeDef } from '../../../.storybook/blocks';
+import * as Stories from './FlightSearchBar.stories';
+
+<Meta of={Stories} />
+
+# FlightSearchBar
+
+<StatusBadge of={Stories} />
+
+Where, when and who, plus the criteria an app chooses to offer, sent as one Search.
+
+## Problem
+
+A search form either shows too little (no frequent flyer card, no corporate code, so the agent starts again elsewhere) or shows everything at once to people who only need two places and two dates. See [FR-C11](../../../docs/requirements/catalogue.md).
+
+## Hypothesis
+
+One bar serves a traveler and an agent, with no provider-specific branch. A traveler sees places, dates, people and one button per topic. An agent also sees cabin, stops and corporate codes in view. Saved travelers bring their age and every Loyalty card with them.
+
+**Usability claim:** with the home airport filled in, a round trip for one adult takes six presses and no typing (To, the place, the calendar, two days, Search), when both days show in the calendar as it opens. A criterion with a few choices adds three: its button, the choice, close.
+
+**Rejected if** the common case takes more presses, a criterion that is set cannot be noticed with its popover closed, a criterion that is off is sent, a Saved traveler's card is left out, a Search the bar sends has a gap a provider would refuse for every airline, the bar cannot be used by keyboard alone, or an accessibility check fails.
+
+**Status:** Accepted (2026-12-25). Every story passes its `play` test and the accessibility check in light and dark. The claim and keyboard use have their own tests.
+
+**Open for the user:** the hours behind the time presets. They are this component's choice, not a provider's: Morning 05:00 to 11:59, Afternoon 12:00 to 17:59, Evening 18:00 to 23:59. A flight before 05:00 is in no preset.
+
+**Limits:**
+
+- No usability test with people. The claim counts presses, not time or mistakes.
+- Not tried with a screen reader by hand, nor on a real phone. Tests and screenshots run in Chromium only.
+- React Aria and its date library make the bar about ten times larger: 128.6 kB gzipped, 12.6 kB without them. About a fifth of the total is React Aria's translations for locales an app may not use. An app can strip them with [`@react-aria/optimize-locales-plugin`](https://www.npmjs.com/package/@react-aria/optimize-locales-plugin).
+- Popovers render inside the form, so they keep its theme, font and direction. An ancestor that clips or transforms its content can cut them off.
+- The calendar's own words (previous, next, day, month, year) follow `locale` through React Aria's translations, not `messages`.
+- Calendars are Gregorian in every locale. The window width, not the bar's width, decides between one month and two.
+- A typed date in the past is reported on Search, not while typing. An exact "from" time later than "until" is not reported.
+- The airline for a code is a select, also when the app sends a long airline list.
+- Providers do not take every criterion. Duffel takes cabin, connections, times, private fares and Loyalty cards. It has no field for alliance, longest trip or Fare conditions, so the app maps those or filters the Offers itself.
+- Two suggestions for the same route look and sound the same, whatever their dates. The app chooses which to send.
+- Where suggestions do not fit, the rest are reached by swiping, Shift and the wheel, or Tab. The row has no scrollbar, so a plain mouse wheel does not reach them.
+- On a 320 px screen a calendar day is 44 px high but only about 38 px wide: seven do not fit wider. Where the two dates of a range sit on two lines, the first line is about 30 px to tap.\n- No prices on a calendar: that is PriceCalendar (FR-C9), not built.
+- A Saved traveler's age is taken on the first departure. A child who turns 2 before the return stays an infant.
+- The first Saved adult replaces the one adult counted at the start.
+- Places are grouped as cities and airports. The data model has no region.
+- Infants are limited to one per adult, and a Search to 9 Travelers by default (`maxTravelers`). Providers differ.
+- The last Search is remembered only if the app passes it back as `defaultValue` or as a Recent search.
+- Special fares per Traveler (student, senior) are not offered.
+- The `fr`, `de`, `ar` and `ja` reference messages are machine-written. A native speaker has not checked them.
+- The size budget measures built JS only, not CSS.
+
+<Install name="FlightSearchBar" />
+
+## Two audiences
+
+A traveler gets names before codes and four popovers: "Cabin & bags", "Stops & times", "Airlines" and "Fares" (with discount codes inside). An agent gets codes, cabin, stops and a corporate code in view, plus "Journey", "Airlines" and "Fares & codes" popovers, airports to connect through, tour codes and tracking references. The traveler view drops those last three technical fields. An agent reads the trip types in full, and as RT, OW and MC only where the bar is too narrow. Controls are 44 px high in the traveler view and 36 px in the agent view.
+
+<div className="tui-docs-pair">
+  <div>
+    <State of={Stories.Traveler} />
+  </div>
+  <div>
+    <State of={Stories.Agent} />
+  </div>
+</div>
+
+## Implementation process
+
+**Research.** Nielsen Norman Group: show the few most used options first, keep to two levels, and label the way to the rest clearly ([progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/)). A concept study puts where and when first and leaves the rest until results show ([Smashing Magazine](https://smashingmagazine.com/2023/07/reimagining-flight-search-ux)). Baymard's flight search findings are paywalled. Duffel sets the data: cabin, `max_connections`, departure and arrival windows, `private_fares` per airline with a corporate code, tour code or tracking reference, and loyalty accounts per passenger ([offer requests](https://duffel.com/docs/api/v2/offer-requests/create-offer-request), [corporate loyalty](https://duffel.com/docs/guides/adding-corporate-loyalty-programme-accounts)).
+
+The controls added later: typing is often the fastest way to give a date, and calendars should spell out month names ([NN/g on date input](https://www.nngroup.com/articles/date-input/)). Steppers suit small changes to a default value ([NN/g on steppers](https://www.nngroup.com/articles/input-steppers/)). An error belongs beside its field as well as in a summary ([GOV.UK](https://design-system.service.gov.uk/components/error-message)). React Aria composes a range picker from date fields, a popover and a range calendar ([useDateRangePicker](https://react-aria.adobe.com/DateRangePicker/useDateRangePicker)).
+
+**React Aria controls,** shared from `src/shared/`, instead of the browser's selects and date inputs, which looked different everywhere and ignored `locale`. See [ADR 0013](../../../docs/adr/0013-react-aria-for-interactive-controls.md).
+
+**Two rows, then options and Search.** Picked from three mockups over a single joined bar and a button on the card's edge. Search is last in reading and tab order, bottom right, and full width on a phone.
+
+**Travelers: one stepper per type,** with its age rule taken from `adultAge`. Picked over steppers in one row and number chips. A stepper stops where the next press would make an invalid Search. "Done" is not accent-filled: Search alone is.
+
+**One popover per topic.** Picked over one sheet with everything and an inline panel. A button shows how many criteria it holds, so a closed popover hides nothing. A button that holds values has a field's border and a count; an open one has a filled background.
+
+**Few choices are all visible** as a segmented control. Six or more, or a list the app sets, go in a select. A control is one row while every label fits on one line, and one full-width column otherwise. Picked over labels that wrap inside their segment.
+
+**Times are presets first.** "Exact times" unfolds departure and arrival from and until, and starts open when a time there is set.
+
+**One range calendar for a round trip,** one calendar for one way and for each Multi-city flight. Dates can also be typed part by part, in the locale's order. The first day pressed is already the departure.
+
+**The other end of a flight is not offered,** so a Search cannot go from a place to itself.
+
+**A long place name wraps** in its box instead of being cut off.
+
+**The search boxes turn React Aria's own filtering off.** The options arrive filtered. With it on, a grouped list crashes the performance logging of React 19 in development builds.
+
+**A feature list.** `features` names each group. Rejected: basic, extended and advanced levels, and two booleans, because neither lets an app offer cabin without codes.
+
+**Saved travelers, not a new profile.** The same data TravelerForm uses. Their type follows their age on the departure date. Every Loyalty card is sent, and the airlines ignore the ones that are not theirs.
+
+**Fare type is one choice for the Search:** public, private or corporate. Fare conditions are separate ticks.
+
+**Suggestions come from the app,** as one row of small buttons above the trip type that scrolls sideways. Picked over cards and over buttons with dates and price. An edge with more beyond it fades, picked over a full or thin scrollbar. Each shows its route only, without dates or price (FR-U4): it fills a Search and sells nothing. A Recent search fills everything, so it carries a clock icon and says "Recent search" to a screen reader. A suggested trip fills places and dates and keeps the people and criteria already chosen.
+
+**A button swaps the two places** of each flight. It sits between the boxes, or between the lines on a phone.
+
+**Open-jaw is Multi-city.** Both ends of the second flight can then be typed.
+
+**Keyboard.** In a search box the arrows move, Enter picks and Escape closes. Date and time parts and steppers change with the up and down arrows or typed digits. In a calendar the arrows move and Enter picks. Escape closes a popover and returns to its button. Enter in a text box searches.
+
+**Errors** show beside their field and in a summary that takes the focus, and clear as they are fixed. An error inside a popover opens it.
+
+## Data contract
+
+The bar calls `onSearch` with a `FlightSearch`. A criterion that is not set is not sent. Besides `onSearch` it needs `places`, and takes `features`, `airlines`, `savedTravelers`, `suggestions`, `defaultOrigin`, `defaultValue`, `collapseOnSearch`, `today`, `maxTravelers` and `adultAge`.
+
+<TypeDef names={['FlightSearch', 'SearchLeg', 'TimeWindow', 'TravelerCounts', 'SearchTraveler', 'LoyaltyCard', 'CorporateCode', 'FareType', 'FareConditions', 'Alliance', 'SearchSuggestion', 'PlaceSuggestion']} />
+
+<Fixture of={Stories.MaxContent} arg="defaultValue" />

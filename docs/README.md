@@ -29,6 +29,7 @@ Start at [CONTRIBUTING.md](../CONTRIBUTING.md): it is the one ordered path. Each
 - [travel-cases.md](dev/travel-cases.md): cases every component must handle (step 1).
 - [repo.md](dev/repo.md): folders and import rules (step 4).
 - [stories.md](dev/stories.md): story rules (step 4).
+- [ux.md](dev/ux.md): controls, hierarchy, depth, states and the screenshot review (steps 4 and 6).
 - [storybook-lab.md](dev/storybook-lab.md): frame, toolbar, locale and audience opt-in (step 4).
 - [patterns/disclosure.md](dev/patterns/disclosure.md): folds and their motion (step 4, when a component folds).
 - [typography.md](dev/typography.md): fonts, line height, languages, directions (step 4).

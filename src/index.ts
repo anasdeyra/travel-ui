@@ -8,3 +8,5 @@ export { ItineraryTimeline } from './itinerary/ItineraryTimeline/ItineraryTimeli
 export type { ItineraryTimelineProps, ItineraryTimelineMessages } from './itinerary/ItineraryTimeline/ItineraryTimeline';
 export { TravelerForm } from './traveler/TravelerForm/TravelerForm';
 export type { TravelerFormProps, TravelerFormMessages, TravelerFormValue, SubmittedTraveler, InfantSeat } from './traveler/TravelerForm/TravelerForm';
+export { FlightSearchBar } from './search/FlightSearchBar/FlightSearchBar';
+export type { FlightSearchBarProps, FlightSearchBarMessages, SearchFeature } from './search/FlightSearchBar/FlightSearchBar';

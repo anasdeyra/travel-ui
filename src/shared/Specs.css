@@ -19,7 +19,7 @@
     min-block-size: var(--tui-target-min);
     padding: var(--tui-space-1) var(--tui-space-3);
     border: 0;
-    border-radius: var(--tui-radius-md);
+    border-radius: var(--tui-radius-sm);
     background: var(--tui-color-state-hover);
     color: var(--tui-color-text);
     font: inherit;
@@ -64,7 +64,7 @@
     inset-inline-end: -0.375rem;
     inline-size: 0.75rem;
     block-size: 0.75rem;
-    border-radius: var(--tui-radius-full);
+    border-radius: 50%;
     background: var(--tui-color-surface-raised);
     fill: none;
     stroke: currentColor;

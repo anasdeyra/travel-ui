@@ -1,3 +1,4 @@
+import { searchable } from '../../shared/searchable';
 import {
   ageOn,
   asciiDigits,
@@ -326,7 +327,6 @@ export function fitsType(saved: SavedTraveler, type: TravelerType, trip: Trip): 
   return type === (age < 2 ? 'infant' : age < trip.adultAge ? 'child' : 'adult');
 }
 
-export const searchable = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 export function matches(saved: SavedTraveler, query: string): boolean {
   const text = searchable([saved.givenName, saved.familyName, saved.email].filter(Boolean).join(' '));
   const digits = query.replace(/\D/g, '').replace(/^0+/, '');

@@ -35,6 +35,8 @@
     --tui-radius-lg: 1.125rem;
     --tui-radius-xl: 1.5rem;
     --tui-radius-full: 9999px;
+    /* The one corner shape of every button, field and chip. */
+    --tui-radius-control: var(--tui-radius-md);
 
     /* Elevation: soft, wide shadows that sit under a 1px border hairline (ADR 0010). */
     --tui-elevation-1: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);

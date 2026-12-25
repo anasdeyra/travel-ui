@@ -12,10 +12,12 @@
     overflow-wrap: anywhere;
     interpolate-size: allow-keywords;
     --tui-tf-control: 2.75rem;
+    --tui-combo-row: var(--tui-tf-control);
     --tui-tf-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5'/%3E%3C/svg%3E") center / 1rem no-repeat;
   }
   .tui-traveler-form[data-audience='agent'] {
     --tui-tf-control: 2.25rem;
+    --tui-combo-row: var(--tui-tf-control);
     gap: var(--tui-space-3);
   }
   /* Zero specificity, so the reset never outranks a class. */
@@ -214,7 +216,7 @@
     min-inline-size: 0;
     min-block-size: var(--tui-tf-control);
     border: 1px solid var(--tui-color-muted);
-    border-radius: var(--tui-radius-sm);
+    border-radius: var(--tui-radius-control);
     background: var(--tui-color-surface-raised);
     color: inherit;
   }
@@ -278,7 +280,7 @@
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  .tui-tf-calling .tui-tf-listbox {
+  .tui-tf-calling .tui-listbox {
     inset-inline-end: auto;
     inline-size: 16rem;
   }
@@ -337,58 +339,6 @@
     font-weight: var(--tui-font-weight-semibold);
   }
 
-  /* A search box and its list */
-  .tui-tf-combo {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .tui-tf-combo > [role='status']:not(:empty) {
-    margin-block-start: var(--tui-space-1);
-  }
-  .tui-tf-listbox {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-start: calc(100% + var(--tui-space-1));
-    z-index: 10;
-    box-sizing: border-box;
-    max-block-size: 16rem;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: var(--tui-space-1);
-    border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-md);
-    background: var(--tui-color-surface-raised);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
-    font-weight: var(--tui-font-weight-regular);
-  }
-  .tui-tf-option {
-    display: grid;
-    align-content: center;
-    min-block-size: var(--tui-tf-control);
-    padding: var(--tui-space-1) var(--tui-space-2);
-    border-radius: var(--tui-radius-sm);
-    cursor: pointer;
-  }
-  .tui-tf-option > span + span {
-    color: var(--tui-color-muted);
-    font-size: var(--tui-font-size-xs);
-  }
-  .tui-tf-option[aria-selected='true'] {
-    background: var(--tui-color-state-hover);
-  }
-  .tui-tf-option[data-chosen] {
-    font-weight: var(--tui-font-weight-semibold);
-  }
-  /* Names in another direction than the box they belong to. */
-  .tui-tf-option > span {
-    unicode-bidi: plaintext;
-  }
-  .tui-tf-option-group {
-    padding: var(--tui-space-2) var(--tui-space-2) var(--tui-space-1);
-    color: var(--tui-color-muted);
-    font-size: var(--tui-font-size-xs);
-  }
   .tui-tf-filled {
     display: flex;
     flex-wrap: wrap;
@@ -486,7 +436,7 @@
     block-size: 2.25rem;
     padding-inline: var(--tui-space-3);
     border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-full);
+    border-radius: var(--tui-radius-control);
   }
   .tui-tf-find-button {
     background: var(--tui-color-surface-raised);
@@ -525,7 +475,7 @@
     min-block-size: var(--tui-tf-control);
     padding: var(--tui-space-1) var(--tui-space-3);
     border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-lg);
+    border-radius: var(--tui-radius-control);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -652,7 +602,7 @@
     padding-inline-start: var(--tui-space-4);
     background: var(--tui-color-surface-raised);
     border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-full);
+    border-radius: var(--tui-radius-lg);
     box-shadow:
       0 -2px 8px rgb(0 0 0 / 0.06),
       0 10px 28px rgb(0 0 0 / 0.18);
@@ -669,7 +619,7 @@
     min-block-size: var(--tui-tf-control);
     padding: var(--tui-space-1) var(--tui-space-5);
     border: 1px solid var(--tui-color-accent);
-    border-radius: var(--tui-radius-full);
+    border-radius: var(--tui-radius-control);
     background: transparent;
     color: var(--tui-color-accent);
     font: inherit;
@@ -715,7 +665,7 @@
     min-block-size: 2.25rem;
     padding-inline: var(--tui-space-3);
     border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-full);
+    border-radius: var(--tui-radius-control);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -807,7 +757,7 @@
       margin-block-start: calc(-1 * var(--tui-space-2));
       border-color: var(--tui-color-accent);
       border-block-start: 0;
-      border-radius: 0 0 var(--tui-radius-lg) var(--tui-radius-lg);
+      border-radius: 0 0 var(--tui-radius-control) var(--tui-radius-control);
     }
     .tui-tf-chip[data-tone='error'] + .tui-tf-panel {
       border-color: var(--tui-color-negative);

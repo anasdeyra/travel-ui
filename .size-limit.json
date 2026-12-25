@@ -53,5 +53,17 @@
     ],
     "limit": "19.5 kB",
     "gzip": true
+  },
+  {
+    "name": "FlightSearchBar (built JS, with core and React Aria; CSS not measured)",
+    "path": "dist/index.js",
+    "import": "{ FlightSearchBar }",
+    "ignore": [
+      "react",
+      "react-dom",
+      "react/jsx-runtime"
+    ],
+    "limit": "130 kB",
+    "gzip": true
   }
 ]

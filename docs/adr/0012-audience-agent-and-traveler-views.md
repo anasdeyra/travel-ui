@@ -1,6 +1,6 @@
 # 12. Every component has an agent view and a traveler view
 
-**Status:** Accepted (2026-12-15), amended 2026-12-15 to let the traveler view fold detail, 2026-12-15 to let the agent view fold per item on request, 2026-12-15 to let the traveler view add one Taxes row, 2026-12-24 to close the FlightOfferCard fold in both views, 2026-12-24 to close the TravelerForm extras in both views, and 2026-12-24 to drop the rule that the agent view starts open: each component chooses. Allows one context provider, for Audience only. Requirements: [audience.md](../requirements/audience.md).
+**Status:** Accepted (2026-12-15), amended 2026-12-15 to let the traveler view fold detail, 2026-12-15 to let the agent view fold per item on request, 2026-12-15 to let the traveler view add one Taxes row, 2026-12-24 to close the FlightOfferCard fold in both views, 2026-12-24 to close the TravelerForm extras in both views, and 2026-12-24 to drop the rule that the agent view starts open: each component chooses. Allows one context provider, for Audience only. Requirements: [audience.md](../requirements/audience.md). Amended 2026-12-25: a Search suggestion shows its route only, without dates or starting price ([FR-U4](../requirements/audience.md)).
 
 ## Context
 

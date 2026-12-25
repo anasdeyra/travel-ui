@@ -58,6 +58,7 @@ One meaning per term. Use these words in code, docs and stories.
 |------|---------|
 | **Traveler details** | What a booking needs to know about one Traveler: name, birth date, sex, Travel document and optional requests. Not "passenger information". |
 | **Saved traveler** | Traveler details the app keeps for reuse: someone's family, or an agency's clients ("client" in the Agent view). Not "profile". |
+| **Loyalty card** | One airline's frequent flyer account: the airline's code and a member number. A Saved traveler may hold several. All of a searching Traveler's cards are sent with the search. |
 | **Travel document** | A passport, national ID card, residence permit or visa, with its number, expiry and issuing country. |
 | **Sex** | F or M, as the Travel document prints it. Labelled "Gender" on screen. |
 | **Lap infant** | An infant without a seat, held by one adult. One per adult. |
@@ -70,6 +71,9 @@ One meaning per term. Use these words in code, docs and stories.
 | Term | Meaning |
 |------|---------|
 | **Fare brand** | A named fare package ("Light", "Flex") that bundles bags, change and refund rules. |
+| **Fare type** | Which kind of fare a search asks for: public, private or corporate. One choice for the whole search. Not a Fare brand. |
+| **Fare condition** | What a searched fare must allow: refund, change, or a checked bag. |
+| **Corporate code** | What one airline issues so a search returns negotiated fares: a corporate code, tour code or tracking reference. |
 | **Penalty rule** | What a Fare brand charges for a change, refund or no-show: an amount, a percent, not allowed, or free. May depend on timing. Shown as sent. |
 | **Baggage allowance** | Bags included per traveler, per Segment or Leg. |
 | **Piece concept** | Bags counted by number, each with an optional max weight. The only form modelled. |
@@ -79,6 +83,13 @@ One meaning per term. Use these words in code, docs and stories.
 | **Cancellation policy** | Is the rate refundable, and the last free-cancel moment if the provider says. Penalty schedules are not modelled. |
 | **Free cancellation** | Refundable and cancelled before the stated deadline. No deadline sent means "Refundable" only. |
 | **Rating** | Stars or a review score, with its scale and review count. |
+
+## Search
+
+| Term | Meaning |
+|------|---------|
+| **Search** | What is asked of providers before any Offer: trip, Travelers and criteria. Narrowing the Offers that came back is filtering, not searching. |
+| **Search suggestion** | A trip the app offers to fill the search with, maybe with a starting price. A **Recent search** is one done before. |
 
 ## Presentation
 

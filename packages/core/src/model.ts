@@ -119,6 +119,11 @@ export interface Traveler {
 export type CountryCode = string;
 /** As printed in the passport (ICAO 9303). */
 export type Sex = 'F' | 'M';
+/** One airline's frequent flyer account. `program` is the airline's IATA code. */
+export interface LoyaltyCard {
+  readonly program: string;
+  readonly number: string;
+}
 /** `none`: the person chose no title. Absent: nobody chose, so the form suggests one. */
 export type Title = 'mr' | 'ms' | 'mrs' | 'miss' | 'master' | 'dr' | 'none';
 export interface TravelDocument {
@@ -141,8 +146,9 @@ export interface TravelerDetails {
   readonly email?: string;
   /** E.164, e.g. "+33639980012". */
   readonly phone?: string;
-  /** `program` is the airline's IATA code. */
-  readonly loyalty?: { readonly program: string; readonly number: string };
+  readonly loyalty?: LoyaltyCard;
+  /** Cards beyond `loyalty`, one per airline. A search sends them all. */
+  readonly loyaltyCards?: readonly LoyaltyCard[];
   /** IATA special service codes, e.g. "VGML", "WCHR". Requests: the airline confirms them. */
   readonly specialServices?: readonly string[];
   readonly residenceCountry?: CountryCode;
@@ -295,12 +301,64 @@ export interface SearchLeg {
   readonly origin: PlaceSuggestion;
   readonly destination: PlaceSuggestion;
   readonly date: IsoDate;
+  /** Departure window, "HH:MM" Place-local (Duffel `departure_time`). One end may be absent. */
+  readonly departureTime?: TimeWindow;
+  readonly arrivalTime?: TimeWindow;
+}
+export interface TimeWindow {
+  readonly from?: string;
+  readonly to?: string;
+}
+/** Which kind of fare a search asks for. Absent: not restricted. */
+export type FareType = 'public' | 'private' | 'corporate';
+export interface FareConditions {
+  readonly refundable?: boolean;
+  readonly changeable?: boolean;
+  readonly checkedBag?: boolean;
+}
+/** What one airline issues for negotiated fares (Duffel `private_fares`, keyed there by `airline`). */
+export interface CorporateCode {
+  readonly airline: string;
+  readonly corporateCode?: string;
+  readonly tourCode?: string;
+  readonly trackingReference?: string;
+}
+export type Alliance = 'oneworld' | 'skyTeam' | 'starAlliance';
+/** A Saved traveler taking part in a search. Already included in `travelers` counts. */
+export interface SearchTraveler {
+  readonly savedTravelerId: string;
+  readonly type: TravelerType;
+  /** Providers ask for the names when a loyalty card is sent. */
+  readonly givenName?: string;
+  readonly familyName?: string;
+  readonly loyaltyCards?: readonly LoyaltyCard[];
 }
 /** A complete flight search as a search form submits it. A round trip has two legs, the second one reversed. */
 export interface FlightSearch {
   readonly tripType: TripType;
   readonly legs: readonly [SearchLeg, ...SearchLeg[]];
   readonly travelers: TravelerCounts;
+  readonly savedTravelers?: readonly SearchTraveler[];
+  readonly cabin?: CabinClass;
+  /** Most Connections per Leg (Duffel `max_connections`). 0 is nonstop. */
+  readonly maxStops?: number;
+  readonly maxDuration?: IsoDuration;
+  /** Airport codes to connect through. */
+  readonly connectVia?: readonly string[];
+  readonly preferredAirlines?: readonly string[];
+  readonly excludedAirlines?: readonly string[];
+  readonly alliance?: Alliance;
+  readonly fareType?: FareType;
+  readonly fareConditions?: FareConditions;
+  readonly corporateCodes?: readonly CorporateCode[];
+}
+/** A trip the app offers to fill the search with: its own idea, or one searched before. */
+export interface SearchSuggestion {
+  readonly id: string;
+  readonly search: FlightSearch;
+  /** A starting price. FlightSearchBar shows the route only, never this price (FR-U4). */
+  readonly price?: Money;
+  readonly recent?: boolean;
 }
 export type FilterValue =
   | { readonly kind: 'stops'; readonly stops: number; readonly orMore?: boolean }

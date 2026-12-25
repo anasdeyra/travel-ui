@@ -1,0 +1,448 @@
+/* Layout only: the controls themselves are in ../../shared/controls.css. */
+@layer travel-ui {
+  .tui-search-bar {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-3);
+    font-family: var(--tui-font-family);
+    font-size: var(--tui-font-size-sm);
+    line-height: var(--tui-line-height-normal);
+    font-variant-numeric: var(--tui-font-numeric);
+    color: var(--tui-color-text);
+    overflow-wrap: anywhere;
+    --tui-control: 2.75rem;
+  }
+  .tui-search-bar[data-audience='agent'] {
+    --tui-control: 2.25rem;
+  }
+  .tui-search-bar[data-audience='agent'] :is(.tui-input, .tui-wrap-text) {
+    font-size: var(--tui-font-size-sm);
+  }
+  /* Zero specificity, so the reset never outranks a class. */
+  :where(.tui-search-bar :is(fieldset, legend, ul)) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+    list-style: none;
+  }
+  /* Takes no room: popovers position themselves. */
+  .tui-fsb-portal {
+    display: contents;
+  }
+  .tui-fsb-muted {
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
+  }
+
+  /* One column on a phone, two from 36rem. */
+  .tui-fsb-places,
+  .tui-fsb-row,
+  .tui-fsb-leg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-3);
+    align-items: start;
+  }
+  /* Cabin and stops share a line when both fit whole; the codes take their own. */
+  .tui-fsb-exposed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--tui-space-3);
+    min-inline-size: 0;
+  }
+  .tui-fsb-exposed > * {
+    max-inline-size: 100%;
+  }
+  .tui-fsb-exposed > :has(> .tui-segments[data-stacked]),
+  .tui-fsb-exposed > .tui-fsb-codes {
+    flex: 1 0 100%;
+  }
+  .tui-search-bar[data-audience='agent'] .tui-fsb-codes {
+    gap: var(--tui-space-1);
+  }
+  /* Stacked: the button sits between the two boxes, its arrows turned up and down. */
+  .tui-fsb-places {
+    gap: var(--tui-space-2);
+  }
+  .tui-fsb-swap {
+    justify-self: center;
+    rotate: 90deg;
+  }
+  .tui-fsb-leg > .tui-fsb-remove {
+    justify-self: end;
+  }
+  @container (min-inline-size: 36rem) {
+    .tui-fsb-places {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    }
+    .tui-fsb-swap {
+      rotate: none;
+      /* Level with the boxes, under their labels. */
+      margin-block-start: calc(var(--tui-font-size-xs) * var(--tui-line-height-normal) + var(--tui-space-1));
+    }
+    .tui-fsb-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* Stacked flights need a line between them to read apart. */
+  .tui-fsb-leg + .tui-fsb-leg {
+    padding-block-start: var(--tui-space-3);
+    border-block-start: 1px solid var(--tui-color-border);
+  }
+  @container (min-inline-size: 46rem) {
+    .tui-fsb-leg + .tui-fsb-leg {
+      padding-block-start: 0;
+      border: 0;
+    }
+    .tui-fsb-leg {
+      grid-template-columns: minmax(0, 1fr) 13rem;
+    }
+    .tui-fsb-leg[data-removable] {
+      grid-template-columns: minmax(0, 1fr) 13rem var(--tui-control);
+    }
+    .tui-fsb-leg > .tui-fsb-remove {
+      margin-block-start: calc(var(--tui-font-size-xs) * var(--tui-line-height-normal) + var(--tui-space-1));
+    }
+  }
+  @container (min-inline-size: 24rem) {
+    .tui-search-bar .tui-fsb-short {
+      display: none;
+    }
+    /* Undoes .tui-visually-hidden. */
+    .tui-search-bar .tui-fsb-full {
+      position: static;
+      inline-size: auto;
+      block-size: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+
+  /* The options on the left, Search bottom right: full width on a phone. */
+  .tui-fsb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--tui-space-3);
+    margin-block-start: var(--tui-space-2);
+  }
+  .tui-fsb-topics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--tui-space-2);
+    min-inline-size: 0;
+  }
+  .tui-fsb-topics:empty {
+    display: none;
+  }
+  .tui-fsb-topic {
+    display: grid;
+    justify-items: start;
+    gap: var(--tui-space-1);
+    min-inline-size: 0;
+  }
+  /* The count of a menu button goes under its name before a word is cut. */
+  .tui-fsb-face {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--tui-space-2);
+    text-align: start;
+  }
+  .tui-fsb-badge {
+    color: var(--tui-color-text);
+    font-size: var(--tui-font-size-xs);
+    white-space: nowrap;
+  }
+  .tui-fsb-search {
+    display: inline-flex;
+    flex: 1 0 100%;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tui-space-2);
+    min-block-size: calc(var(--tui-control) + var(--tui-space-2));
+    padding-inline: var(--tui-space-3);
+    border: 0;
+    border-radius: var(--tui-radius-control);
+    background: var(--tui-color-accent);
+    box-shadow: var(--tui-elevation-1);
+    color: var(--tui-color-accent-contrast);
+    font: inherit;
+    font-size: var(--tui-font-size-md);
+    font-weight: var(--tui-font-weight-semibold);
+    cursor: pointer;
+    transition: background-color var(--tui-motion-effects-fast), scale var(--tui-motion-spatial-fast);
+  }
+  .tui-fsb-search:hover {
+    background: color-mix(in srgb, var(--tui-color-accent) 88%, var(--tui-color-text));
+  }
+  .tui-fsb-search:active {
+    background: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
+    scale: var(--tui-scale-pressed);
+  }
+  .tui-fsb-search:focus-visible,
+  .tui-fsb-summary:focus-visible,
+  .tui-fsb-more > summary:focus-visible,
+  .tui-fsb-check > input:focus-visible,
+  .tui-fsb-problems:focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+  }
+  @container (min-inline-size: 36rem) {
+    .tui-fsb-search {
+      flex: none;
+      margin-inline-start: auto;
+      padding-inline: var(--tui-space-6);
+    }
+  }
+
+  /* Inside the popovers */
+  .tui-fsb-saved,
+  .tui-fsb-airlines,
+  .tui-fsb-codes,
+  .tui-fsb-windows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-3);
+  }
+  .tui-fsb-airlines {
+    gap: var(--tui-space-2);
+  }
+  .tui-fsb-counts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-1);
+  }
+  .tui-search-bar legend {
+    margin-block-end: var(--tui-space-2);
+  }
+  /* The airline and its code side by side; remove and the other code types around them. */
+  .tui-fsb-code {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--tui-space-2);
+    align-items: start;
+  }
+  .tui-fsb-code:has(> .tui-fsb-remove) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .tui-fsb-code > .tui-fsb-remove {
+    margin-block-start: calc(var(--tui-font-size-xs) * var(--tui-line-height-normal) + var(--tui-space-1));
+  }
+  /* Too narrow for the two side by side without cutting a word on the airline's button: one over the other. */
+  @container (max-inline-size: 18rem) {
+    .tui-fsb-code {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tui-fsb-code:has(> .tui-fsb-remove) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .tui-fsb-code > .tui-field {
+      grid-column: 1;
+    }
+    .tui-fsb-code > .tui-fsb-remove {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+  .tui-fsb-more {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+  .tui-fsb-more > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tui-space-2);
+    min-block-size: var(--tui-control);
+    border-radius: var(--tui-radius-control);
+    color: var(--tui-color-accent);
+    font-weight: var(--tui-font-weight-medium);
+    list-style: none;
+    cursor: pointer;
+  }
+  .tui-fsb-more > summary::-webkit-details-marker {
+    display: none;
+  }
+  .tui-fsb-more > summary:hover {
+    background: var(--tui-color-state-hover);
+  }
+  .tui-fsb-more > summary:active {
+    background: var(--tui-color-state-pressed);
+  }
+  .tui-fsb-more[open] > summary > .tui-icon {
+    rotate: 180deg;
+  }
+  .tui-fsb-more > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-4);
+    padding-block-start: var(--tui-space-2);
+  }
+  .tui-fsb-window {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--tui-space-1) var(--tui-space-2);
+  }
+  .tui-fsb-window > .tui-label {
+    grid-column: 1 / -1;
+    color: var(--tui-color-text);
+  }
+  .tui-fsb-checks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--tui-space-4);
+  }
+  .tui-fsb-checks > .tui-label {
+    flex: 1 0 100%;
+  }
+  .tui-fsb-check {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-2);
+    min-block-size: var(--tui-control);
+    padding-inline-end: var(--tui-space-2);
+    border-radius: var(--tui-radius-control);
+    cursor: pointer;
+  }
+  .tui-fsb-check:hover {
+    background: var(--tui-color-state-hover);
+  }
+  .tui-fsb-check:active {
+    background: var(--tui-color-state-pressed);
+  }
+  .tui-fsb-check > input {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    /* Selected is not the accent: that is Search alone. */
+    accent-color: var(--tui-color-text);
+    cursor: inherit;
+  }
+
+  .tui-fsb-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tui-space-2);
+  }
+  .tui-fsb-people > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--tui-space-2);
+    padding-block: var(--tui-space-2);
+    border-block-end: 1px solid var(--tui-color-border);
+  }
+  .tui-fsb-people .tui-fsb-muted {
+    grid-column: 1;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--tui-space-3);
+  }
+  .tui-fsb-people > li > span:first-child .tui-fsb-muted {
+    display: inline;
+  }
+  .tui-fsb-people .tui-fsb-remove {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .tui-fsb-problems {
+    padding: var(--tui-space-3) var(--tui-space-4);
+    border: 1px solid var(--tui-color-negative);
+    border-radius: var(--tui-radius-md);
+  }
+  .tui-fsb-problems > strong {
+    color: var(--tui-color-negative);
+  }
+  .tui-fsb-problems > ul {
+    margin: 0;
+  }
+
+  .tui-fsb-suggestions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-1);
+  }
+  /* One row that never wraps and scrolls sideways. */
+  .tui-fsb-suggestions > ul {
+    /* Room inside the clip for the focus ring, taken back outside so the row stays in line. Not at the end: it would overflow the bar. */
+    --_ring: calc(var(--tui-focus-ring-width) + var(--tui-focus-ring-offset));
+    /* Holds the hidden words of each chip, which would otherwise escape the clip and widen the page. */
+    position: relative;
+    display: flex;
+    gap: var(--tui-space-2);
+    overflow-x: auto;
+    margin-block: calc(-1 * var(--_ring));
+    margin-inline: calc(-1 * var(--_ring)) 0;
+    padding: var(--_ring);
+    /* No scrollbar: an edge with more beyond it fades out instead. A chip reached by keyboard stops clear of the fade. */
+    --_fade: 2rem;
+    --_left: 0px;
+    --_right: 0px;
+    scroll-padding-inline: calc(var(--_fade) + var(--_ring));
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, transparent, black var(--_left), black calc(100% - var(--_right)), transparent);
+  }
+  .tui-fsb-suggestions > ul[data-more-left] {
+    --_left: var(--_fade);
+  }
+  .tui-fsb-suggestions > ul[data-more-right] {
+    --_right: var(--_fade);
+  }
+  .tui-fsb-suggestions li {
+    flex: none;
+  }
+  /* The arrow points from where to where, in either reading direction. */
+  .tui-fsb-arrow:dir(rtl) {
+    display: inline-block;
+    scale: -1 1;
+  }
+  .tui-fsb-suggestion {
+    padding-inline: var(--tui-space-3);
+    font-weight: var(--tui-font-weight-semibold);
+    white-space: nowrap;
+  }
+
+  /* The collapsed bar: the whole card is the button, its last line says so. */
+  .tui-fsb-summary {
+    display: grid;
+    inline-size: 100%;
+    padding: var(--tui-space-2) var(--tui-space-3);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-control);
+    background: var(--tui-color-surface-raised);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--tui-motion-effects-fast), scale var(--tui-motion-spatial-fast);
+  }
+  .tui-fsb-summary:hover {
+    background: var(--tui-color-state-hover);
+    border-color: var(--tui-color-text);
+  }
+  .tui-fsb-summary:active {
+    background: var(--tui-color-state-pressed);
+    scale: var(--tui-scale-pressed);
+  }
+  .tui-fsb-summary-route {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--tui-space-4);
+    font-size: var(--tui-font-size-md);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-fsb-link {
+    margin-block-start: var(--tui-space-1);
+    color: var(--tui-color-accent);
+    font-weight: var(--tui-font-weight-medium);
+  }
+}
