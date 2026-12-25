@@ -13,6 +13,10 @@ import { expectNoOverflow as expectTimelineFits } from '../itinerary/ItineraryTi
 import { maxContent as longLeg } from '../itinerary/ItineraryTimeline/fixtures';
 import { ItineraryTimeline, type ItineraryTimelineMessages } from '../itinerary/ItineraryTimeline/ItineraryTimeline';
 import { referenceMessages as timelineMessages } from '../itinerary/ItineraryTimeline/messages';
+import { expectNoOverflow as expectFormFits } from '../traveler/TravelerForm/checks';
+import { maxOffer, maxValue } from '../traveler/TravelerForm/fixtures';
+import { referenceMessages as formMessages } from '../traveler/TravelerForm/messages';
+import { TravelerForm } from '../traveler/TravelerForm/TravelerForm';
 
 // These two share no message key. FlightOfferCard reuses some of the timeline's key names, so it gets its own set below.
 const referenceMessages = {
@@ -47,6 +51,16 @@ const meta = preview.meta({
         itineraryMessages={timelineMessages[args.locale as keyof typeof timelineMessages]}
         priceMessages={priceMessages[args.locale as keyof typeof priceMessages]}
       />
+      <TravelerForm
+        offer={maxOffer}
+        defaultValue={maxValue}
+        onSubmit={() => {}}
+        onInfantSeatRequest={() => {}}
+        audience="agent"
+        locale={args.locale}
+        messages={formMessages[args.locale as keyof typeof formMessages]}
+        style={{ marginBlockStart: 'var(--tui-space-4)' }}
+      />
     </>
   ),
 });
@@ -59,6 +73,7 @@ const font = (name: 'roboto' | 'apple' | 'microsoft' | 'open-sans' | 'montserrat
       await expectFontIndependentLayout(canvasElement);
       await expectTimelineFits(canvasElement);
       await expectCardFits(canvasElement);
+      await expectFormFits(canvasElement);
     },
   }) as const;
 
@@ -85,6 +100,7 @@ export const French = meta.story({
   play: async ({ canvasElement }) => {
     await expectEveryAmountShown(canvasElement, maxContent, 'fr');
     await expect(canvasElement.textContent).toContain(referenceMessages.fr.total);
+    await expectFormFits(canvasElement);
   },
 });
 
@@ -94,6 +110,7 @@ export const German = meta.story({
   play: async ({ canvasElement }) => {
     await expectEveryAmountShown(canvasElement, maxContent, 'de');
     await expect(canvasElement.textContent).toContain(referenceMessages.de.notIncludedHeading);
+    await expectFormFits(canvasElement);
   },
 });
 
@@ -103,6 +120,7 @@ export const Japanese = meta.story({
   play: async ({ canvasElement }) => {
     await expectEveryAmountShown(canvasElement, maxContent, 'ja');
     await expect(canvasElement.textContent).toContain(referenceMessages.ja.notIncludedHeading);
+    await expectFormFits(canvasElement);
   },
 });
 
@@ -114,5 +132,6 @@ export const RTLArabic = meta.story({
     await expect(getComputedStyle(canvasElement.querySelector('.tui-price-breakdown')!).direction).toBe('rtl');
     await expectEveryAmountShown(canvasElement, maxContent, 'ar');
     await expect(canvasElement.textContent).toContain(referenceMessages.ar.total);
+    await expectFormFits(canvasElement);
   },
 });

@@ -166,7 +166,7 @@ export function FlightOfferCard({
   const agent = audience === 'agent';
   const priceId = useId();
   const foldId = useId();
-  // Closed in both views (ADR 0012). The fold reports back, so find-in-page keeps the button right.
+  // Closed in both views. The fold reports back, so find-in-page keeps the button right.
   const [open, setOpen] = useState(false);
   const money = (value: Money) => formatMoney(value, locale) ?? `${value.amount} ${value.currency}`;
   const state = offerState(offer, now);

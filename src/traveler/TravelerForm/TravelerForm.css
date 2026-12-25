@@ -1,0 +1,853 @@
+@layer travel-ui {
+  .tui-traveler-form {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-4);
+    font-family: var(--tui-font-family);
+    font-size: var(--tui-font-size-sm);
+    line-height: var(--tui-line-height-normal);
+    font-variant-numeric: var(--tui-font-numeric);
+    color: var(--tui-color-text);
+    overflow-wrap: anywhere;
+    interpolate-size: allow-keywords;
+    --tui-tf-control: 2.75rem;
+    --tui-tf-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5'/%3E%3C/svg%3E") center / 1rem no-repeat;
+  }
+  .tui-traveler-form[data-audience='agent'] {
+    --tui-tf-control: 2.25rem;
+    gap: var(--tui-space-3);
+  }
+  /* Zero specificity, so the reset never outranks a class. */
+  :where(.tui-traveler-form :is(p, h3, ul, fieldset, legend)) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+    list-style: none;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  .tui-tf-muted {
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
+    font-weight: var(--tui-font-weight-regular);
+  }
+  .tui-tf-card {
+    background: var(--tui-color-surface-raised);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-lg);
+  }
+
+  /* One row per Traveler: who, how far, and who is on whose lap. */
+  .tui-tf-row {
+    position: relative;
+  }
+  .tui-tf-row + .tui-tf-row {
+    border-block-start: 1px solid var(--tui-color-border);
+  }
+  .tui-tf-traveler > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-3);
+    padding: var(--tui-space-3) var(--tui-space-4);
+    border-radius: calc(var(--tui-radius-lg) - 1px);
+    list-style: none;
+    cursor: pointer;
+    transition: background var(--tui-motion-effects-fast);
+  }
+  :is(.tui-tf-traveler, .tui-tf-docs, .tui-tf-other) > summary::-webkit-details-marker {
+    display: none;
+  }
+  .tui-tf-traveler > summary:hover {
+    background: var(--tui-color-state-hover);
+  }
+  /* A dash per required field. The colours say what the words beside them say. */
+  .tui-tf-ring {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    color: var(--tui-color-muted);
+  }
+  .tui-tf-ring > svg:not(.tui-icon) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    transform: rotate(-90deg);
+    fill: none;
+    stroke-width: 2.5;
+  }
+  .tui-tf-ring > .tui-icon {
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    fill: none;
+  }
+  .tui-tf-ring [data-dash='todo'] {
+    stroke: var(--tui-color-border);
+  }
+  .tui-tf-ring [data-dash='done'] {
+    stroke: var(--tui-color-accent);
+  }
+  .tui-tf-ring[data-state='ready'] {
+    color: var(--tui-color-accent);
+  }
+  .tui-tf-ring[data-state='bad'] {
+    box-sizing: border-box;
+    border: 2px solid;
+    border-radius: 50%;
+    color: var(--tui-color-negative);
+  }
+  .tui-tf-hidden {
+    position: absolute;
+    overflow: hidden;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    block-size: 1px;
+    white-space: nowrap;
+  }
+  .tui-tf-who {
+    flex: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--tui-space-3);
+    min-inline-size: 0;
+  }
+  .tui-tf-who > .tui-tf-name {
+    flex: 1 0 100%;
+  }
+  .tui-tf-name {
+    font-size: var(--tui-font-size-md);
+    font-weight: var(--tui-font-weight-semibold);
+    line-height: var(--tui-line-height-tight);
+  }
+  .tui-tf-code {
+    color: var(--tui-color-muted);
+  }
+  .tui-tf-facts {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--tui-space-3);
+    color: var(--tui-color-muted);
+  }
+  .tui-traveler-form [data-tone='warning'] {
+    color: var(--tui-color-warning);
+  }
+  .tui-traveler-form [data-tone='error'] {
+    color: var(--tui-color-negative);
+  }
+  .tui-tf-lap {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tui-space-1);
+    font-weight: var(--tui-font-weight-medium);
+  }
+  .tui-tf-chevron {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    background: var(--tui-color-muted);
+    mask: var(--tui-tf-chevron);
+    transition: transform var(--tui-motion-spatial-fast);
+  }
+  details[open] > summary > .tui-tf-chevron {
+    transform: rotate(180deg);
+  }
+  .tui-tf-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-5);
+    padding: var(--tui-space-2) var(--tui-space-4) var(--tui-space-5);
+  }
+
+  /* Fields */
+  .tui-tf-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tui-tf-group > legend {
+    margin-block-end: var(--tui-space-3);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-tf-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-4);
+    align-items: start;
+  }
+  /* Label, control and message are shared rows, so a wrapped label never pushes one box below its neighbours. */
+  .tui-tf-field {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--tui-space-1);
+  }
+  .tui-tf-grid > .tui-tf-issuer {
+    grid-row: span 3;
+    align-self: center;
+  }
+  /* One hint for both names, close under them. */
+  .tui-tf-shared {
+    margin-block-start: calc(-1 * var(--tui-space-4));
+  }
+  /* A lone box with a long label (bassinet) takes the whole row. */
+  .tui-tf-grid > .tui-tf-check {
+    grid-column: 1 / -1;
+  }
+  .tui-tf-field > :is(label, legend) {
+    font-weight: var(--tui-font-weight-medium);
+  }
+  /* The slash gives the star no spoken text: aria-required already says it. */
+  .tui-tf-required::after {
+    content: ' *' / '';
+    color: var(--tui-color-negative);
+  }
+  /* The muted colour, not the border one: an input's edge needs 3:1. */
+  .tui-tf-input {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--tui-tf-control);
+    border: 1px solid var(--tui-color-muted);
+    border-radius: var(--tui-radius-sm);
+    background: var(--tui-color-surface-raised);
+    color: inherit;
+  }
+  .tui-tf-input {
+    margin: 0;
+    padding: var(--tui-space-1) var(--tui-space-3);
+    /* 1rem: below it, iOS zooms the page into the field. */
+    font: inherit;
+    font-size: var(--tui-font-size-md);
+    /* A code or a date is typed left to right, but in an Arabic form it still starts at the right edge. */
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+    appearance: none;
+  }
+  .tui-traveler-form[data-audience='agent'] .tui-tf-input {
+    font-size: var(--tui-font-size-sm);
+  }
+  .tui-tf-input::placeholder {
+    color: var(--tui-color-muted);
+    opacity: 1;
+  }
+  .tui-tf-input[aria-invalid] {
+    border-color: var(--tui-color-negative);
+    box-shadow: inset 0 0 0 1px var(--tui-color-negative);
+  }
+  .tui-tf-select {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tui-tf-select > select.tui-tf-input {
+    padding-inline-end: var(--tui-space-6);
+    text-overflow: ellipsis;
+  }
+  .tui-tf-select::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--tui-space-3);
+    inline-size: 1rem;
+    background: var(--tui-color-muted);
+    mask: var(--tui-tf-chevron);
+    pointer-events: none;
+  }
+  .tui-tf-phone {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    text-align: start;
+  }
+  .tui-tf-phone > .tui-tf-input {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    margin-inline-start: -1px;
+  }
+  /* The box shows the short code; its list has the full names. */
+  .tui-tf-calling {
+    inline-size: 8rem;
+  }
+  .tui-tf-calling .tui-tf-input {
+    padding-inline-end: var(--tui-space-6);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .tui-tf-calling .tui-tf-listbox {
+    inset-inline-end: auto;
+    inline-size: 16rem;
+  }
+  .tui-tf-about {
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-tf-about > p:has(.tui-icon) {
+    display: flex;
+    gap: var(--tui-space-1);
+    font-size: var(--tui-font-size-sm);
+  }
+  .tui-tf-about .tui-icon {
+    margin-block-start: 0.1875rem;
+  }
+  .tui-tf-issuer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--tui-space-3);
+  }
+  .tui-tf-link {
+    min-block-size: var(--tui-target-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .tui-tf-check {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-2);
+    min-block-size: var(--tui-tf-control);
+    cursor: pointer;
+  }
+  .tui-tf-check > input {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    accent-color: var(--tui-color-accent);
+    cursor: inherit;
+  }
+  .tui-tf-checks {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--tui-space-5);
+  }
+  .tui-tf-subtitle {
+    margin-block: var(--tui-space-5) var(--tui-space-3);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+
+  /* A search box and its list */
+  .tui-tf-combo {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tui-tf-combo > [role='status']:not(:empty) {
+    margin-block-start: var(--tui-space-1);
+  }
+  .tui-tf-listbox {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(100% + var(--tui-space-1));
+    z-index: 10;
+    box-sizing: border-box;
+    max-block-size: 16rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--tui-space-1);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-md);
+    background: var(--tui-color-surface-raised);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    font-weight: var(--tui-font-weight-regular);
+  }
+  .tui-tf-option {
+    display: grid;
+    align-content: center;
+    min-block-size: var(--tui-tf-control);
+    padding: var(--tui-space-1) var(--tui-space-2);
+    border-radius: var(--tui-radius-sm);
+    cursor: pointer;
+  }
+  .tui-tf-option > span + span {
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-tf-option[aria-selected='true'] {
+    background: var(--tui-color-state-hover);
+  }
+  .tui-tf-option[data-chosen] {
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  /* Names in another direction than the box they belong to. */
+  .tui-tf-option > span {
+    unicode-bidi: plaintext;
+  }
+  .tui-tf-option-group {
+    padding: var(--tui-space-2) var(--tui-space-2) var(--tui-space-1);
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
+  }
+  .tui-tf-filled {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tui-space-1) var(--tui-space-3);
+    padding: var(--tui-space-2) var(--tui-space-3);
+    border-radius: var(--tui-radius-sm);
+    background: var(--tui-color-state-hover);
+  }
+
+  /* A pairing with nothing to choose. */
+  .tui-tf-seat {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-2);
+    font-weight: var(--tui-font-weight-medium);
+  }
+  .tui-tf-seat > .tui-icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: none;
+  }
+
+  /* Travel documents: its own section, closed until the four fields above are filled. */
+  .tui-tf-docs {
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-md);
+  }
+  .tui-tf-docs > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tui-space-2);
+    min-block-size: var(--tui-tf-control);
+    padding: var(--tui-space-1) var(--tui-space-3);
+    border-radius: calc(var(--tui-radius-md) - 1px);
+    list-style: none;
+    cursor: pointer;
+  }
+  .tui-tf-docs > summary:hover {
+    background: var(--tui-color-state-hover);
+  }
+  .tui-tf-docs-title {
+    flex: 1;
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-tf-docs-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-3);
+    padding: var(--tui-space-2) var(--tui-space-3) var(--tui-space-3);
+  }
+  .tui-tf-other > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-2);
+    min-block-size: var(--tui-target-min);
+    list-style: none;
+    cursor: pointer;
+  }
+  .tui-tf-other > summary > .tui-icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+  }
+  .tui-tf-other[open] > summary {
+    margin-block-end: var(--tui-space-3);
+  }
+  /* The search for a Saved traveler lies over the title row: a button, then the box in its place. */
+  .tui-tf-find {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: var(--tui-space-4);
+    inset-inline-end: calc(var(--tui-space-4) + 1rem + var(--tui-space-3));
+  }
+  .tui-tf-row[data-finding] > .tui-tf-find {
+    z-index: 10;
+    inset-block-start: var(--tui-space-3);
+    inset-inline-start: calc(var(--tui-space-4) + 2.25rem + var(--tui-space-3));
+  }
+  /* Unseen under the box, and still the accordion's name for a screen reader. */
+  .tui-tf-row[data-finding] .tui-tf-who {
+    opacity: 0;
+  }
+  .tui-tf-find-button,
+  .tui-tf-find-space {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tui-space-2);
+    box-sizing: border-box;
+    min-inline-size: 2.25rem;
+    block-size: 2.25rem;
+    padding-inline: var(--tui-space-3);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-full);
+  }
+  .tui-tf-find-button {
+    background: var(--tui-color-surface-raised);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .tui-tf-find-button:hover {
+    background: var(--tui-color-state-hover);
+  }
+  /* Its words come from CSS, so they are never read or found twice. */
+  .tui-tf-find-space {
+    visibility: hidden;
+  }
+  .tui-tf-find-space::after {
+    content: attr(data-label);
+  }
+  :is(.tui-tf-find-button, .tui-tf-find-space) > .tui-icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+  }
+
+  /* What few people need: a chip each, one panel at a time */
+  .tui-tf-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tui-space-2);
+  }
+  .tui-tf-chip {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tui-space-2);
+    max-inline-size: 100%;
+    min-block-size: var(--tui-tf-control);
+    padding: var(--tui-space-1) var(--tui-space-3);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-lg);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background var(--tui-motion-effects-fast),
+      transform var(--tui-motion-spatial-fast);
+  }
+  .tui-tf-chip .tui-icon {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+    /* Text rasterises about 1px below the box centre: without this the icons sit high. */
+    translate: 0 0.0625rem;
+  }
+  .tui-tf-chip-topic {
+    display: flex;
+    margin-inline-start: var(--tui-space-1);
+    color: var(--tui-color-muted);
+  }
+  /* Status colours the icon, the border and the value, never the chip's background. */
+  .tui-tf-chip[data-filled] > .tui-icon {
+    color: var(--tui-color-accent);
+  }
+  .tui-tf-chip[data-filled] {
+    border-color: var(--tui-color-accent);
+    font-weight: var(--tui-font-weight-medium);
+  }
+  /* Closed chips only: on the open chip's tint the accent fails contrast in dark. */
+  .tui-tf-chip[data-filled]:where([aria-expanded='false']) .tui-tf-chip-value {
+    color: var(--tui-color-accent);
+  }
+  /* Closed, a chip is one line and clips what it holds. Open, or with something wrong, it shows everything. */
+  .tui-tf-chip[aria-expanded='false']:not([data-tone='error']) {
+    min-inline-size: 0;
+    & .tui-tf-chip-text {
+      display: flex;
+      column-gap: var(--tui-space-1);
+      min-inline-size: 0;
+    }
+    & .tui-tf-chip-text > :first-child {
+      flex: none;
+      max-inline-size: 100%;
+    }
+    & .tui-tf-chip-value {
+      min-inline-size: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    /* Grid shares the room evenly between the two names, so a short one stays whole. */
+    & .tui-tf-chip-name {
+      display: grid;
+      grid-template-columns: minmax(0, max-content) auto minmax(0, max-content) auto;
+      justify-content: start;
+      white-space: pre;
+    }
+    & .tui-tf-chip-name > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+  .tui-tf-chip[data-tone='error'] {
+    border-color: var(--tui-color-negative);
+  }
+  .tui-tf-chip[data-tone='error'] > .tui-icon {
+    color: var(--tui-color-negative);
+  }
+  .tui-tf-chip-value {
+    color: var(--tui-color-muted);
+    font-weight: var(--tui-font-weight-regular);
+  }
+  .tui-tf-chip[data-tone='error'] .tui-tf-chip-value {
+    color: inherit;
+  }
+  .tui-tf-chip[aria-expanded='true'] {
+    border-color: var(--tui-color-accent);
+    box-shadow: inset 0 0 0 1px var(--tui-color-accent);
+    background: var(--tui-color-state-hover);
+  }
+  /* Open with something wrong: the ring still says open, and the error keeps its colour. */
+  .tui-tf-chip[data-tone='error'][aria-expanded='true'] {
+    border-color: var(--tui-color-negative);
+    box-shadow: inset 0 0 0 1px var(--tui-color-negative);
+    background: transparent;
+  }
+  /* Wide: the open panel sits under all the chips, so they do not move. A phone changes this below. */
+  .tui-tf-panel {
+    order: 1;
+    flex: 1 0 100%;
+    min-inline-size: 0;
+    box-sizing: border-box;
+    padding: var(--tui-space-3);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-md);
+  }
+  .tui-tf-panel > .tui-tf-muted {
+    margin-block-end: var(--tui-space-3);
+  }
+  /* Actions */
+  .tui-tf-foot,
+  .tui-tf-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--tui-space-2) var(--tui-space-4);
+  }
+  .tui-tf-foot > .tui-tf-check,
+  .tui-tf-end > p {
+    margin-inline-end: auto;
+  }
+  .tui-tf-end > p {
+    font-size: var(--tui-font-size-sm);
+  }
+  /* Progress and Continue stay in reach on a long form. */
+  .tui-tf-end {
+    position: sticky;
+    inset-block-end: var(--tui-space-4);
+    z-index: 5;
+    padding: var(--tui-space-2);
+    padding-inline-start: var(--tui-space-4);
+    background: var(--tui-color-surface-raised);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-full);
+    box-shadow:
+      0 -2px 8px rgb(0 0 0 / 0.06),
+      0 10px 28px rgb(0 0 0 / 0.18);
+  }
+  /* A focused field never scrolls to a stop under that bar (WCAG 2.4.11). */
+  .tui-traveler-form :is(input, select, button, summary, a) {
+    scroll-margin-block-end: 6rem;
+  }
+  .tui-tf-end > .tui-tf-submit {
+    scroll-margin-block-end: 0;
+  }
+  .tui-tf-next,
+  .tui-tf-submit {
+    min-block-size: var(--tui-tf-control);
+    padding: var(--tui-space-1) var(--tui-space-5);
+    border: 1px solid var(--tui-color-accent);
+    border-radius: var(--tui-radius-full);
+    background: transparent;
+    color: var(--tui-color-accent);
+    font: inherit;
+    font-weight: var(--tui-font-weight-semibold);
+    cursor: pointer;
+    transition:
+      background var(--tui-motion-effects-fast),
+      transform var(--tui-motion-spatial-fast);
+  }
+  .tui-tf-submit {
+    background: var(--tui-color-accent);
+    color: var(--tui-color-accent-contrast);
+  }
+  :is(.tui-tf-next, .tui-tf-chip, .tui-tf-picks button):hover {
+    background: var(--tui-color-state-hover);
+  }
+  :is(.tui-tf-next, .tui-tf-submit, .tui-tf-chip, .tui-tf-picks button):active {
+    transform: scale(var(--tui-scale-pressed));
+  }
+
+  .tui-tf-contact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--tui-space-1);
+    padding: var(--tui-space-4);
+  }
+  .tui-tf-contact > .tui-tf-grid {
+    margin-block-start: var(--tui-space-3);
+  }
+  .tui-tf-picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tui-space-2);
+    margin-block-start: var(--tui-space-2);
+  }
+  .tui-tf-picks button {
+    overflow: hidden;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-block-size: 2.25rem;
+    padding-inline: var(--tui-space-3);
+    border: 1px solid var(--tui-color-border);
+    border-radius: var(--tui-radius-full);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .tui-tf-picks button[aria-pressed='true'] {
+    border-color: var(--tui-color-accent);
+    box-shadow: inset 0 0 0 1px var(--tui-color-accent);
+  }
+
+  .tui-tf-summary {
+    display: grid;
+    gap: var(--tui-space-2);
+    padding: var(--tui-space-3) var(--tui-space-4);
+    border: 1px solid var(--tui-color-negative);
+    border-radius: var(--tui-radius-lg);
+    background: var(--tui-color-surface-raised);
+  }
+  .tui-tf-summary-title {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-2);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-tf-summary-title > .tui-icon {
+    color: var(--tui-color-negative);
+  }
+  .tui-tf-summary li {
+    padding-inline-start: var(--tui-space-5);
+  }
+  .tui-tf-summary a {
+    display: inline-block;
+    padding-block: var(--tui-space-1);
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+
+  .tui-traveler-form :is(input, select, button, summary, a, [tabindex]):focus-visible {
+    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
+    outline-offset: var(--tui-focus-ring-offset);
+    z-index: 1;
+  }
+  .tui-traveler-form :is(.tui-tf-traveler, .tui-tf-docs) > summary:focus-visible {
+    outline-offset: calc(-1 * var(--tui-focus-ring-width));
+  }
+
+  @container (min-width: 30rem) {
+    .tui-tf-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tui-tf-grid > [data-wide] {
+      grid-column: 1 / -1;
+    }
+    .tui-tf-body {
+      padding-inline: var(--tui-space-5);
+    }
+    .tui-tf-traveler > summary,
+    .tui-tf-contact {
+      padding-inline: var(--tui-space-5);
+    }
+    .tui-tf-find {
+      inset-inline-end: calc(var(--tui-space-5) + 1rem + var(--tui-space-3));
+    }
+    .tui-tf-row[data-finding] > .tui-tf-find {
+      inset-inline-start: calc(var(--tui-space-5) + 2.25rem + var(--tui-space-3));
+    }
+  }
+  /* Phone: the button of a step takes the full width. Continue shares one line with the progress. */
+  @container (max-width: 29.99rem) {
+    /* Too narrow to share a line: each name gets the full width under the chip's title. */
+    .tui-tf-chip[aria-expanded='false'] .tui-tf-chip-text:has(> .tui-tf-chip-name) {
+      flex-direction: column;
+    }
+    .tui-tf-next {
+      inline-size: 100%;
+    }
+    /* The open chip becomes the head of its own fields. */
+    .tui-tf-chip[aria-expanded='true'] {
+      inline-size: 100%;
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+      box-shadow: none;
+    }
+    .tui-tf-chip[aria-expanded='true'] > .tui-tf-chip-topic {
+      margin-inline-start: auto;
+    }
+    .tui-tf-panel {
+      order: 0;
+      margin-block-start: calc(-1 * var(--tui-space-2));
+      border-color: var(--tui-color-accent);
+      border-block-start: 0;
+      border-radius: 0 0 var(--tui-radius-lg) var(--tui-radius-lg);
+    }
+    .tui-tf-chip[data-tone='error'] + .tui-tf-panel {
+      border-color: var(--tui-color-negative);
+    }
+    .tui-tf-end {
+      flex-wrap: nowrap;
+      inset-block-end: max(var(--tui-space-3), env(safe-area-inset-bottom));
+    }
+    .tui-tf-end > p {
+      min-inline-size: 0;
+    }
+    .tui-tf-submit {
+      flex: none;
+    }
+    /* The icon alone: the name needs the room. The label is still read out. */
+    .tui-tf-find-text {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+      white-space: nowrap;
+    }
+    .tui-tf-find-space::after {
+      content: none;
+    }
+    :is(.tui-tf-find-button, .tui-tf-find-space) {
+      gap: 0;
+      padding-inline: 0;
+      inline-size: 2.25rem;
+    }
+  }
+  /* An agent keys four fields a line, as in the airline system. */
+  @container (min-width: 44rem) {
+    [data-audience='agent'] .tui-tf-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--tui-space-3);
+    }
+    [data-audience='agent'] .tui-tf-field:has([type='email'], [type='tel']) {
+      grid-column: span 2;
+    }
+  }
+}

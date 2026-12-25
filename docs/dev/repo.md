@@ -9,7 +9,7 @@ src/index.ts         public exports
 src/styles/          tokens.css (--tui-* tokens), token and built-CSS tests
 src/foundations/     token stories
 src/site/            tests for the docs site, not in dist
-packages/core/src/   @travel-ui/core: data model types, messages helper, money, date, time and duration formatters
+packages/core/src/   @travel-ui/core: data model types, messages helper, money, date, time and duration formatters, date and phone input, countries
 packages/cli/        @travel-ui/cli: installer CLI (stub)
 assets/carriers/     airline logos from `npm run logos` (not MIT, see ADR 0005)
 assets/brand/        site logo and favicon (placeholder)
