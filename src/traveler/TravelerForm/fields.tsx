@@ -10,6 +10,8 @@ export interface Bound {
   id: string;
   value: string;
   error?: string | undefined;
+  /** The id of a hint this field shares with another. */
+  about?: string | undefined;
   required?: boolean;
   set: (value: string) => void;
   /** The person left the field: `value` is the tidied text. */
@@ -32,7 +34,7 @@ const aria = (field: Bound) => ({
   id: field.id,
   'aria-invalid': field.error ? true : undefined,
   'aria-required': field.required || undefined,
-  'aria-describedby': describedBy(field),
+  'aria-describedby': [describedBy(field), field.about].filter(Boolean).join(' '),
 });
 
 const Mark = ({ field, optional }: Pick<Labelled, 'field' | 'optional'>) =>

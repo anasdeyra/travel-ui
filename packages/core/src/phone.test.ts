@@ -25,6 +25,9 @@ describe('calling codes', () => {
   });
 });
 
+// Groups are shown split by a dot between hair spaces.
+const dotted = (number: string) => number.replaceAll(' ', '\u200A·\u200A');
+
 describe('readPhone', () => {
   it.each([
     ['0639980012', 'FR', 'FR', '6 39 98 00 12'],
@@ -36,7 +39,7 @@ describe('readPhone', () => {
     ['+1 416 555 0123', 'FR', 'US', '416 555 0123'],
     ['٢٠١٢٣٤٥٦', 'TN', 'TN', '20 123 456'],
   ])('reads %s', (text, from, country, number) => {
-    expect(readPhone(text, from)).toEqual({ country, number });
+    expect(readPhone(text, from)).toEqual({ country, number: dotted(number) });
   });
 
   it('waits for enough digits before it switches country', () => {
@@ -44,7 +47,7 @@ describe('readPhone', () => {
   });
 
   it('never drops extra digits', () => {
-    expect(readPhone('201234567', 'TN').number).toBe('20 123 456 7');
+    expect(readPhone('201234567', 'TN').number).toBe(dotted('20 123 456 7'));
   });
 
   it('leaves an unverified country as typed', () => {

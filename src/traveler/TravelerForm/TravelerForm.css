@@ -101,6 +101,10 @@
   .tui-tf-ring[data-state='bad'] {
     color: var(--tui-color-negative);
   }
+  /* One status colour at a time: with something wrong, what is done turns grey. */
+  .tui-tf-ring[data-state='bad'] [data-dash='done'] {
+    stroke: var(--tui-color-muted);
+  }
   .tui-tf-hidden {
     position: absolute;
     overflow: hidden;
@@ -179,16 +183,28 @@
     gap: var(--tui-space-4);
     align-items: start;
   }
+  /* Label, control and message are shared rows, so a wrapped label never pushes one box below its neighbours. */
   .tui-tf-field {
     display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--tui-space-1);
+    row-gap: var(--tui-space-1);
+  }
+  .tui-tf-grid > .tui-tf-issuer {
+    grid-row: span 3;
+    align-self: center;
+  }
+  /* One hint for both names, close under them. */
+  .tui-tf-shared {
+    margin-block-start: calc(-1 * var(--tui-space-4));
+  }
+  /* A lone box with a long label (bassinet) takes the whole row. */
+  .tui-tf-grid > .tui-tf-check {
+    grid-column: 1 / -1;
   }
   .tui-tf-field > :is(label, legend) {
     font-weight: var(--tui-font-weight-medium);
-  }
-  .tui-tf-field > legend {
-    margin-block-end: var(--tui-space-1);
   }
   /* The slash gives the star no spoken text: aria-required already says it. */
   .tui-tf-required::after {
@@ -535,7 +551,13 @@
     color: var(--tui-color-muted);
   }
   .tui-tf-chip[data-filled] {
+    border-color: color-mix(in srgb, var(--tui-color-accent) 40%, transparent);
+    background: color-mix(in srgb, var(--tui-color-accent) 8%, transparent);
     font-weight: var(--tui-font-weight-medium);
+  }
+  .tui-tf-chip[data-tone='error'] {
+    border-color: var(--tui-color-negative);
+    background: color-mix(in srgb, var(--tui-color-negative) 8%, transparent);
   }
   .tui-tf-chip-value {
     color: var(--tui-color-muted);
@@ -583,10 +605,11 @@
     position: sticky;
     inset-block-end: var(--tui-space-4);
     z-index: 5;
-    padding: var(--tui-space-2) var(--tui-space-3);
+    padding: var(--tui-space-2);
+    padding-inline-start: var(--tui-space-4);
     background: var(--tui-color-surface-raised);
     border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-lg);
+    border-radius: var(--tui-radius-full);
     box-shadow:
       0 -2px 8px rgb(0 0 0 / 0.06),
       0 10px 28px rgb(0 0 0 / 0.18);
@@ -641,6 +664,11 @@
     margin-block-start: var(--tui-space-2);
   }
   .tui-tf-picks button {
+    overflow: hidden;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     min-block-size: 2.25rem;
     padding-inline: var(--tui-space-3);
     border: 1px solid var(--tui-color-border);
@@ -712,7 +740,7 @@
       inset-inline-start: calc(var(--tui-space-5) + 2.25rem + var(--tui-space-3));
     }
   }
-  /* Phone: the button of a step takes the full width. Continue shares one line with the progress, in a bar docked to the bottom. */
+  /* Phone: the button of a step takes the full width. Continue shares one line with the progress. */
   @container (max-width: 29.99rem) {
     .tui-tf-next {
       inline-size: 100%;
@@ -734,13 +762,9 @@
       border-block-start: 0;
       border-radius: 0 0 var(--tui-radius-lg) var(--tui-radius-lg);
     }
-    /* No gap under it, where the form would show through. */
     .tui-tf-end {
       flex-wrap: nowrap;
-      inset-block-end: 0;
-      padding-block-end: max(var(--tui-space-2), env(safe-area-inset-bottom));
-      border-end-start-radius: 0;
-      border-end-end-radius: 0;
+      inset-block-end: max(var(--tui-space-3), env(safe-area-inset-bottom));
     }
     .tui-tf-end > p {
       min-inline-size: 0;

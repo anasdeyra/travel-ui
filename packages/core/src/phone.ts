@@ -49,6 +49,9 @@ export function phoneDigits(text: string, country: CountryCode): string {
   return digits.replace(TRUNK[country] ?? (callingCode(country) === '1' ? /^1/ : /^0+/), '');
 }
 
+// A dot, so a gap between groups never reads as a typing mistake. Hair spaces keep it narrow, and count as spaces.
+const GROUP = '\u200A·\u200A';
+
 export interface PhoneInput {
   readonly country: CountryCode;
   readonly number: string;
@@ -74,7 +77,7 @@ export function readPhone(text: string, country: CountryCode): PhoneInput {
     parts.push(rest.slice(0, size));
     rest = rest.slice(size);
   }
-  return { country, number: [...parts, rest].filter(Boolean).join(' ') };
+  return { country, number: [...parts, rest].filter(Boolean).join(GROUP) };
 }
 
 /** E.164: "+33639980012". */

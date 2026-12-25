@@ -128,6 +128,7 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
     };
   };
   const optional = m.optional;
+  const nameAbout = agent ? undefined : `${id}-name-about`;
   /** Agents fill this in all day: they get the fields without the guidance. */
   const hint = (text: string) => (agent ? undefined : text);
   const country = { locale, codes: agent, suggested: kit.suggested, labels: [m.suggested, m.allCountries] as const, placeholder: m.countrySearch, noMatch: m.noCountry, optional };
@@ -224,14 +225,19 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
       <fieldset className="tui-tf-group">
         <legend>{passportRequired ? m.identity : m.identityAnyId}</legend>
         <div className="tui-tf-grid">
-          <TextField field={bind('givenName', true)} label={m.givenNames} optional={optional} hint={hint(m.givenNamesHint)} tidy={tidyName} native={{ autoCapitalize: 'words', autoComplete: autofill ? 'given-name' : 'off' }} />
-          <TextField field={bind('familyName', true)} label={m.surname} optional={optional} hint={hint(m.surnameHint)} tidy={tidyName} native={{ autoCapitalize: 'words', autoComplete: autofill ? 'family-name' : 'off', list: surnames.length ? `${id}-surnames` : undefined }} />
+          <TextField field={{ ...bind('givenName', true), about: nameAbout }} label={m.givenNames} optional={optional} tidy={tidyName} native={{ autoCapitalize: 'words', autoComplete: autofill ? 'given-name' : 'off' }} />
+          <TextField field={{ ...bind('familyName', true), about: nameAbout }} label={m.surname} optional={optional} tidy={tidyName} native={{ autoCapitalize: 'words', autoComplete: autofill ? 'family-name' : 'off', list: surnames.length ? `${id}-surnames` : undefined }} />
           {surnames.length ? (
             <datalist id={`${id}-surnames`}>
               {surnames.map((surname) => (
                 <option key={surname} value={surname} />
               ))}
             </datalist>
+          ) : null}
+          {nameAbout ? (
+            <p id={nameAbout} className="tui-tf-muted tui-tf-shared" data-wide>
+              {m.nameHint}
+            </p>
           ) : null}
           <SelectField field={bind('sex', true)} label={m.sex} optional={optional} hint={hint(m.sexHint)}>
             <option value="">{m.choose}</option>

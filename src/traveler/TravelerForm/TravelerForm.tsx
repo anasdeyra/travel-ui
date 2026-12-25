@@ -653,7 +653,7 @@ export function TravelerForm({
           <div className="tui-tf-picks" role="group" aria-label={m.contactFrom}>
             <span className="tui-tf-muted">{m.contactFrom}</span>
             {contactPicks.map(({ traveler, draft, on }) => (
-              <button key={traveler.id} type="button" aria-pressed={on} onClick={() => setContact({ email: draft.email, phone: draft.phone, phoneCountry: draft.phoneCountry })}>
+              <button key={traveler.id} type="button" title={fullName(traveler)} aria-pressed={on} onClick={() => setContact({ email: draft.email, phone: draft.phone, phoneCountry: draft.phoneCountry })}>
                 {fullName(traveler)}
               </button>
             ))}

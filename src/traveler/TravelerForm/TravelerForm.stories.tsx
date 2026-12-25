@@ -179,7 +179,19 @@ export const MaxContentOpen = MaxContent.extend({
     await openExtras(canvasElement);
   },
 });
-export const MobileOpen = Mobile.extend({ ...hidden, play: async ({ canvasElement }) => openExtras(canvasElement) });
+// A phone shows one panel at a time, as a person sees it: each is opened by its chip and checked, and the last stays.
+export const MobileOpen = Mobile.extend({
+  ...hidden,
+  play: async ({ canvasElement }) => {
+    for (const fold of canvasElement.querySelectorAll<HTMLDetailsElement>('.tui-tf-docs, .tui-tf-other')) fold.open = true;
+    for (const chip of canvasElement.querySelectorAll<HTMLElement>('.tui-tf-traveler[open] .tui-tf-chip')) {
+      await userEvent.click(chip);
+      await Promise.all(canvasElement.getAnimations({ subtree: true }).map((a) => a.finished));
+      await expectNoOverflow(canvasElement);
+    }
+    await expect(canvasElement.querySelectorAll('.tui-tf-traveler[open] .tui-tf-panel:not([hidden])')).toHaveLength(1);
+  },
+});
 
 /** By hand, in the formats people really type. The form tidies each one and moves on with Enter. */
 export const TypedByHand = meta.story({
