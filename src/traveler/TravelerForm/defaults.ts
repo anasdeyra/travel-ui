@@ -39,7 +39,7 @@ export const DEFAULT_MESSAGES = {
   yearPattern: 'YYYY',
   ageOn: '{date}, age {count} on departure',
   monthsOn: { one: '{date}, {count} month old on departure', other: '{date}, {count} months old on departure' } as PluralMessage,
-  sex: 'Gender specified on your travel document',
+  sex: 'Gender',
   sexHint: 'Required by the airline',
   female: 'Female',
   male: 'Male',

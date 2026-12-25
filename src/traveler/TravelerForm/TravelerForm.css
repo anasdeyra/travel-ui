@@ -550,14 +550,18 @@
     margin-inline-start: var(--tui-space-1);
     color: var(--tui-color-muted);
   }
+  /* Status sits on the leading icon, not on the chip's background. */
+  .tui-tf-chip[data-filled] > .tui-icon {
+    color: var(--tui-color-positive);
+  }
   .tui-tf-chip[data-filled] {
-    border-color: color-mix(in srgb, var(--tui-color-accent) 40%, transparent);
-    background: color-mix(in srgb, var(--tui-color-accent) 8%, transparent);
     font-weight: var(--tui-font-weight-medium);
   }
   .tui-tf-chip[data-tone='error'] {
     border-color: var(--tui-color-negative);
-    background: color-mix(in srgb, var(--tui-color-negative) 8%, transparent);
+  }
+  .tui-tf-chip[data-tone='error'] > .tui-icon {
+    color: var(--tui-color-negative);
   }
   .tui-tf-chip-value {
     color: var(--tui-color-muted);
