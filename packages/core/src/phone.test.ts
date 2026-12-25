@@ -57,6 +57,10 @@ describe('readPhone', () => {
 });
 
 describe('toE164', () => {
+  it('round-trips a Benin number', () => {
+    expect(toE164(readPhone('+2290195992000', 'BJ'))).toBe('+2290195992000');
+  });
+
   it.each([
     ['FR', '6 39 98 00 12', '+33639980012'],
     ['DE', '0171-123 4567', '+491711234567'],
