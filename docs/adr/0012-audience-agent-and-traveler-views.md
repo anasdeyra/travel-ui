@@ -1,6 +1,6 @@
 # 12. Every component has an agent view and a traveler view
 
-**Status:** Accepted (2026-12-15), amended 2026-12-15 to let the traveler view fold detail, 2026-12-15 to let the agent view fold per item on request, 2026-12-15 to let the traveler view add one Taxes row, 2026-12-24 to close the FlightOfferCard fold in both views, 2026-12-24 to close the TravelerForm extras in both views, and 2026-12-24 to drop the rule that the agent view starts open: each component chooses. Allows one context provider, for Audience only. Requirements: [audience.md](../requirements/audience.md). Amended 2026-12-25: a Search suggestion shows its route only, without dates or starting price ([FR-U4](../requirements/audience.md)).
+**Status:** Accepted (2026-12-15), amended 2026-12-15 to let the traveler view fold detail, 2026-12-15 to let the agent view fold per item on request, 2026-12-15 to let the traveler view add one Taxes row, 2026-12-24 to close the FlightOfferCard fold in both views, 2026-12-24 to close the TravelerForm extras in both views, and 2026-12-24 to drop the rule that the agent view starts open: each component chooses. Allows one context provider, for Audience only. Requirements: [audience.md](../requirements/audience.md). Amended 2026-12-25: a Search suggestion shows its route only, without dates or starting price ([FR-U4](../requirements/audience.md)). Amended 2026-12-25: point 9 covers mockups, as components no longer state a hypothesis ([CONTRIBUTING](../../CONTRIBUTING.md)).
 
 ## Context
 
@@ -19,7 +19,7 @@ One presentation fails one of them. Density cannot fix it: it only changes spaci
 6. **Agent view:** codes first, provider terms, every technical field. It carries more information than the traveler view, so design the layout for that amount (more fields, more rows, tabular alignment). That is content, not spacing: the view needs no compact Density and no density-specific story. It may fold detail per item (for example each Traveler type) with a native disclosure, so an agent can clear the screen. Item 5 still applies: Price lines, Not included in the total and the total stay in the page.
 7. **Traveler view:** names first, codes secondary, no jargon, one main action, readable at any age. It may fold secondary detail (for example Price lines under a per-Traveler-type total) behind a native disclosure. Folded is not dropped: item 5 still applies, and folded content stays in the page.
 8. **One component.** Both views share code, data and fixtures. All wording is in `messages`, so both are translated.
-9. Each hypothesis says how it serves both audiences; stories cover both.
+9. Mockups and stories cover both audiences.
 
 ## Rejected
 

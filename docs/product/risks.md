@@ -2,7 +2,7 @@
 
 | Risk | Answer |
 |------|--------|
-| The data model does not fit a provider | Reject the hypothesis and record the limit. No provider branch. |
+| The data model does not fit a provider | Record it under the component's Limits. No provider branch. |
 | Some browsers lack `Intl.DurationFormat` or Temporal | Small built-in duration fallback. Times are place-local, so no zone math. |
 | Chromatic free tier runs out | Snapshot only changed stories (TurboSnap); else Playwright screenshots. |
 | App CSS resets break components | Cascade layer and prefixed classes; a story renders each component under a hostile reset. |
