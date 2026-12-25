@@ -17,5 +17,5 @@
 | Size budgets | Per component from Sprint 1; whole library in Sprint 3 |
 | Accessibility violations in Storybook tests | 0 |
 | 200-offer list | No interaction over 100 ms on a mid-range laptop |
-| Shipped components with an Accepted/Rejected conclusion | 100% |
+| Shipped components with a design approved from screenshots | 100% |
 | Components with install and customise docs | 100% |
