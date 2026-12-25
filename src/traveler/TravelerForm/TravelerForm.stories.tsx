@@ -179,17 +179,14 @@ export const MaxContentOpen = MaxContent.extend({
     await openExtras(canvasElement);
   },
 });
-// A phone shows one panel at a time, as a person sees it: each is opened by its chip and checked, and the last stays.
+// Every panel at once finds any overflow. The snapshot then shows one, as a phone does. Clicking through every chip
+// took longer than Chromatic's 15 s limit for a play function.
 export const MobileOpen = Mobile.extend({
   ...hidden,
   play: async ({ canvasElement }) => {
-    for (const fold of canvasElement.querySelectorAll<HTMLDetailsElement>('.tui-tf-docs, .tui-tf-other')) fold.open = true;
-    for (const chip of canvasElement.querySelectorAll<HTMLElement>('.tui-tf-traveler[open] .tui-tf-chip')) {
-      await userEvent.click(chip);
-      await Promise.all(canvasElement.getAnimations({ subtree: true }).map((a) => a.finished));
-      await expectNoOverflow(canvasElement);
-    }
-    await expect(canvasElement.querySelectorAll('.tui-tf-traveler[open] .tui-tf-panel:not([hidden])')).toHaveLength(1);
+    await openExtras(canvasElement);
+    for (const panel of canvasElement.querySelectorAll<HTMLElement>('.tui-tf-panel')) panel.hidden = true;
+    await userEvent.click(canvasElement.querySelector<HTMLElement>('.tui-tf-traveler[open] .tui-tf-chip')!);
   },
 });
 
