@@ -247,6 +247,12 @@
     border-color: var(--tui-color-negative);
     box-shadow: inset 0 0 0 1px var(--tui-color-negative);
   }
+  /* As in controls.css: a focused field in error shows one accent border, no ring. */
+  .tui-traveler-form .tui-tf-input.tui-tf-input[aria-invalid]:focus-visible {
+    border-color: var(--tui-focus-ring-color);
+    box-shadow: inset 0 0 0 1px var(--tui-focus-ring-color);
+    outline-color: transparent;
+  }
   .tui-tf-select {
     position: relative;
     display: grid;

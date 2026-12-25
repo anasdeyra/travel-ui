@@ -454,8 +454,8 @@
   }
   /* Outranks hover: a focused part under the pointer would otherwise be light on light. */
   .tui-part.tui-part:focus {
-    background: var(--tui-color-text);
-    color: var(--tui-color-surface-raised);
+    background: color-mix(in srgb, var(--tui-color-accent) 18%, transparent);
+    color: var(--tui-color-text);
   }
 
   .tui-calendar-header {
@@ -501,8 +501,12 @@
     outline: none;
   }
   .tui-day-today {
-    border-color: var(--tui-color-text);
+    border-color: var(--tui-color-accent);
     font-weight: var(--tui-font-weight-bold);
+  }
+  /* The focus ring is accent too: two rings would stack. */
+  .tui-day-today[data-focus-visible] {
+    border-color: transparent;
   }
   .tui-day[data-hovered] {
     background: var(--tui-color-state-pressed);
@@ -511,12 +515,12 @@
     border-radius: 0;
     background: var(--tui-color-state-pressed);
   }
-  /* The ends of the choice: inverted neutral, not the accent. */
+  /* The ends of the choice. */
   .tui-day[data-selected]:is([data-selection-start], [data-selection-end]),
   .tui-single .tui-day[data-selected] {
     border-radius: var(--tui-radius-control);
-    background: var(--tui-color-text);
-    color: var(--tui-color-surface-raised);
+    background: var(--tui-color-accent);
+    color: var(--tui-color-accent-contrast);
   }
   .tui-day[data-disabled] {
     color: var(--tui-color-muted);
@@ -561,6 +565,16 @@
   .tui-dates:has(.tui-part:focus-visible) {
     outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
     outline-offset: var(--tui-focus-ring-offset);
+  }
+  /* A focused field in error: one accent border replaces the red one and the ring. The message stays red. */
+  .tui-input.tui-input:is([aria-invalid], [data-invalid]):is(:focus-visible, [data-focus-visible]),
+  [data-invalid] > .tui-input.tui-input:is(:focus-visible, [data-focus-visible]),
+  .tui-chip.tui-chip[data-invalid]:is(:focus-visible, [data-focus-visible]),
+  .tui-dates.tui-dates[data-invalid]:has(.tui-part:focus-visible) {
+    border-color: var(--tui-focus-ring-color);
+    box-shadow: inset 0 0 0 1px var(--tui-focus-ring-color);
+    /* Transparent, not none: forced colors still draws it. */
+    outline-color: transparent;
   }
   /* Inside a clipped list the ring turns inward. */
   .tui-item[data-focus-visible] {

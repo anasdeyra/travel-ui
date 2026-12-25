@@ -3,12 +3,15 @@
     flex: none;
     inline-size: 1rem;
     block-size: 1rem;
-    /* Filled with the surface, so stacked icons cover each other cleanly. */
-    fill: var(--tui-color-surface-raised);
+    fill: none;
     stroke: currentColor;
     stroke-width: 1.25;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  /* Filled with the surface, so stacked icons cover each other cleanly. Scoped: the class is shared with controls.css. */
+  .tui-spec-icon > .tui-icon {
+    fill: var(--tui-color-surface-raised);
   }
   .tui-spec-group {
     display: inline-flex;
