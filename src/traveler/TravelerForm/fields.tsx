@@ -260,6 +260,18 @@ export interface Extra {
   children: ReactNode;
 }
 
+/** `SURNAME/GIVEN TITLE` in parts, so a closed chip clips each name and keeps the slash and the title. */
+function TicketName({ name }: { name: string }) {
+  const [, family, given, title] = /^(.+?)\/(.+?)( (?:MR|MS|MRS|MISS|MSTR|DR))?$/.exec(name)!;
+  return (
+    // Latin capitals: left to right in every language, or the parts swap places.
+    <bdi className="tui-tf-chip-value tui-tf-chip-name" dir="ltr">
+      <span>{family}</span>/<span>{given}</span>
+      {title}
+    </bdi>
+  );
+}
+
 /** One chip per extra and one panel at a time. A chip says what it holds, so closed never means hidden. */
 export function Extras({ id, items, open, onOpen }: { id: string; items: readonly Extra[]; open: string | undefined; onOpen: (key: string | undefined) => void }) {
   return (
@@ -269,6 +281,8 @@ export function Extras({ id, items, open, onOpen }: { id: string; items: readonl
           <button
             type="button"
             className="tui-tf-chip"
+            // The parts a chip is drawn in would otherwise be read with spaces between them.
+            aria-label={summary ? `${title}: ${summary}` : undefined}
             data-tone={bad ? 'error' : undefined}
             data-filled={summary ? true : undefined}
             aria-expanded={open === key}
@@ -280,9 +294,9 @@ export function Extras({ id, items, open, onOpen }: { id: string; items: readonl
             }}
           >
             <Icon name={bad ? 'warning' : summary ? 'check' : 'plus'} />
-            <span>
-              {title}
-              {summary ? <span className="tui-tf-chip-value">: {summary}</span> : null}
+            <span className="tui-tf-chip-text">
+              <span>{summary ? `${title}:` : title}</span>{summary ? ' ' : null}
+              {!summary ? null : key === 'ticket' && !bad ? <TicketName name={summary} /> : <span className="tui-tf-chip-value">{summary}</span>}
             </span>
             <span className="tui-tf-chip-topic">
               <Icon name={icon} />

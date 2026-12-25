@@ -139,6 +139,11 @@ export const Mobile = meta.story({
   globals: { audience: 'traveler' },
   play: async ({ canvasElement }) => {
     await expectNoOverflow(canvasElement);
+    // A long Name on ticket is clipped inside each name: the slash and the title stay.
+    const ticket = canvasElement.querySelector<HTMLElement>('.tui-tf-traveler[open] .tui-tf-chip-name')!;
+    await expect(ticket).toHaveTextContent(/FEATHERSTONEHAUGH.*\/MAXIMILIANA.* MR$/);
+    for (const name of ticket.children) await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
+    await expect(ticket.scrollWidth).toBeLessThanOrEqual(ticket.clientWidth);
     for (const input of canvasElement.querySelectorAll<HTMLElement>('.tui-tf-input')) {
       if (!input.checkVisibility()) continue;
       await expect(input.offsetHeight).toBeGreaterThanOrEqual(44);
@@ -155,6 +160,8 @@ export const MobileChips = Mobile.extend({
     if (chip.getAttribute('aria-expanded') !== 'true') await userEvent.click(chip);
     const panel = chip.nextElementSibling as HTMLElement;
     await expect(panel).toBeVisible();
+    // The open chip shows the whole Name on ticket.
+    await expect(chip.querySelector('.tui-tf-chip-name')).not.toHaveStyle({ display: 'grid' });
     await expect(Math.abs(panel.getBoundingClientRect().top - chip.getBoundingClientRect().bottom)).toBeLessThan(1);
     await expect(panel.offsetWidth).toBe(chip.offsetWidth);
     const end = canvasElement.querySelector<HTMLElement>('.tui-tf-end')!;
@@ -223,7 +230,7 @@ export const TypedByHand = meta.story({
     await fill(within(passportSection.querySelector<HTMLElement>('.tui-tf-grid')!), { 'Expiry date': '19AUG31' });
     await expect(travel.getByLabelText(/^Passport number/)).toHaveValue('X1234567');
     await expect(canvas.getByText('Valid until August 19, 2031')).toBeVisible();
-    await expect(canvas.getByText('EXAMPLE/ALEX MARIE MS', { exact: false })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: /EXAMPLE\/ALEX MARIE MS$/ })).toBeVisible();
     // Enter ends this Traveler and goes to the contact details.
     await userEvent.type(travel.getByLabelText(/^Passport number/), '{Enter}');
     await waitFor(() => expect(contact.getByLabelText(/^Email/)).toHaveFocus());
@@ -373,7 +380,8 @@ export const TitleCounts = meta.story({
     await userEvent.tab();
     await expect(title).toHaveTextContent('2 details to check');
     await expect(title).toHaveTextContent('5 fields left');
-    await expect(title.querySelectorAll('[data-dash="bad"]')).toHaveLength(2);
+    await expect(title.querySelector('.tui-tf-ring')).toHaveAttribute('data-state', 'bad');
+    await expect(title.querySelectorAll('circle')).toHaveLength(0);
   },
 });
 

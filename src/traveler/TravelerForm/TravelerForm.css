@@ -92,18 +92,14 @@
   .tui-tf-ring [data-dash='done'] {
     stroke: var(--tui-color-accent);
   }
-  .tui-tf-ring [data-dash='bad'] {
-    stroke: var(--tui-color-negative);
-  }
   .tui-tf-ring[data-state='ready'] {
     color: var(--tui-color-accent);
   }
   .tui-tf-ring[data-state='bad'] {
+    box-sizing: border-box;
+    border: 2px solid;
+    border-radius: 50%;
     color: var(--tui-color-negative);
-  }
-  /* One status colour at a time: with something wrong, what is done turns grey. */
-  .tui-tf-ring[data-state='bad'] [data-dash='done'] {
-    stroke: var(--tui-color-muted);
   }
   .tui-tf-hidden {
     position: absolute;
@@ -544,18 +540,55 @@
     inline-size: 1rem;
     block-size: 1rem;
     fill: none;
+    /* Text rasterises about 1px below the box centre: without this the icons sit high. */
+    translate: 0 0.0625rem;
   }
   .tui-tf-chip-topic {
     display: flex;
     margin-inline-start: var(--tui-space-1);
     color: var(--tui-color-muted);
   }
-  /* Status sits on the leading icon, not on the chip's background. */
+  /* Status colours the icon, the border and the value, never the chip's background. */
   .tui-tf-chip[data-filled] > .tui-icon {
-    color: var(--tui-color-positive);
+    color: var(--tui-color-accent);
   }
   .tui-tf-chip[data-filled] {
+    border-color: var(--tui-color-accent);
     font-weight: var(--tui-font-weight-medium);
+  }
+  /* Closed chips only: on the open chip's tint the accent fails contrast in dark. */
+  .tui-tf-chip[data-filled]:where([aria-expanded='false']) .tui-tf-chip-value {
+    color: var(--tui-color-accent);
+  }
+  /* Closed, a chip is one line and clips what it holds. Open, or with something wrong, it shows everything. */
+  .tui-tf-chip[aria-expanded='false']:not([data-tone='error']) {
+    min-inline-size: 0;
+    & .tui-tf-chip-text {
+      display: flex;
+      column-gap: var(--tui-space-1);
+      min-inline-size: 0;
+    }
+    & .tui-tf-chip-text > :first-child {
+      flex: none;
+      max-inline-size: 100%;
+    }
+    & .tui-tf-chip-value {
+      min-inline-size: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    /* Grid shares the room evenly between the two names, so a short one stays whole. */
+    & .tui-tf-chip-name {
+      display: grid;
+      grid-template-columns: minmax(0, max-content) auto minmax(0, max-content) auto;
+      justify-content: start;
+      white-space: pre;
+    }
+    & .tui-tf-chip-name > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
   .tui-tf-chip[data-tone='error'] {
     border-color: var(--tui-color-negative);
@@ -746,6 +779,10 @@
   }
   /* Phone: the button of a step takes the full width. Continue shares one line with the progress. */
   @container (max-width: 29.99rem) {
+    /* Too narrow to share a line: each name gets the full width under the chip's title. */
+    .tui-tf-chip[aria-expanded='false'] .tui-tf-chip-text:has(> .tui-tf-chip-name) {
+      flex-direction: column;
+    }
     .tui-tf-next {
       inline-size: 100%;
     }

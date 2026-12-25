@@ -114,15 +114,17 @@ const Glyph = ({ name }: { name: keyof typeof GLYPHS }) => (
   </svg>
 );
 
-/** One dash per required field: the filled ones first, then the ones that are wrong. */
-function Ring({ total, done, bad, children }: { total: number; done: number; bad: number; children: ReactNode }) {
+/** One dash per required field, the filled ones first. With something wrong, one solid ring replaces them. */
+function Ring({ total, done, bad, children }: { total: number; done: number; bad: boolean; children: ReactNode }) {
   return (
-    <span className="tui-tf-ring" data-state={done === total && !bad ? 'ready' : bad ? 'bad' : undefined}>
-      <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false">
-        {Array.from({ length: total }, (_, i) => (
-          <circle key={i} cx="18" cy="18" r="16.5" pathLength={total} strokeDasharray={`0.7 ${total - 0.7}`} strokeDashoffset={-i - 0.15} data-dash={i < done ? 'done' : i < done + bad ? 'bad' : 'todo'} />
-        ))}
-      </svg>
+    <span className="tui-tf-ring" data-state={bad ? 'bad' : done === total ? 'ready' : undefined}>
+      {bad ? null : (
+        <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+          {Array.from({ length: total }, (_, i) => (
+            <circle key={i} cx="18" cy="18" r="16.5" pathLength={total} strokeDasharray={`0.7 ${total - 0.7}`} strokeDashoffset={-i - 0.15} data-dash={i < done ? 'done' : 'todo'} />
+          ))}
+        </svg>
+      )}
       {children}
     </span>
   );
@@ -525,7 +527,7 @@ export function TravelerForm({
                   else show(id);
                 }}
               >
-                <Ring total={required.length} done={done} bad={required.filter((f) => problems[f] && wrong.includes(f)).length}>
+                <Ring total={required.length} done={done} bad={bad > 0}>
                   {!left ? <Icon name="check" /> : bad ? <Icon name="warning" /> : <Glyph name={type} />}
                 </Ring>
                 <span className="tui-tf-who">
