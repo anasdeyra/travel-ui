@@ -38,6 +38,12 @@ describe('draft', () => {
     });
   });
 
+  it('keeps a chosen "No title" through a restore', () => {
+    const sent = toDetails({ ...ready, title: 'none' }, 'adult');
+    expect(sent.title).toBe('none');
+    expect(toDraft(sent, 'TN').title).toBe('none');
+  });
+
   it('drops an own wheelchair once wheelchair help is off', () => {
     expect(toDetails({ ...ready, wheelchair: '' }, 'adult').specialServices).toEqual(['VGML', 'DEAF']);
   });
@@ -82,6 +88,10 @@ describe('findProblems', () => {
   it('rejects non-Latin names and keeps accents, hyphens and apostrophes', () => {
     expect(problems({ givenName: 'كريم' }).givenName).toEqual(['nameLatin']);
     expect(problems({ givenName: "Anne-Zoé D'Arc", familyName: 'Nguyễn' })).toEqual({});
+  });
+
+  it('wants a letter in each required name', () => {
+    expect(problems({ givenName: '-', familyName: "'" })).toMatchObject({ givenName: ['nameLatin'], familyName: ['nameLatin'] });
   });
 
   it('counts phone digits only for a verified country', () => {
@@ -135,6 +145,10 @@ describe('laps', () => {
     const pairs = pairLaps(people, {});
     expect(moveLap(pairs, 'i1', 'a2')).toEqual({ i1: 'a2', i2: 'a1' });
     expect(moveLap(pairs, 'i1', 'a3')).toEqual({ i1: 'a3', i2: 'a2' });
+  });
+
+  it('gives a clash to the latest choice', () => {
+    expect(pairLaps(people, { i1: 'a1', i2: 'a1' }, 'i2')).toEqual({ i2: 'a1', i1: 'a2' });
   });
 
   it('frees the adult when the infant has an Own seat, and never pairs two infants with one adult', () => {

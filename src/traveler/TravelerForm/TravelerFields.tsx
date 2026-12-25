@@ -28,6 +28,8 @@ export interface Entry {
   readonly tried: boolean;
   /** The Saved traveler it was filled from, and the fields as they were before. */
   readonly saved?: { readonly from: SavedTraveler; readonly before: Entry } | undefined;
+  /** The Saved traveler id from `defaultValue`, kept even when the list does not hold that person. */
+  readonly savedId?: string | undefined;
   readonly save: boolean;
   /** The extra whose panel is open. */
   readonly extra?: string | undefined;
@@ -219,6 +221,10 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
   const settled = Boolean(seat && !error('seat') && usable.length === 1 && usable[0]!.value === seat.value);
   const programs = offer.loyaltyPrograms ?? [];
   const infant = type === 'infant';
+  // An extra this Traveler would not be offered stays while it holds something, so it can be corrected or cleared.
+  const held = (key: 'loyalty' | 'contact') => EXTRA_FIELDS[key].some((field) => draft[field] || entry.touched.includes(field));
+  const program = draft.loyaltyProgram;
+  const listed = program && !programs.some((p) => p.iataCode === program) ? [...programs, { iataCode: program, name: undefined }] : programs;
 
   return (
     <>
@@ -334,7 +340,7 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
                 </>
               ),
             },
-            ...(programs.length && !infant
+            ...((programs.length && !infant) || held('loyalty')
               ? [{
                   ...chip('loyalty', [draft.loyaltyProgram, ending(draft.loyaltyNumber)].filter(Boolean).join(' ')),
                   title: m.loyalty,
@@ -343,7 +349,7 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
               <div className="tui-tf-grid">
                 <SelectField field={bind('loyaltyProgram')} label={m.loyaltyProgram} optional={optional}>
                   <option value="">{m.choose}</option>
-                  {programs.map(({ iataCode, name: airline }) => (
+                  {listed.map(({ iataCode, name: airline }) => (
                     <option key={iataCode} value={iataCode}>
                       {agent || !airline ? [iataCode, airline].filter(Boolean).join(' ') : airline}
                     </option>
@@ -387,7 +393,7 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
                 </>
               ),
             },
-            ...(type === 'adult'
+            ...(type === 'adult' || held('contact')
               ? [{
                   // The phone's country is a default, not something the person added.
                   ...chip('contact', draft.email || draft.phone),

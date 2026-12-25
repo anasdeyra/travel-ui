@@ -119,7 +119,8 @@ export interface Traveler {
 export type CountryCode = string;
 /** As printed in the passport (ICAO 9303). */
 export type Sex = 'F' | 'M';
-export type Title = 'mr' | 'ms' | 'mrs' | 'miss' | 'master' | 'dr';
+/** `none`: the person chose no title. Absent: nobody chose, so the form suggests one. */
+export type Title = 'mr' | 'ms' | 'mrs' | 'miss' | 'master' | 'dr' | 'none';
 export interface TravelDocument {
   readonly type: 'passport' | 'nationalId' | 'residencePermit' | 'visa';
   readonly number: string;

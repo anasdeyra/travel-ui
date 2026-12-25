@@ -118,7 +118,6 @@ export function toDetails(draft: Draft, type: TravelerType): TravelerDetails {
   ];
   // An own wheelchair only counts with wheelchair help: its field is hidden otherwise.
   const specialServices = SERVICE_FIELDS.filter((f) => f !== 'ownWheelchair' || draft.wheelchair).flatMap((f) => draft[f] || []);
-  const title = titleOf(draft, type);
   return {
     givenName: draft.givenName,
     familyName: draft.familyName,
@@ -126,7 +125,7 @@ export function toDetails(draft: Draft, type: TravelerType): TravelerDetails {
     sex: draft.sex as Sex,
     ...filled({
       middleName: draft.middleName,
-      title: title === 'none' ? undefined : title,
+      title: titleOf(draft, type),
       nationality: draft.nationality,
       documents: documents.length ? documents : undefined,
       email: draft.email,
@@ -143,8 +142,8 @@ export function toDetails(draft: Draft, type: TravelerType): TravelerDetails {
 }
 
 /** The chosen title, or the usual one for this sex and Traveler type. */
-export function titleOf(draft: Draft, type: TravelerType): Title | 'none' {
-  if (draft.title) return draft.title as Title | 'none';
+export function titleOf(draft: Draft, type: TravelerType): Title {
+  if (draft.title) return draft.title as Title;
   if (draft.sex === 'F') return type === 'adult' ? 'ms' : 'miss';
   if (draft.sex === 'M') return type === 'adult' ? 'mr' : 'master';
   return 'none';
@@ -152,7 +151,7 @@ export function titleOf(draft: Draft, type: TravelerType): Title | 'none' {
 
 // Letters with no accent to drop, as passports spell them (ICAO 9303).
 const SPELLED: Record<string, string> = { Æ: 'AE', Œ: 'OE', Ø: 'OE', Å: 'AA', Ł: 'L', Đ: 'D', Ð: 'D', Þ: 'TH', Ä: 'AE', Ö: 'OE', Ü: 'UE' };
-const TITLES: Record<Title | 'none', string> = { mr: ' MR', ms: ' MS', mrs: ' MRS', miss: ' MISS', master: ' MSTR', dr: ' DR', none: '' };
+const TITLES: Record<Title, string> = { mr: ' MR', ms: ' MS', mrs: ' MRS', miss: ' MISS', master: ' MSTR', dr: ' DR', none: '' };
 
 /** The Name on ticket, or undefined until both names are there in Latin letters. */
 export function nameOnTicket(draft: Draft, type: TravelerType): string | undefined {
@@ -173,6 +172,8 @@ export function nameOnTicket(draft: Draft, type: TravelerType): string | undefin
 }
 
 const isLatin = (name: string) => /^[\p{Script=Latin}\p{M}' -]*$/u.test(name);
+/** A required name: Latin, with at least one letter. */
+const isName = (name: string) => isLatin(name) && /\p{L}/u.test(name);
 
 /** Tidies a name once the person leaves the field. All capitals or all small letters become a normal name. */
 export function tidyName(text: string): string {
@@ -222,9 +223,9 @@ export function findProblems(draft: Draft, traveler: Traveler, trip: Trip): Prob
   const found: Problems = {};
   const { type } = traveler;
   if (!draft.givenName) found.givenName = ['givenNameMissing'];
-  else if (!isLatin(draft.givenName)) found.givenName = ['nameLatin'];
+  else if (!isName(draft.givenName)) found.givenName = ['nameLatin'];
   if (!draft.familyName) found.familyName = ['surnameMissing'];
-  else if (!isLatin(draft.familyName)) found.familyName = ['nameLatin'];
+  else if (!isName(draft.familyName)) found.familyName = ['nameLatin'];
   if (!isLatin(draft.middleName)) found.middleName = ['nameLatin'];
 
   const born = draft.bornOn;
@@ -292,15 +293,15 @@ export function expiresSoon(expiresOn: string, tripEnd: IsoDate): boolean {
 /** Which adult holds each Lap infant: infant id to adult id. */
 export type Laps = Readonly<Record<string, string>>;
 
-/** The chosen pairs that still hold, then the first free adult for each other Lap infant. */
-export function pairLaps(travelers: readonly Traveler[], chosen: Laps): Laps {
+/** The chosen pairs that still hold (`latest` wins a clash), then the first free adult for each other Lap infant. */
+export function pairLaps(travelers: readonly Traveler[], chosen: Laps, latest?: string): Laps {
   const free = new Set(travelers.filter((t) => t.type === 'adult').map((t) => t.id));
   const infants = travelers.filter((t) => t.type === 'infant' && !t.hasSeat);
   const pairs: Record<string, string> = {};
   const pair = (infant: string, adult: string | undefined) => {
     if (adult !== undefined && free.delete(adult)) pairs[infant] = adult;
   };
-  for (const { id } of infants) pair(id, chosen[id]);
+  for (const { id } of [...infants.filter((t) => t.id === latest), ...infants]) pair(id, chosen[id]);
   for (const { id } of infants) if (!pairs[id]) pair(id, [...free][0]);
   return pairs;
 }

@@ -59,7 +59,7 @@ A traveler gets one person at a time, with guidance under the fields. An agent g
 
 **Four fields first.** The Traveler sees first name, last name, gender and date of birth. Passport fields and any other Travel document sit in a section below, marked with a star when the Offer requires a passport. It opens by itself once the four are filled, and "Next" or "Continue" opens it too. When no passport is needed it stays closed and optional. Replaced: every required field in view, which read as a wall of boxes.
 
-**Chips for what few people need.** The Lap infant or seat, the Name on ticket with its title, frequent flyer, meal and assistance, own contact details, border and security. They fit in one or two lines, and one panel opens at a time below them. On a phone the chip itself opens into its fields, so they are never screens away from the tap. Each chip says what it holds ("Meal and assistance: Vegan") or what is wrong, so nothing filled is hidden. A closed chip is one line and clips a long value; open, it shows all of it. The Name on ticket clips inside each name, so the slash and the title stay. Panels start closed in both views ([ADR 0012](../../../docs/adr/0012-audience-agent-and-traveler-views.md) item 6). Rejected: five stacked folds, which were tall and only said "Added"; one fold holding every field, long once open.
+**Chips for what few people need.** The Lap infant or seat, the Name on ticket with its title, frequent flyer, meal and assistance, own contact details, border and security. They fit in one or two lines, and one panel opens at a time below them. On a phone the chip itself opens into its fields, so they are never screens away from the tap. Each chip says what it holds ("Meal and assistance: Vegan") or what is wrong, so nothing filled is hidden. A closed chip is one line and clips a long value; open, it shows all of it. The Name on ticket clips inside each name, so the slash and the title stay. An open chip with something wrong keeps its red edge. A chip this Traveler would not be offered (frequent flyer on an infant or an Offer without programmes, own contact details for a child) still shows while it holds restored details, so they can be corrected or cleared. Panels start closed in both views ([ADR 0012](../../../docs/adr/0012-audience-agent-and-traveler-views.md) item 6). Rejected: five stacked folds, which were tall and only said "Added"; one fold holding every field, long once open.
 
 **Saved travelers and countries are search boxes.** Type to filter, then pick: the same control for a family of four and an agency's thousands. A Saved traveler's row gives the reason when a passport will not do. Only people whose age fits the fare show, and someone already used leaves the list. A country is found by name or two-letter code, accents optional. Replaced: tiles, which showed only a few people, and a native list of 240 countries, which cannot be searched.
 
@@ -86,6 +86,8 @@ A traveler gets one person at a time, with guidance under the fields. An agent g
 **One setting for a Lap infant, on both forms.** Choosing a taken lap swaps the two infants and says who moved. An infant who turns 2 before the last flight is caught here.
 
 **An Own seat is a request.** It changes the price, so `onInfantSeatRequest` tells the app, and the lap stays until a new Offer comes. The form waits for that answer before it submits. Without the prop, only laps show.
+
+**"No title" is a choice.** It is sent as `title: 'none'`, so a restored booking does not get Mr or Ms back. An app sends a provider no title for it.
 
 **The Name on ticket shows as it will be printed.** That is the check people can do against the passport. It shows on its chip once both names are typed, and the chip opens the optional middle name and the title, filled from the gender. The middle name prints after the first name.
 
@@ -116,7 +118,7 @@ Props. Every other `form` attribute passes through.
 | `locale` | string | Default `en`. |
 | `messages` | optional | Label overrides. |
 
-The submitted value has one entry per Traveler (their details, `lapInfantId` on an adult, `savedTravelerId`, and `save` when the box was ticked) and the `contact`. Phone numbers are E.164, dates ISO 8601. On `save`, merge the entry into the Saved traveler, do not replace it: the form returns only the fields it shows.
+The submitted value has one entry per Traveler (their details, `lapInfantId` on an adult, `savedTravelerId`, and `save` when the box was ticked) and the `contact`. Phone numbers are E.164, dates ISO 8601. On `save`, update the Saved traveler field by field: write every `TravelerDetails` field of the entry, and remove the ones it does not have, which the person cleared. Keep what the form does not show: other fields of your record, documents beyond the first passport and the first other document, and service codes the form does not offer. A `savedTravelerId` from `defaultValue` is sent back even when `savedTravelers` does not list that person.
 
 A typed fixture, shown as the story's args:
 

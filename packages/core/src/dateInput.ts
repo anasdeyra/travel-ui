@@ -12,13 +12,17 @@ export interface DateShape {
 const MAYBE_YEAR = /^(19|20)(\d{0,2}$|\d\d\D|(?!0[1-9]|1[0-2])\d\d)/;
 const COMPLETE = /^(\d{2}\D\d{2}\D\d{4}|\d{4}\D\d{2}\D\d{2})$/;
 
-export const isIsoDate = (text: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(text);
+/** A real calendar date written YYYY-MM-DD. */
+export const isIsoDate = (text: string): boolean => {
+  const time = /^\d{4}-\d{2}-\d{2}$/.test(text) ? Date.parse(`${text}T00:00:00Z`) : NaN;
+  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(text);
+};
 
 /** Arabic, Persian and full-width digits as 0-9. Each block starts at a multiple of 16. */
 export const asciiDigits = (text: string): string => text.replace(/[٠-٩۰-۹０-９]/g, (c) => String(c.charCodeAt(0) & 15));
 
 export function dateShape(locale: string = DEFAULT_LOCALE): DateShape {
-  const parts = safeIntl((l) => new Intl.DateTimeFormat(l, { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' }), locale).formatToParts(0);
+  const parts = safeIntl((l) => new Intl.DateTimeFormat(l, { calendar: 'gregory', year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' }), locale).formatToParts(0);
   const isPart = (type: string): type is Part => type === 'day' || type === 'month' || type === 'year';
   return {
     order: parts.map((p) => p.type).filter(isPart),
@@ -66,8 +70,7 @@ function readDate(year: string, month: string | number, day: string, latestYear:
   if (year.length === 3) return undefined;
   const y = year.length < 3 ? latestYear - ((latestYear - Number(year)) % 100) : Number(year);
   const iso = [String(y).padStart(4, '0'), String(month).padStart(2, '0'), day.padStart(2, '0')].join('-');
-  const time = Date.parse(`${iso}T00:00:00Z`);
-  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(iso) ? iso : undefined;
+  return isIsoDate(iso) ? iso : undefined;
 }
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -77,7 +80,7 @@ function monthNumber(word: string, locale: string): number | undefined {
   if (word.length < 3) return undefined;
   const found = new Set<number>();
   for (const l of [locale, DEFAULT_LOCALE]) {
-    const format = safeIntl((tag) => new Intl.DateTimeFormat(tag, { month: 'long', timeZone: 'UTC' }), l);
+    const format = safeIntl((tag) => new Intl.DateTimeFormat(tag, { calendar: 'gregory', month: 'long', timeZone: 'UTC' }), l);
     for (let month = 0; month < 12; month++) if (plain(format.format(Date.UTC(2027, month))).startsWith(plain(word))) found.add(month + 1);
   }
   return found.size === 1 ? [...found][0] : undefined;

@@ -58,7 +58,8 @@ export interface SubmittedTraveler extends TravelerDetails {
   readonly lapInfantId?: string;
   /** The Saved traveler the details came from. */
   readonly savedTravelerId?: string;
-  /** The person asked to keep these details: update `savedTravelerId`, or create a Saved traveler without one. */
+  /** The person asked to keep these details: update `savedTravelerId`, or create a Saved traveler without one. A detail
+   * missing from an update was cleared. */
   readonly save?: boolean;
 }
 export interface TravelerFormValue {
@@ -172,7 +173,7 @@ export function TravelerForm({
     const draft = toDraft({ ...traveler, ...known }, phoneCountry);
     const from = savedTravelers?.find((s) => s.id === known?.savedTravelerId);
     const blank: Entry = { draft: toDraft({}, phoneCountry), touched: [], tried: false, save: false };
-    return { ...blank, draft, touched: filledFields(draft), save: known?.save ?? false, ...(from && { saved: { from, before: blank } }) };
+    return { ...blank, draft, touched: filledFields(draft), save: known?.save ?? false, savedId: known?.savedTravelerId, ...(from && { saved: { from, before: blank } }) };
   };
   const [entries, setEntries] = useState<Readonly<Record<string, Entry>>>(() => Object.fromEntries(travelers.map((t) => [t.id, newEntry(t)])));
   const entryOf = (traveler: Traveler, all = entries) => all[traveler.id] ?? newEntry(traveler);
@@ -193,7 +194,9 @@ export function TravelerForm({
   const [chosen, setChosen] = useState<Laps>(() => Object.fromEntries((defaultValue?.travelers ?? []).flatMap((t) => (t.lapInfantId ? [[t.lapInfantId, t.id]] : []))));
   const [asked, setAsked] = useState<Readonly<Record<string, InfantSeat>>>({});
   const [moved, setMoved] = useState<{ on: string; infant: string; adult: string }>();
-  const laps = pairLaps(travelers, chosen);
+  /** The infant whose lap was chosen last: it keeps that adult when a new Offer frees it from its seat. */
+  const [latest, setLatest] = useState<string>();
+  const laps = pairLaps(travelers, chosen, latest);
   const seatOf = (infant: Traveler): InfantSeat => (infant.hasSeat ? 'own' : 'lap');
   const wantedSeat = (infant: Traveler) => asked[infant.id] ?? seatOf(infant);
   const isPending = (infant: Traveler) => wantedSeat(infant) !== seatOf(infant);
@@ -277,6 +280,7 @@ export function TravelerForm({
     const next = infant.hasSeat ? { ...laps, [infant.id]: adult } : moveLap(laps, infant.id, adult);
     const other = infants.find((t) => t !== infant && laps[t.id] && next[t.id] && next[t.id] !== laps[t.id]) ?? (on === infant.id ? undefined : infant);
     setChosen(next);
+    setLatest(infant.id);
     setMoved(other && !infant.hasSeat ? { on, infant: other.id, adult: next[other.id]! } : undefined);
     askSeat(infant, 'lap');
   };
@@ -357,6 +361,7 @@ export function TravelerForm({
     if (Object.keys(problems).length) goToProblem(traveler, problems);
     else goOn(traveler);
   };
+  const savedIdOf = (entry: Entry) => entry.saved?.from.id ?? entry.savedId;
   const isEdited = ({ draft, saved }: Entry) => {
     const original = saved && toDraft(saved.from, phoneCountry);
     return original !== undefined && (Object.keys(EMPTY) as FieldName[]).some((field) => draft[field] !== original[field]);
@@ -396,12 +401,13 @@ export function TravelerForm({
       travelers: travelers.map((traveler) => {
         const entry = entryOf(traveler);
         const lapInfantId = traveler.type === 'adult' ? holding(laps, traveler.id) : undefined;
+        const savedTravelerId = savedIdOf(entry);
         return {
           id: traveler.id,
           type: traveler.type,
           ...toDetails(entry.draft, traveler.type),
           ...(lapInfantId && { lapInfantId }),
-          ...(entry.saved && { savedTravelerId: entry.saved.from.id }),
+          ...(savedTravelerId && { savedTravelerId }),
           ...(entry.save && (!entry.saved || isEdited(entry)) && { save: true }),
         };
       }),
@@ -416,7 +422,8 @@ export function TravelerForm({
     event.preventDefault();
     // Enter in a search box with nothing to pick must not end the Traveler.
     if (input.id.endsWith('-saved')) return;
-    const button = (input.closest('.tui-tf-traveler') ?? event.currentTarget).querySelector<HTMLButtonElement>('.tui-tf-next, .tui-tf-submit');
+    const row = input.closest('.tui-tf-traveler');
+    const button = (row ?? event.currentTarget).querySelector<HTMLButtonElement>(row ? '.tui-tf-next' : '.tui-tf-submit');
     input.blur();
     queueMicrotask(() => button?.click());
   };
@@ -447,7 +454,6 @@ export function TravelerForm({
     ...travelers.map((t) => ({ name: fullName(t), problems: problemsOf(t), go: (problems: Problems) => goToProblem(t, problems), id: sectionId(t) })),
     { name: agent ? m.contactTitleAgent : m.contactShort, problems: contactProblems as Problems, go: (problems: Problems) => document.getElementById(contactId(problems))?.focus(), id: `${uid}-contact` },
   ].filter(({ problems }) => Object.keys(problems).length);
-  const usedIds = new Set(travelers.map((t) => entryOf(t).saved?.from.id));
   const readyCount = travelers.filter(isReady).length;
 
   return (
@@ -500,7 +506,8 @@ export function TravelerForm({
           const choice = seatChoice(traveler);
           const code = type === 'infant' && traveler.hasSeat ? 'INS' : TYPE_CODES[type];
 
-          const people = (savedTravelers ?? []).filter((s) => !usedIds.has(s.id) && fitsType(s, type, trip));
+          const used = new Set(travelers.filter((t) => t !== traveler).map((t) => savedIdOf(entryOf(t))));
+          const people = (savedTravelers ?? []).filter((s) => !used.has(s.id) && fitsType(s, type, trip));
           const searchable = !saved && (people.length > 0 || Boolean(onSavedTravelerSearch && savedTravelers));
           const findLabel = agent ? m.pickTitleAgent : m.pickTitle;
           const findText = (
@@ -592,7 +599,7 @@ export function TravelerForm({
                   {savedTravelers && (!saved || isEdited(entry)) ? (
                     <label className="tui-tf-check">
                       <input type="checkbox" checked={entry.save} onChange={({ target }) => change(() => ({ save: target.checked }))} />
-                      <span>{saved ? m.saveUpdate : agent ? m.saveAgent : m.save}</span>
+                      <span>{savedIdOf(entry) ? m.saveUpdate : agent ? m.saveAgent : m.save}</span>
                     </label>
                   ) : null}
                   <button

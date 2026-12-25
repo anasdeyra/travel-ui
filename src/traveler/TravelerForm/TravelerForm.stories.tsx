@@ -5,7 +5,7 @@ import type { FlightOffer } from '@travel-ui/core';
 import preview from '../../../.storybook/preview';
 import { TravelerForm } from './TravelerForm';
 import { expectNoOverflow } from './checks';
-import { clients, complete, domestic, family, household, infantWithSeat, maxOffer, maxValue, twoInfants, wrong } from './fixtures';
+import { alex, clients, complete, domestic, family, household, infantWithSeat, maxOffer, maxValue, twoInfants, wrong } from './fixtures';
 import { referenceMessages } from './messages';
 
 const meta = preview.meta({
@@ -314,6 +314,30 @@ export const PickedFromSaved = meta.story({
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     const { travelers } = (args.onSubmit as ReturnType<typeof fn>).mock.calls[0]![0] as Parameters<typeof args.onSubmit>[0];
     await expect(travelers.map((t) => [t.savedTravelerId, t.lapInfantId])).toEqual([['s1', 'i1'], ['s2', undefined], ['s3', undefined], ['s4', undefined]]);
+  },
+});
+
+/** Restored details stay in reach, even where the form would not ask for them. Enter on the Booking contact submits. */
+export const RestoredDetails = meta.story({
+  ...hidden,
+  args: {
+    offer: { ...domestic, travelers: [{ id: 'c1', type: 'child' }] },
+    savedTravelers: [],
+    defaultValue: {
+      travelers: [{ ...alex, id: 'c1', bornOn: '2018-06-14', email: 'bad', savedTravelerId: 's9', save: true }],
+      contact: { email: 'alex@example.com', phone: '+33639980012' },
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const child = section(canvasElement, 'Alex Example');
+    await expect(within(child).getByRole('button', { name: /^Frequent flyer/ })).toBeVisible();
+    await openChip(child, /^Own contact details/);
+    await fill(within(child), { Email: 'sam@example.com' });
+    await userEvent.type(canvas.getByLabelText(/^Email/, { selector: '[id*=contact]' }), '{Enter}');
+    await waitFor(() => expect(args.onSubmit).toHaveBeenCalled());
+    const { travelers } = (args.onSubmit as ReturnType<typeof fn>).mock.calls[0]![0] as Parameters<typeof args.onSubmit>[0];
+    await expect(travelers[0]).toMatchObject({ savedTravelerId: 's9', save: true, email: 'sam@example.com', loyalty: alex.loyalty });
   },
 });
 

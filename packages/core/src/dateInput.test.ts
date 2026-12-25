@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ageOn, formatDate, monthsBetween } from './date';
-import { asciiDigits, dateShape, dateText, maskDate, parseDate, type DateShape } from './dateInput';
+import { asciiDigits, dateShape, dateText, isIsoDate, maskDate, parseDate, type DateShape } from './dateInput';
 
 /** Types one character at a time, as the field does. */
 const type = (text: string, shape: DateShape) => [...text].reduce((shown, char) => maskDate(shown + char, shown, shape), '');
@@ -19,6 +19,16 @@ describe('dateShape', () => {
     ['en_US', '03/27/1988'],
   ])('%s writes %s', (locale, text) => {
     expect(dateText('1988-03-27', dateShape(locale))).toBe(text);
+  });
+});
+
+describe('isIsoDate', () => {
+  it('takes real dates only', () => {
+    expect(['1988-02-29', '1988-02-30', '1989-02-29', '1988-13-01', '05/03/1988'].map(isIsoDate)).toEqual([true, false, false, false, false]);
+  });
+
+  it('keeps the Gregorian calendar in a locale that asks for another', () => {
+    expect(dateText('1988-03-05', dateShape('en-u-ca-chinese'))).toBe('03/05/1988');
   });
 });
 

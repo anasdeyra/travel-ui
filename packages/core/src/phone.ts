@@ -28,7 +28,7 @@ const MOBILE_GROUPS: Readonly<Record<CountryCode, readonly number[]>> = {
 const TRUNK: Readonly<Record<CountryCode, RegExp>> = {
   HU: /^06/, RU: /^8(?=\d{10}$)/, KZ: /^8(?=\d{10}$)/,
   // Here the 0 is part of the number.
-  IT: /^$/, SM: /^$/, VA: /^$/, CI: /^$/, CG: /^$/,
+  IT: /^$/, SM: /^$/, VA: /^$/, CI: /^$/, CG: /^$/, BJ: /^$/,
 };
 
 // Built on first use, so an app that never asks for a phone does not pay for it.
