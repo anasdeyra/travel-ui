@@ -47,7 +47,11 @@ export interface Draft extends Pick<FlightSearch, 'tripType'> {
   fareConditions?: FlightSearch['fareConditions'] | undefined;
 }
 
-export type SearchError = 'origin' | 'destination' | 'samePlace' | 'date' | 'dateOrder' | 'returnDate' | 'noTraveler' | 'childAge' | 'infants' | 'tooMany' | 'codeAirline' | 'connectVia';
+export type SearchError = 'origin' | 'destination' | 'samePlace' | 'date' | 'dateOrder' | 'returnDate' | 'noTraveler' | 'childAge' | 'infants' | 'tooMany' | 'codeAirline' | 'codeMissing' | 'connectVia';
+export const CODE_KINDS = ['corporateCode', 'tourCode', 'trackingReference'] as const;
+export type CodeKind = (typeof CODE_KINDS)[number];
+/** The codes each airline needs, by IATA code. */
+export type CodeFields = Readonly<Record<string, readonly CodeKind[]>>;
 /** `leg` points at the field's row. */
 export interface Problem {
   readonly error: SearchError;
@@ -118,15 +122,17 @@ export function legsOf({ tripType, legs }: Pick<Draft, 'tripType' | 'legs'>): Dr
 }
 
 const viaCodes = (text: string) => text.toUpperCase().split(/[\s,;]+/).filter(Boolean);
-const trimmed = (code: CorporateCode): CorporateCode => ({
+/** A listed airline sends only its own codes, so a box that is not on screen is never sent. */
+const trimmed = (code: CorporateCode, fields?: CodeFields): CorporateCode => ({
   airline: code.airline,
-  ...(code.corporateCode?.trim() && { corporateCode: code.corporateCode.trim() }),
-  ...(code.tourCode?.trim() && { tourCode: code.tourCode.trim() }),
-  ...(code.trackingReference?.trim() && { trackingReference: code.trackingReference.trim() }),
+  ...Object.fromEntries((fields?.[code.airline] ?? CODE_KINDS).flatMap((kind) => (code[kind]?.trim() ? [[kind, code[kind].trim()]] : []))),
 });
-const hasCode = (code: CorporateCode) => Object.keys(trimmed(code)).length > 1;
+export const hasCode = (code: CorporateCode, fields?: CodeFields) => Object.keys(trimmed(code, fields)).length > 1;
+/** What a listed airline still lacks, once one of its codes is typed. */
+export const missingCodes = (code: CorporateCode, fields?: CodeFields): readonly CodeKind[] =>
+  fields?.[code.airline] && hasCode(code, fields) ? fields[code.airline]!.filter((kind) => !code[kind]?.trim()) : [];
 
-export function findProblems(draft: Draft, features: ReadonlySet<SearchFeature>, options: { today?: IsoDate | undefined; adultAge: number; maxTravelers: number }): Problem[] {
+export function findProblems(draft: Draft, features: ReadonlySet<SearchFeature>, options: { today?: IsoDate | undefined; adultAge: number; maxTravelers: number; codeFields?: CodeFields | undefined }): Problem[] {
   const found: Problem[] = [];
   const legs = legsOf(draft);
   legs.forEach((leg, i) => {
@@ -148,6 +154,7 @@ export function findProblems(draft: Draft, features: ReadonlySet<SearchFeature>,
   if (infants > adults) found.push({ error: 'infants' });
   if (total > options.maxTravelers) found.push({ error: 'tooMany' });
   if (features.has('codes') && draft.codes.some((code) => !code.airline && hasCode(code))) found.push({ error: 'codeAirline' });
+  if (features.has('codes') && draft.codes.some((code) => missingCodes(code, options.codeFields).length)) found.push({ error: 'codeMissing' });
   if (features.has('stops') && viaCodes(draft.connectVia).some((code) => !/^[A-Z]{3}$/.test(code))) found.push({ error: 'connectVia' });
   return found;
 }
@@ -156,7 +163,7 @@ const window = (value: TimeWindow | undefined): TimeWindow | undefined =>
   value?.from || value?.to ? { ...(value.from && { from: value.from }), ...(value.to && { to: value.to }) } : undefined;
 
 /** Call only when `findProblems` is empty. A criterion whose feature is off is not sent. */
-export function toSearch(draft: Draft, features: ReadonlySet<SearchFeature>, today: IsoDate | undefined, adultAge: number): FlightSearch {
+export function toSearch(draft: Draft, features: ReadonlySet<SearchFeature>, today: IsoDate | undefined, adultAge: number, codeFields?: CodeFields): FlightSearch {
   const on = (feature: SearchFeature) => features.has(feature);
   const legs = legsOf(draft).map((leg): SearchLeg => {
     const departureTime = on('times') ? window(leg.departureTime) : undefined;
@@ -165,7 +172,7 @@ export function toSearch(draft: Draft, features: ReadonlySet<SearchFeature>, tod
   }) as [SearchLeg, ...SearchLeg[]];
   const chosen = chosenOn(draft.chosen, draft.legs[0]?.date ?? '', adultAge).map(({ bornOn: _, age: __, ...traveler }): SearchTraveler => traveler);
   const via = on('stops') ? viaCodes(draft.connectVia) : [];
-  const codes = on('codes') ? draft.codes.filter(hasCode).map(trimmed) : [];
+  const codes = on('codes') ? draft.codes.filter((code) => hasCode(code, codeFields)).map((code) => trimmed(code, codeFields)) : [];
   const conditions = {
     ...(on('fareConditions') && draft.fareConditions?.refundable && { refundable: true }),
     ...(on('fareConditions') && draft.fareConditions?.changeable && { changeable: true }),

@@ -45,8 +45,8 @@ export const Default = meta.story({ args: { defaultOrigin: paris } });
 
 export const Traveler = meta.story({ args: { ...full, audience: 'traveler' } });
 
-/** Cabin, stops and corporate codes in view. The rest sits in three popovers. */
-export const Agent = meta.story({ args: { ...full, audience: 'agent', defaultValue: toNewYork } });
+/** Cabin and stops in view. The rest, corporate codes included, sits in three popovers. */
+export const Agent = meta.story({ args: { ...full, audience: 'agent', defaultValue: toNewYork, codeFields: { AF: ['corporateCode', 'tourCode'] } } });
 
 export const MaxContent = meta.story({ args: { ...full, defaultValue: maxSearch } });
 
@@ -85,8 +85,10 @@ export const SearchInteraction = meta.story({
     await expect(canvas.getByRole('alert')).toHaveTextContent('Choose where you are going.');
     // Each error also sits beside its field.
     await expect(canvas.getByRole('combobox', { name: 'To' })).toHaveAccessibleDescription('Choose where you are going.');
-    await expect(canvas.getByRole('group', { name: 'Departure' })).toHaveAccessibleDescription(/Choose a departure date\. Choose a return date\./);
+    await expect(canvas.getByRole('group', { name: 'Departure' })).toHaveAccessibleDescription(/Choose a departure date\.\s+Choose a return date\./);
     await expect(args.onSearch).not.toHaveBeenCalled();
+    // The summary is only spoken: the first field to fix takes the focus.
+    await expect(canvas.getByRole('combobox', { name: 'To' })).toHaveFocus();
 
     await choosePlace(canvasElement, /^To$/, 'tun');
     await typeDate(canvasElement, 'Departure', '2027-01-12');
@@ -168,7 +170,7 @@ export const TimesInteraction = meta.story({
     await userEvent.click(within(arrival).getAllByRole('spinbutton')[0]!);
     await userEvent.keyboard('1130p');
     await userEvent.keyboard('{Escape}');
-    await expect(canvas.getByRole('button', { name: /^Stops & times 2 set/ })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: /^Stops & times: Morning, Exact times/ })).toBeVisible();
     await press(canvasElement, search);
     await expect(args.onSearch).toHaveBeenCalledWith(
       expect.objectContaining({ legs: [expect.objectContaining({ departureTime: { from: '05:00', to: '11:59' }, arrivalTime: { to: '23:30' } }), expect.anything()] }),
@@ -248,20 +250,26 @@ export const SavedTravelerInteraction = meta.story({
 
 export const AgentInteraction = meta.story({
   ...hidden,
-  args: { ...full, audience: 'agent', defaultValue: toNewYork },
+  args: { ...full, audience: 'agent', defaultValue: toNewYork, codeFields: { AF: ['corporateCode', 'tourCode'] } },
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole('radio', { name: 'Nonstop' }));
-    await pickOption(canvasElement, /Airline$/, 'AF · Air France');
-    await userEvent.type(canvas.getByLabelText('Corporate code'), 'ACME01');
     await press(canvasElement, /^Fares & codes/);
     await userEvent.click(canvas.getByRole('radio', { name: 'Corporate' }));
     await userEvent.click(canvas.getByLabelText('Refunds'));
+    await pickOption(canvasElement, /Airline$/, 'AF · Air France');
+    await userEvent.type(canvas.getByLabelText('Corporate code'), 'ACME01');
     await userEvent.keyboard('{Escape}');
-    await expect(canvas.getByRole('button', { name: /^Fares & codes 2 set/ })).toHaveAttribute('aria-expanded', 'false');
+    await expect(canvas.getByRole('button', { name: /^Fares & codes: Corporate, Refunds \+1/ })).toHaveAttribute('aria-expanded', 'false');
+    // Air France asks for two codes: one alone opens the popover again and says so.
+    await press(canvasElement, search);
+    await expect(args.onSearch).not.toHaveBeenCalled();
+    await expect(canvas.getByLabelText('Tour code')).toHaveAccessibleDescription('Fill every code this airline needs.');
+    await userEvent.type(canvas.getByLabelText('Tour code'), 'TOUR01');
+    await userEvent.keyboard('{Escape}');
     await press(canvasElement, search);
     await expect(args.onSearch).toHaveBeenCalledWith(
-      expect.objectContaining({ maxStops: 0, fareType: 'corporate', fareConditions: { refundable: true }, corporateCodes: [{ airline: 'AF', corporateCode: 'ACME01' }] }),
+      expect.objectContaining({ maxStops: 0, fareType: 'corporate', fareConditions: { refundable: true }, corporateCodes: [{ airline: 'AF', corporateCode: 'ACME01', tourCode: 'TOUR01' }] }),
     );
   },
 });

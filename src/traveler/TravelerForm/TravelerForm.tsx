@@ -45,6 +45,7 @@ import {
 import { Combobox } from '../../shared/Combobox';
 import { PhoneField, TextField, type Bound } from './fields';
 import { extraOf, problemText, showsProblem, TravelerFields, type Entry, type Kit, type SeatChoice } from './TravelerFields';
+import '../../shared/field-border.css';
 import './TravelerForm.css';
 
 export { DEFAULT_MESSAGES };

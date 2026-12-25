@@ -1,6 +1,7 @@
 node_modules/
 dist/
 storybook-static/
+screenshots/
 coverage/
 debug-storybook.log
 *.log

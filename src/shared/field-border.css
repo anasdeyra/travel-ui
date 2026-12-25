@@ -1,0 +1,16 @@
+@layer travel-ui {
+  /* The lightest grey (darkest, in the dark scheme) that keeps a field border at 3:1. */
+  .tui-controls,
+  .tui-traveler-form {
+    --tui-field-border: color-mix(in srgb, var(--tui-color-muted) 70%, var(--tui-color-surface-raised));
+  }
+  @supports (color: light-dark(#000, #fff)) {
+    .tui-controls,
+    .tui-traveler-form {
+      --tui-field-border: light-dark(
+        color-mix(in srgb, var(--tui-color-muted) 70%, var(--tui-color-surface-raised)),
+        color-mix(in srgb, var(--tui-color-muted) 60%, var(--tui-color-surface-raised))
+      );
+    }
+  }
+}

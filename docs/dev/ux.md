@@ -29,4 +29,4 @@ Every component follows these. Where they clash with "use the platform feature f
 
 ## Before done
 
-Screenshot every state: closed, each popover open, error, filled with long text, 390 px wide, dark, both audiences. Open each image and check it against every rule above. Report what fails. **Convention.**
+Run `npm run shots`, then check every state: closed, each popover open, error, filled with long text, 390 px wide, dark, both audiences. Open each image and check it against every rule above. Report what fails. **Convention.**

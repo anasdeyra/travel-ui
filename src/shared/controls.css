@@ -1,17 +1,7 @@
+@import './field-border.css';
+
 @layer travel-ui {
   /* Shared controls (controls.tsx, dates.tsx). A root has .tui-controls and sets --tui-control, the control height. */
-  /* The lightest grey (darkest, in the dark scheme) that keeps a field border at 3:1. */
-  .tui-controls {
-    --tui-field-border: color-mix(in srgb, var(--tui-color-muted) 70%, var(--tui-color-surface-raised));
-  }
-  @supports (color: light-dark(#000, #fff)) {
-    .tui-controls {
-      --tui-field-border: light-dark(
-        color-mix(in srgb, var(--tui-color-muted) 70%, var(--tui-color-surface-raised)),
-        color-mix(in srgb, var(--tui-color-muted) 60%, var(--tui-color-surface-raised))
-      );
-    }
-  }
   .tui-field {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -35,7 +25,8 @@
   .tui-error:not(:first-child) {
     display: block;
   }
-  .tui-icon {
+  /* Scoped: Specs.css has its own .tui-icon, and the built package is one file. */
+  :where(.tui-controls) .tui-icon {
     flex: none;
     inline-size: 1.125rem;
     block-size: 1.125rem;
@@ -260,8 +251,9 @@
     cursor: default;
   }
   /* Holds values: a field's border and a count. Open: a filled ground and the chevron turned. */
+  /* Holds values: a dark border, a check and the values named. Open: a filled ground and the chevron turned. */
   .tui-chip[data-filled] {
-    border-color: var(--tui-field-border, var(--tui-color-muted));
+    border-color: var(--tui-color-text);
   }
   .tui-chip[aria-expanded='true'] {
     background: var(--tui-color-state-pressed);

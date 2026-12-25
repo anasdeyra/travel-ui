@@ -17,7 +17,7 @@ A search form either shows too little (no frequent flyer card, no corporate code
 
 ## Hypothesis
 
-One bar serves a traveler and an agent, with no provider-specific branch. A traveler sees places, dates, people and one button per topic. An agent also sees cabin, stops and corporate codes in view. Saved travelers bring their age and every Loyalty card with them.
+One bar serves a traveler and an agent, with no provider-specific branch. A traveler sees places, dates, people and one button per topic. An agent also sees cabin and stops in view. Saved travelers bring their age and every Loyalty card with them.
 
 **Usability claim:** with the home airport filled in, a round trip for one adult takes six presses and no typing (To, the place, the calendar, two days, Search), when both days show in the calendar as it opens. A criterion with a few choices adds three: its button, the choice, close.
 
@@ -31,7 +31,7 @@ One bar serves a traveler and an agent, with no provider-specific branch. A trav
 
 - No usability test with people. The claim counts presses, not time or mistakes.
 - Not tried with a screen reader by hand, nor on a real phone. Tests and screenshots run in Chromium only.
-- React Aria and its date library make the bar about ten times larger: 128.6 kB gzipped, 12.6 kB without them. About a fifth of the total is React Aria's translations for locales an app may not use. An app can strip them with [`@react-aria/optimize-locales-plugin`](https://www.npmjs.com/package/@react-aria/optimize-locales-plugin).
+- React Aria and its date library make the bar about ten times larger: 129.4 kB gzipped, about 13 kB without them. About a fifth of the total is React Aria's translations for locales an app may not use. An app can strip them with [`@react-aria/optimize-locales-plugin`](https://www.npmjs.com/package/@react-aria/optimize-locales-plugin).
 - Popovers render inside the form, so they keep its theme, font and direction. An ancestor that clips or transforms its content can cut them off.
 - The calendar's own words (previous, next, day, month, year) follow `locale` through React Aria's translations, not `messages`.
 - Calendars are Gregorian in every locale. The window width, not the bar's width, decides between one month and two.
@@ -54,7 +54,7 @@ One bar serves a traveler and an agent, with no provider-specific branch. A trav
 
 ## Two audiences
 
-A traveler gets names before codes and four popovers: "Cabin & bags", "Stops & times", "Airlines" and "Fares" (with discount codes inside). An agent gets codes, cabin, stops and a corporate code in view, plus "Journey", "Airlines" and "Fares & codes" popovers, airports to connect through, tour codes and tracking references. The traveler view drops those last three technical fields. An agent reads the trip types in full, and as RT, OW and MC only where the bar is too narrow. Controls are 44 px high in the traveler view and 36 px in the agent view.
+A traveler gets names before codes and four popovers: "Cabin & bags", "Stops & times", "Airlines" and "Fares" (with discount codes inside). An agent gets codes for places and airlines, cabin and stops in view, plus "Journey", "Airlines" and "Fares & codes" popovers (corporate codes inside), airports to connect through, tour codes and tracking references. The traveler view drops those last three technical fields, unless `codeFields` asks for one. An agent reads the trip types in full, and as RT, OW and MC only where the bar is too narrow. Controls are 44 px high in the traveler view and 36 px in the agent view.
 
 <div className="tui-docs-pair">
   <div>
@@ -77,7 +77,11 @@ The controls added later: typing is often the fastest way to give a date, and ca
 
 **Travelers: one stepper per type,** with its age rule taken from `adultAge`. Picked over steppers in one row and number chips. A stepper stops where the next press would make an invalid Search. "Done" is not accent-filled: Search alone is.
 
-**One popover per topic.** Picked over one sheet with everything and an inline panel. A button shows how many criteria it holds, so a closed popover hides nothing. A button that holds values has a field's border and a count; an open one has a filled background.
+**One popover per topic.** Picked over one sheet with everything and an inline panel. A button names what it holds (the first two values, then a count), so a closed popover hides nothing. Picked over a count alone and over blue text: blue stays for Search. A button that holds values has a dark border and a check mark; an open one has a filled background. TravelerForm's chips look the same.
+
+**Codes live in the fares popover,** for both audiences. Picked over a row in the agent's view: the form is shorter, at one more press for an agent.
+
+**The app says which codes an airline needs** (`codeFields`), so no airline rule lives in the bar. Those boxes show for that airline, typing one asks for the others, and nothing else is sent for it. Another airline on the same row starts empty.
 
 **Few choices are all visible** as a segmented control. Six or more, or a list the app sets, go in a select. A control is one row while every label fits on one line, and one full-width column otherwise. Picked over labels that wrap inside their segment.
 
@@ -105,11 +109,11 @@ The controls added later: typing is often the fastest way to give a date, and ca
 
 **Keyboard.** In a search box the arrows move, Enter picks and Escape closes. Date and time parts and steppers change with the up and down arrows or typed digits. In a calendar the arrows move and Enter picks. Escape closes a popover and returns to its button. Enter in a text box searches.
 
-**Errors** show beside their field and in a summary that takes the focus, and clear as they are fixed. An error inside a popover opens it.
+**Errors** show beside their field, one message per line, and clear as they are fixed. The first field to fix takes the focus, and an error inside a popover opens it. A summary is read to screen readers but not shown: picked over a red box, which repeated every message and pushed Search down, and over a line beside Search.
 
 ## Data contract
 
-The bar calls `onSearch` with a `FlightSearch`. A criterion that is not set is not sent. Besides `onSearch` it needs `places`, and takes `features`, `airlines`, `savedTravelers`, `suggestions`, `defaultOrigin`, `defaultValue`, `collapseOnSearch`, `today`, `maxTravelers` and `adultAge`.
+The bar calls `onSearch` with a `FlightSearch`. A criterion that is not set is not sent. Besides `onSearch` it needs `places`, and takes `features`, `airlines`, `codeFields`, `savedTravelers`, `suggestions`, `defaultOrigin`, `defaultValue`, `collapseOnSearch`, `today`, `maxTravelers` and `adultAge`.
 
 <TypeDef names={['FlightSearch', 'SearchLeg', 'TimeWindow', 'TravelerCounts', 'SearchTraveler', 'LoyaltyCard', 'CorporateCode', 'FareType', 'FareConditions', 'Alliance', 'SearchSuggestion', 'PlaceSuggestion']} />
 

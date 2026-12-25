@@ -201,7 +201,10 @@
   .tui-tf-grid > .tui-tf-check {
     grid-column: 1 / -1;
   }
+  /* The same label as .tui-label. */
   .tui-tf-field > :is(label, legend) {
+    color: var(--tui-color-muted);
+    font-size: var(--tui-font-size-xs);
     font-weight: var(--tui-font-weight-medium);
   }
   /* The slash gives the star no spoken text: aria-required already says it. */
@@ -209,16 +212,18 @@
     content: ' *' / '';
     color: var(--tui-color-negative);
   }
-  /* The muted colour, not the border one: an input's edge needs 3:1. */
   .tui-tf-input {
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
     min-block-size: var(--tui-tf-control);
-    border: 1px solid var(--tui-color-muted);
+    border: 1px solid var(--tui-field-border);
     border-radius: var(--tui-radius-control);
     background: var(--tui-color-surface-raised);
     color: inherit;
+  }
+  .tui-tf-input:hover {
+    border-color: var(--tui-color-text);
   }
   .tui-tf-input {
     margin: 0;
@@ -306,13 +311,19 @@
     min-block-size: var(--tui-target-min);
     padding: 0;
     border: 0;
+    border-radius: var(--tui-radius-control);
     background: none;
-    color: inherit;
+    color: var(--tui-color-accent);
     font: inherit;
+    font-weight: var(--tui-font-weight-medium);
     text-align: start;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
     cursor: pointer;
+  }
+  .tui-tf-link:hover {
+    background: var(--tui-color-state-hover);
+  }
+  .tui-tf-link:active {
+    background: var(--tui-color-state-pressed);
   }
   .tui-tf-check {
     display: flex;
@@ -498,17 +509,10 @@
     margin-inline-start: var(--tui-space-1);
     color: var(--tui-color-muted);
   }
-  /* Status colours the icon, the border and the value, never the chip's background. */
-  .tui-tf-chip[data-filled] > .tui-icon {
-    color: var(--tui-color-accent);
-  }
+  /* Holds values: a dark border, a check and the value, as the search bar's buttons. Errors alone take a colour. */
   .tui-tf-chip[data-filled] {
-    border-color: var(--tui-color-accent);
+    border-color: var(--tui-color-text);
     font-weight: var(--tui-font-weight-medium);
-  }
-  /* Closed chips only: on the open chip's tint the accent fails contrast in dark. */
-  .tui-tf-chip[data-filled]:where([aria-expanded='false']) .tui-tf-chip-value {
-    color: var(--tui-color-accent);
   }
   /* Closed, a chip is one line and clips what it holds. Open, or with something wrong, it shows everything. */
   .tui-tf-chip[aria-expanded='false']:not([data-tone='error']) {
@@ -554,9 +558,8 @@
     color: inherit;
   }
   .tui-tf-chip[aria-expanded='true'] {
-    border-color: var(--tui-color-accent);
-    box-shadow: inset 0 0 0 1px var(--tui-color-accent);
-    background: var(--tui-color-state-hover);
+    border-color: var(--tui-color-text);
+    background: var(--tui-color-state-pressed);
   }
   /* Open with something wrong: the ring still says open, and the error keeps its colour. */
   .tui-tf-chip[data-tone='error'][aria-expanded='true'] {
@@ -755,7 +758,7 @@
     .tui-tf-panel {
       order: 0;
       margin-block-start: calc(-1 * var(--tui-space-2));
-      border-color: var(--tui-color-accent);
+      border-color: var(--tui-color-text);
       border-block-start: 0;
       border-radius: 0 0 var(--tui-radius-control) var(--tui-radius-control);
     }

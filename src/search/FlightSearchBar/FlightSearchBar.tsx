@@ -26,11 +26,11 @@ import { ComboSelect, FieldError, Icon, PopoverButton, PortalTarget, Segmented, 
 import { DateBox, TimeBox } from '../../shared/dates';
 import { searchable } from '../../shared/searchable';
 import { DEFAULT_MESSAGES, type FlightSearchBarMessages } from './messages';
-import { TIME_PRESETS, allCounts, cardsOf, chosenOn, countLimits, findProblems, legsOf, presetOf, toDraft, toSearch, tripOf, typeOn, type Draft, type DraftLeg, type Problem, type SearchError, type SearchFeature, type TimePreset } from './search';
+import { TIME_PRESETS, allCounts, hasCode, missingCodes, cardsOf, chosenOn, countLimits, findProblems, legsOf, presetOf, toDraft, toSearch, tripOf, typeOn, type CodeFields, type CodeKind, type Draft, type DraftLeg, type Problem, type SearchError, type SearchFeature, type TimePreset } from './search';
 import './FlightSearchBar.css';
 
 export { DEFAULT_MESSAGES };
-export type { FlightSearchBarMessages, SearchFeature };
+export type { CodeFields, CodeKind, FlightSearchBarMessages, SearchFeature };
 
 export interface FlightSearchBarProps
   extends AudienceProps,
@@ -49,6 +49,11 @@ export interface FlightSearchBarProps
   features?: readonly SearchFeature[] | undefined;
   /** Airlines for preferences, exclusions and codes. */
   airlines?: readonly Carrier[] | undefined;
+  /**
+   * The codes an airline needs, such as `{ AF: ['corporateCode', 'tourCode'] }`: exactly these boxes show for it,
+   * and typing one asks for the rest. An airline not listed has the usual boxes, all optional.
+   */
+  codeFields?: CodeFields | undefined;
   /** People to search for, with their Loyalty cards. Absent: counts only. */
   savedTravelers?: readonly SavedTraveler[] | undefined;
   onSavedTravelerSearch?: ((text: string) => void) | undefined;
@@ -83,7 +88,7 @@ const ERROR_MESSAGES = {
   childAge: 'errorChildAge',
   infants: 'errorInfants',
   tooMany: 'errorTooMany',
-  codeAirline: 'errorCodeAirline',
+  codeAirline: 'errorCodeAirline', codeMissing: 'errorCodeMissing',
   connectVia: 'errorConnectVia',
 } as const satisfies Record<SearchError, keyof FlightSearchBarMessages>;
 
@@ -163,6 +168,7 @@ export function FlightSearchBar({
   defaultValue,
   features,
   airlines = [],
+  codeFields,
   savedTravelers,
   onSavedTravelerSearch,
   suggestions,
@@ -209,7 +215,7 @@ export function FlightSearchBar({
   const counts = allCounts(draft, today, adultAge);
   const total = counts.adults + counts.childAges.length + counts.infants;
   const chosen = chosenOn(draft.chosen, draft.legs[0]?.date || today || '', adultAge);
-  const problems = tried ? findProblems(draft, on, { today, adultAge, maxTravelers }) : [];
+  const problems = tried ? findProblems(draft, on, { today, adultAge, maxTravelers, codeFields }) : [];
   const has = (error: SearchError, leg?: number) => problems.some((p) => p.error === error && (leg === undefined || p.leg === leg));
 
   const placeName = (place: PlaceSuggestion) => (agent ? codeOf(place) : cityOf(place));
@@ -241,25 +247,25 @@ export function FlightSearchBar({
     problems
       .filter((p) => errors.includes(p.error) && (leg === undefined || p.leg === leg))
       .map((p) => formatMessage(m[ERROR_MESSAGES[p.error]], { max: maxTravelers }, locale))
-      .join(' ') || undefined;
+      .join('\n') || undefined;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const found = findProblems(draft, on, { today, adultAge, maxTravelers });
+    const found = findProblems(draft, on, { today, adultAge, maxTravelers, codeFields });
     if (found.length) {
       setTried(true);
-      // A field inside a popover is opened. Otherwise the summary takes the focus.
+      // A field inside a popover is opened. Otherwise the first field to fix takes the focus.
       const first = found[0]!.error;
       const panel: PanelName | undefined =
         first === 'noTraveler' || first === 'childAge' || first === 'infants' || first === 'tooMany'
           ? 'travelers'
-          : first === 'codeAirline' && !agent
+          : first === 'codeAirline' || first === 'codeMissing'
             ? 'fares'
             : first === 'connectVia' && agent
               ? 'journey'
               : undefined;
       setOpen(panel);
-      if (!panel) focusNext.current = '.tui-fsb-problems';
+      if (!panel) focusNext.current = ':is(input, button):is([aria-invalid], [data-invalid]), [data-invalid] :is(input, button, [role="spinbutton"])';
       return;
     }
     setOpen(undefined);
@@ -268,7 +274,7 @@ export function FlightSearchBar({
       setCollapsed(true);
       focusNext.current = '.tui-fsb-summary';
     }
-    onSearch(toSearch(draft, on, today, adultAge));
+    onSearch(toSearch(draft, on, today, adultAge, codeFields));
   };
   const toggle = (name: PanelName) => (isOpen: boolean) => setOpen(isOpen ? name : undefined);
 
@@ -656,19 +662,46 @@ export function FlightSearchBar({
     ) : null;
 
   const codeRows = draft.codes.length ? draft.codes : [{ airline: '' }];
-  const changeCode = (index: number, patch: Partial<CorporateCode>) => change({ codes: codeRows.map((row, i) => (i === index ? { ...row, ...patch } : row)) });
-  const codeInput = (index: number, key: 'corporateCode' | 'tourCode' | 'trackingReference', label: string) => (
-    <label className="tui-field">
-      <span className="tui-label">{label}</span>
-      <input className="tui-input" type="text" spellCheck={false} autoComplete="off" value={codeRows[index]![key] ?? ''} onChange={({ target }) => changeCode(index, { [key]: target.value })} />
-    </label>
-  );
+  const changeCode = (index: number, patch: Partial<CorporateCode>) =>
+    change({
+      codes: codeRows.map((row, i) => {
+        if (i !== index) return row;
+        // Codes belong to one airline: another airline starts empty.
+        return patch.airline && row.airline && patch.airline !== row.airline ? { airline: patch.airline } : { ...row, ...patch };
+      }),
+    });
+  const codeLabels: Record<CodeKind, string> = { corporateCode: agent ? m.corporateCodeAgent : m.corporateCode, tourCode: m.tourCode, trackingReference: m.trackingReference };
+  const codeInput = (index: number, kind: CodeKind) => {
+    const row = codeRows[index]!;
+    const error = has('codeMissing') && missingCodes(row, codeFields).includes(kind) ? m.errorCodeMissing : undefined;
+    const errorId = `${uid}-${kind}-${index}-error`;
+    return (
+      <label className="tui-field" key={kind}>
+        <span className="tui-label">{codeLabels[kind]}</span>
+        <input
+          className="tui-input"
+          type="text"
+          spellCheck={false}
+          autoComplete="off"
+          aria-label={codeLabels[kind]}
+          aria-invalid={Boolean(error) || undefined}
+          aria-describedby={error ? errorId : undefined}
+          value={row[kind] ?? ''}
+          onChange={({ target }) => changeCode(index, { [kind]: target.value })}
+        />
+        <FieldError id={errorId}>{error}</FieldError>
+      </label>
+    );
+  };
   const codes = on.has('codes') ? (
     <fieldset className="tui-fsb-codes">
       {/* In the agent row the two boxes' own labels are enough to see. */}
       <legend className={agent ? 'tui-visually-hidden' : 'tui-label'}>{agent ? m.codesAgent : m.codes}</legend>
-      {codeRows.map((row, i) => (
-        <div className="tui-fsb-code" key={i}>
+      {codeRows.map((row, i) => {
+        const needed = codeFields?.[row.airline];
+        const many = needed !== undefined && needed.length > 1;
+        return (
+        <div className="tui-fsb-code" key={i} data-many={many || undefined}>
           <SelectBox
             label={m.codeAirline}
             placeholder={m.chooseAirline}
@@ -677,71 +710,98 @@ export function FlightSearchBar({
             error={has('codeAirline') && !row.airline ? m.errorCodeAirline : undefined}
             onChange={(airline) => changeCode(i, { airline })}
           />
-          {codeInput(i, 'corporateCode', agent ? m.corporateCodeAgent : m.corporateCode)}
+          {many ? <div className="tui-fsb-needed">{needed.map((kind) => codeInput(i, kind))}</div> : codeInput(i, needed?.[0] ?? 'corporateCode')}
           {draft.codes.length > 1 ? (
             <button type="button" className="tui-round tui-fsb-remove" aria-label={formatMessage(m.removeCode, { name: row.airline ? carrierName(row.airline) : String(i + 1) })} onClick={() => change({ codes: draft.codes.filter((_, j) => j !== i) })}>
               <Icon name="close" />
             </button>
           ) : null}
-          {agent ? (
+          {agent && !needed ? (
             <details className="tui-fsb-more">
               <summary>
                 {m.moreCodes}
                 <Icon name="down" />
               </summary>
               <div>
-                {codeInput(i, 'tourCode', m.tourCode)}
-                {codeInput(i, 'trackingReference', m.trackingReference)}
+                {codeInput(i, 'tourCode')}
+                {codeInput(i, 'trackingReference')}
               </div>
             </details>
           ) : null}
         </div>
-      ))}
+        );
+      })}
       <button type="button" className="tui-link" onClick={() => change({ codes: [...codeRows, { airline: '' }] })}>
         {m.addCode}
       </button>
     </fieldset>
   ) : null;
 
-  /* How many criteria each popover holds, so nothing set is hidden. */
+  /* What each popover holds, named on its button so nothing set is hidden. */
   const conditions = draft.fareConditions;
-  const n = (...values: readonly unknown[]) => values.filter(Boolean).length;
-  const windowSet = legs.reduce((sum, leg) => sum + n(leg.departureTime?.from || leg.departureTime?.to, leg.arrivalTime?.from || leg.arrivalTime?.to), 0);
-  const journeySet = (on.has('times') ? windowSet + n(draft.maxDuration) : 0) + (on.has('stops') ? n(draft.connectVia.trim()) : 0);
-  const stopsSet = on.has('stops') && draft.maxStops !== undefined ? 1 : 0;
-  const airlineSet = on.has('airlines') ? draft.preferredAirlines.length + draft.excludedAirlines.length + n(draft.alliance) : 0;
-  const fareSet = (on.has('fareType') ? n(draft.fareType) : 0) + (on.has('fareConditions') ? n(conditions?.refundable, conditions?.changeable) : 0);
-  const codeSet = on.has('codes') ? draft.codes.filter((c) => c.corporateCode || c.tourCode || c.trackingReference).length : 0;
-  const bagSet = on.has('bags') ? n(conditions?.checkedBag) : 0;
+  const named = (...values: readonly (string | false | undefined)[]) => values.filter((value): value is string => Boolean(value));
+  const airlineName = (code: string) => (agent ? code : carrierName(code));
+  const cabinValues = named(on.has('cabin') && draft.cabin && m[draft.cabin]);
+  const bagValues = named(on.has('bags') && conditions?.checkedBag && m.bagValue);
+  const stopsValues = named(on.has('stops') && draft.maxStops !== undefined && (STOPS[draft.maxStops] ? m[STOPS[draft.maxStops]!] : String(draft.maxStops)));
+  const windowValues = legs.flatMap((leg) => {
+    const preset = presetOf(leg.departureTime);
+    return named(preset === 'custom' ? m.exactTimes : preset !== 'any' && m[preset], Boolean(leg.arrivalTime?.from || leg.arrivalTime?.to) && m.exactTimes);
+  });
+  const hours = /^PT(\d+)H$/.exec(draft.maxDuration ?? '')?.[1];
+  const journeyValues = [
+    ...(on.has('times') ? [...windowValues, ...named(draft.maxDuration && (hours ? formatPlural(m.hours, Number(hours), locale) : draft.maxDuration))] : []),
+    ...named(on.has('stops') && draft.connectVia.trim()),
+  ];
+  const airlineValues = on.has('airlines')
+    ? named(...draft.preferredAirlines.map(airlineName), ...draft.excludedAirlines.map((code) => formatMessage(m.without, { name: airlineName(code) })), draft.alliance && m[draft.alliance])
+    : [];
+  const fareValues = [
+    ...named(on.has('fareType') && draft.fareType && m[`${draft.fareType}Fare`]),
+    ...named(on.has('fareConditions') && conditions?.refundable && m.refundable, on.has('fareConditions') && conditions?.changeable && m.changeable),
+  ];
+  const codeValues = on.has('codes') ? draft.codes.filter((code) => hasCode(code, codeFields)).map((code) => (code.airline ? formatMessage(m.codeValue, { name: airlineName(code.airline) }) : m.codes)) : [];
   const hasJourney = on.has('times') || on.has('stops');
   const hasFares = on.has('fareType') || on.has('fareConditions');
 
   /** One popover per topic. An error inside it also shows under its button. */
-  const topic = (name: PanelName, label: string, set: number, children: ReactNode, error?: string) => (
-    <div className="tui-fsb-topic">
-      <PopoverButton
-        label={label}
-        isOpen={open === name}
-        onOpenChange={toggle(name)}
-        className="tui-chip"
-        filled={set > 0}
-        invalid={Boolean(error)}
-        errorId={error ? `${uid}-${name}-error` : undefined}
-        face={
-          <>
-            <span className="tui-fsb-face">
-              {label}
-              {set > 0 ? <span className="tui-fsb-badge">{formatPlural(m.setCount, set, locale)}</span> : null}
-            </span>
-            <Icon name="down" />
-          </>
-        }
-      >
-        {children}
-      </PopoverButton>
-      <FieldError id={`${uid}-${name}-error`}>{error}</FieldError>
-    </div>
-  );
+  const topic = (name: PanelName, label: string, values: readonly string[], children: ReactNode, error?: string) => {
+    const set = [...new Set(values)];
+    return (
+      <div className="tui-fsb-topic">
+        <PopoverButton
+          label={label}
+          isOpen={open === name}
+          onOpenChange={toggle(name)}
+          className="tui-chip"
+          filled={set.length > 0}
+          invalid={Boolean(error)}
+          errorId={error ? `${uid}-${name}-error` : undefined}
+          face={
+            <>
+              {set.length ? <Icon name="check" /> : null}
+              <span className="tui-fsb-face">
+                {label}
+                {set.length ? (
+                  <>
+                    {': '}
+                    <span className="tui-fsb-values">
+                      <bdi>{set.slice(0, 2).join(', ')}</bdi>
+                      {set.length > 2 ? ` +${set.length - 2}` : ''}
+                    </span>
+                  </>
+                ) : null}
+              </span>
+              <Icon name="down" />
+            </>
+          }
+        >
+          {children}
+        </PopoverButton>
+        <FieldError id={`${uid}-${name}-error`}>{error}</FieldError>
+      </div>
+    );
+  };
 
   const trips = (
     <Segmented<TripType>
@@ -837,16 +897,16 @@ export function FlightSearchBar({
             </>
           )}
 
-          {agent && (cabinPick || stopsPick || codes) ? (
+          {agent && (cabinPick || stopsPick) ? (
             <div className="tui-fsb-exposed">
               {cabinPick}
               {stopsPick}
-              {codes}
             </div>
           ) : null}
 
           {problems.length ? (
-            <div className="tui-fsb-problems" role="alert" tabIndex={-1}>
+            // Each problem shows beside its field. This says them all to a screen reader.
+            <div className="tui-visually-hidden" role="alert">
               <strong>{m.problems}</strong>
               <ul>
                 {problems.map((problem) => (
@@ -864,7 +924,7 @@ export function FlightSearchBar({
                     ? topic(
                         'journey',
                         m.journey,
-                        journeySet,
+                        journeyValues,
                         <>
                           {viaBox}
                           {durationPick}
@@ -873,16 +933,18 @@ export function FlightSearchBar({
                         viaError,
                       )
                     : null}
-                  {airlineFields ? topic('airlines', m.airlines, airlineSet, airlineFields) : null}
-                  {hasFares || bagCheck
+                  {airlineFields ? topic('airlines', m.airlines, airlineValues, airlineFields) : null}
+                  {hasFares || bagCheck || codes
                     ? topic(
                         'fares',
-                        m.faresAgent,
-                        fareSet + bagSet,
+                        codes ? m.faresAgent : m.fares,
+                        [...fareValues, ...bagValues, ...codeValues],
                         <>
                           {fareTypePick}
                           {conditionChecks(bagCheck)}
+                          {codes}
                         </>,
+                        errorFor(['codeAirline', 'codeMissing']),
                       )
                     : null}
                 </>
@@ -892,7 +954,7 @@ export function FlightSearchBar({
                     ? topic(
                         'cabin',
                         m.cabinAndBags,
-                        n(on.has('cabin') && draft.cabin) + bagSet,
+                        [...cabinValues, ...bagValues],
                         <>
                           {cabinPick}
                           {bagCheck}
@@ -903,7 +965,7 @@ export function FlightSearchBar({
                     ? topic(
                         'stops',
                         m.stopsAndTimes,
-                        stopsSet + journeySet,
+                        [...stopsValues, ...journeyValues],
                         <>
                           {stopsPick}
                           {times}
@@ -911,18 +973,18 @@ export function FlightSearchBar({
                         </>,
                       )
                     : null}
-                  {airlineFields ? topic('airlines', m.airlines, airlineSet, airlineFields) : null}
+                  {airlineFields ? topic('airlines', m.airlines, airlineValues, airlineFields) : null}
                   {hasFares || codes
                     ? topic(
                         'fares',
                         m.fares,
-                        fareSet + codeSet,
+                        [...fareValues, ...codeValues],
                         <>
                           {fareTypePick}
                           {conditionChecks(null)}
                           {codes}
                         </>,
-                        errorFor(['codeAirline']),
+                        errorFor(['codeAirline', 'codeMissing']),
                       )
                     : null}
                 </>

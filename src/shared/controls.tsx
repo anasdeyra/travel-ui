@@ -30,6 +30,7 @@ import { searchable } from './searchable';
 import './controls.css';
 
 const ICONS = {
+  check: 'M3.5 8.5 6.5 11.5l6-7',
   down: 'M4.5 6.5 8 10l3.5-3.5',
   previous: 'M10 4 6 8l4 4',
   next: 'M6 4l4 4-4 4',

@@ -15,7 +15,6 @@ export const DEFAULT_MESSAGES = {
   cards: 'Loyalty cards sent with this search', noCards: 'No loyalty card', card: '{program} card ending {end}', removeTraveler: 'Remove {name}', unnamed: 'Unnamed traveler',
   search: 'Search flights', edit: 'Edit search',
   cabinAndBags: 'Cabin & bags', stopsAndTimes: 'Stops & times', journey: 'Journey', airlines: 'Airlines', fares: 'Fares', faresAgent: 'Fares & codes',
-  setCount: { one: '{count} set', other: '{count} set' } as PluralMessage,
   cabin: 'Cabin', anyCabin: 'Any', economy: 'Economy', premiumEconomy: 'Premium economy', business: 'Business', first: 'First',
   checkedBag: 'Checked bag included',
   stops: 'Stops', anyStops: 'Any', nonstop: 'Nonstop', oneStop: '1 max', twoStops: '2 max',
@@ -35,7 +34,7 @@ export const DEFAULT_MESSAGES = {
   errorOrigin: 'Choose where you leave from.', errorDestination: 'Choose where you are going.', errorSamePlace: 'Choose a destination other than the departure.',
   errorDate: 'Choose a departure date.', errorReturnDate: 'Choose a return date.', errorDateOrder: 'This date is too early.',
   errorNoTraveler: 'Add at least one traveler.', errorChildAge: 'Choose the age of every child.', errorInfants: 'Each infant needs their own adult.', errorTooMany: 'A search takes at most {max} travelers.',
-  errorCodeAirline: 'Choose the airline for each code.', errorConnectVia: 'Write airport codes of three letters.',
+  errorCodeAirline: 'Choose the airline for each code.', errorCodeMissing: 'Fill every code this airline needs.', without: 'No {name}', codeValue: '{name} code', bagValue: 'Checked bag', errorConnectVia: 'Write airport codes of three letters.',
 };
 
 export type FlightSearchBarMessages = typeof DEFAULT_MESSAGES;
@@ -53,7 +52,7 @@ export const referenceMessages: Record<'fr' | 'de' | 'ar' | 'ja', FlightSearchBa
     addSaved: 'Ajouter un voyageur enregistré', addSavedAgent: 'Ajouter un client', savedHint: 'Chercher par nom', noSaved: 'Aucun résultat',
     cards: 'Cartes de fidélité envoyées avec la recherche', noCards: 'Aucune carte de fidélité', card: 'Carte {program} se terminant par {end}', removeTraveler: 'Retirer {name}', unnamed: 'Voyageur sans nom',
     search: 'Rechercher des vols', edit: 'Modifier la recherche',
-    cabinAndBags: 'Cabine et bagages', stopsAndTimes: 'Escales et horaires', journey: 'Trajet', airlines: 'Compagnies', fares: 'Tarifs', faresAgent: 'Tarifs et codes', setCount: { one: '{count} choisi', other: '{count} choisis' },
+    cabinAndBags: 'Cabine et bagages', stopsAndTimes: 'Escales et horaires', journey: 'Trajet', airlines: 'Compagnies', fares: 'Tarifs', faresAgent: 'Tarifs et codes',
     cabin: 'Cabine', anyCabin: 'Toutes', economy: 'Économique', premiumEconomy: 'Économique premium', business: 'Affaires', first: 'Première', checkedBag: 'Bagage en soute inclus',
     stops: 'Escales', anyStops: 'Toutes', nonstop: 'Direct', oneStop: '1 max', twoStops: '2 max', connectVia: 'Correspondance par', connectViaHint: 'Codes d’aéroport, comme CDG, FRA',
     departWindow: 'Heure de départ, {route}', arriveWindow: 'Heure d’arrivée, {route}', from: 'À partir de', to: 'Jusqu’à',
@@ -67,7 +66,7 @@ export const referenceMessages: Record<'fr' | 'de' | 'ar' | 'ja', FlightSearchBa
     problems: 'Vérifiez votre recherche', errorOrigin: 'Choisissez le lieu de départ.', errorDestination: 'Choisissez la destination.', errorSamePlace: 'Choisissez une destination différente du départ.',
     errorDate: 'Choisissez une date de départ.', errorReturnDate: 'Choisissez une date de retour.', errorDateOrder: 'Cette date est trop tôt.',
     errorNoTraveler: 'Ajoutez au moins un voyageur.', errorChildAge: 'Choisissez l’âge de chaque enfant.', errorInfants: 'Chaque bébé doit avoir son adulte.', errorTooMany: 'Une recherche accepte au plus {max} voyageurs.',
-    errorCodeAirline: 'Choisissez la compagnie de chaque code.', errorConnectVia: 'Écrivez des codes d’aéroport de trois lettres.',
+    errorCodeAirline: 'Choisissez la compagnie de chaque code.', errorCodeMissing: 'Remplissez tous les codes de cette compagnie.', without: 'Sans {name}', codeValue: 'Code {name}', bagValue: 'Bagage en soute', errorConnectVia: 'Écrivez des codes d’aéroport de trois lettres.',
   },
   de: {
     label: 'Flüge suchen', tripType: 'Reiseart', roundTrip: 'Hin und zurück', oneWay: 'Nur Hinflug', multiCity: 'Mehrere Ziele',
@@ -80,7 +79,7 @@ export const referenceMessages: Record<'fr' | 'de' | 'ar' | 'ja', FlightSearchBa
     addSaved: 'Gespeicherte Person hinzufügen', addSavedAgent: 'Kunden hinzufügen', savedHint: 'Nach Namen suchen', noSaved: 'Kein Treffer',
     cards: 'Mit der Suche gesendete Vielfliegerkarten', noCards: 'Keine Vielfliegerkarte', card: '{program}-Karte, endet auf {end}', removeTraveler: '{name} entfernen', unnamed: 'Person ohne Namen',
     search: 'Flüge suchen', edit: 'Suche ändern',
-    cabinAndBags: 'Klasse und Gepäck', stopsAndTimes: 'Stopps und Zeiten', journey: 'Reiseverlauf', airlines: 'Fluggesellschaften', fares: 'Tarife', faresAgent: 'Tarife und Codes', setCount: { one: '{count} gewählt', other: '{count} gewählt' },
+    cabinAndBags: 'Klasse und Gepäck', stopsAndTimes: 'Stopps und Zeiten', journey: 'Reiseverlauf', airlines: 'Fluggesellschaften', fares: 'Tarife', faresAgent: 'Tarife und Codes',
     cabin: 'Reiseklasse', anyCabin: 'Alle', economy: 'Economy', premiumEconomy: 'Premium Economy', business: 'Business', first: 'First', checkedBag: 'Aufgabegepäck inklusive',
     stops: 'Zwischenstopps', anyStops: 'Alle', nonstop: 'Direkt', oneStop: 'Max. 1', twoStops: 'Max. 2', connectVia: 'Umsteigen über', connectViaHint: 'Flughafencodes, etwa CDG, FRA',
     departWindow: 'Abflugzeit, {route}', arriveWindow: 'Ankunftszeit, {route}', from: 'Ab', to: 'Bis',
@@ -94,7 +93,7 @@ export const referenceMessages: Record<'fr' | 'de' | 'ar' | 'ja', FlightSearchBa
     problems: 'Bitte prüfen Sie Ihre Suche', errorOrigin: 'Wählen Sie den Abflugort.', errorDestination: 'Wählen Sie das Ziel.', errorSamePlace: 'Wählen Sie ein anderes Ziel als den Abflugort.',
     errorDate: 'Wählen Sie ein Abflugdatum.', errorReturnDate: 'Wählen Sie ein Rückflugdatum.', errorDateOrder: 'Dieses Datum ist zu früh.',
     errorNoTraveler: 'Fügen Sie mindestens eine Person hinzu.', errorChildAge: 'Wählen Sie das Alter jedes Kindes.', errorInfants: 'Jedes Kleinkind braucht eine eigene erwachsene Begleitung.', errorTooMany: 'Eine Suche erlaubt höchstens {max} Personen.',
-    errorCodeAirline: 'Wählen Sie zu jedem Code die Fluggesellschaft.', errorConnectVia: 'Schreiben Sie Flughafencodes mit drei Buchstaben.',
+    errorCodeAirline: 'Wählen Sie zu jedem Code die Fluggesellschaft.', errorCodeMissing: 'Füllen Sie alle Codes dieser Fluggesellschaft aus.', without: 'Ohne {name}', codeValue: 'Code {name}', bagValue: 'Aufgabegepäck', errorConnectVia: 'Schreiben Sie Flughafencodes mit drei Buchstaben.',
   },
   ar: {
     label: 'البحث عن رحلات', tripType: 'نوع الرحلة', roundTrip: 'ذهاب وعودة', oneWay: 'ذهاب فقط', multiCity: 'عدة مدن',
@@ -107,7 +106,7 @@ export const referenceMessages: Record<'fr' | 'de' | 'ar' | 'ja', FlightSearchBa
     addSaved: 'إضافة مسافر محفوظ', addSavedAgent: 'إضافة عميل', savedHint: 'ابحث بالاسم', noSaved: 'لا توجد نتيجة',
     cards: 'بطاقات الولاء المرسلة مع البحث', noCards: 'لا توجد بطاقة ولاء', card: 'بطاقة {program} تنتهي بـ {end}', removeTraveler: 'حذف {name}', unnamed: 'مسافر بلا اسم',
     search: 'البحث عن رحلات', edit: 'تعديل البحث',
-    cabinAndBags: 'الدرجة والحقائب', stopsAndTimes: 'التوقفات والأوقات', journey: 'مسار الرحلة', airlines: 'شركات الطيران', fares: 'الأسعار', faresAgent: 'الأسعار والرموز', setCount: { one: 'خيار واحد', two: 'خياران', few: '{count} خيارات', other: '{count} خيارًا' },
+    cabinAndBags: 'الدرجة والحقائب', stopsAndTimes: 'التوقفات والأوقات', journey: 'مسار الرحلة', airlines: 'شركات الطيران', fares: 'الأسعار', faresAgent: 'الأسعار والرموز',
     cabin: 'الدرجة', anyCabin: 'الكل', economy: 'السياحية', premiumEconomy: 'السياحية المميزة', business: 'رجال الأعمال', first: 'الأولى', checkedBag: 'تشمل حقيبة مشحونة',
     stops: 'التوقفات', anyStops: 'الكل', nonstop: 'مباشرة', oneStop: 'توقف واحد', twoStops: 'توقفان', connectVia: 'العبور عبر', connectViaHint: 'رموز المطارات، مثل CDG, FRA',
     departWindow: 'وقت المغادرة، {route}', arriveWindow: 'وقت الوصول، {route}', from: 'من', to: 'حتى',
@@ -121,7 +120,7 @@ export const referenceMessages: Record<'fr' | 'de' | 'ar' | 'ja', FlightSearchBa
     problems: 'تحقق من بحثك', errorOrigin: 'اختر مكان المغادرة.', errorDestination: 'اختر وجهتك.', errorSamePlace: 'اختر وجهة غير مكان المغادرة.',
     errorDate: 'اختر تاريخ المغادرة.', errorReturnDate: 'اختر تاريخ العودة.', errorDateOrder: 'هذا التاريخ مبكر جدًا.',
     errorNoTraveler: 'أضف مسافرًا واحدًا على الأقل.', errorChildAge: 'اختر عمر كل طفل.', errorInfants: 'يحتاج كل رضيع إلى بالغ خاص به.', errorTooMany: 'يقبل البحث {max} مسافرين على الأكثر.',
-    errorCodeAirline: 'اختر شركة الطيران لكل رمز.', errorConnectVia: 'اكتب رموز مطارات من ثلاثة أحرف.',
+    errorCodeAirline: 'اختر شركة الطيران لكل رمز.', errorCodeMissing: 'أدخل كل الرموز التي تتطلبها هذه الشركة.', without: 'بدون {name}', codeValue: 'رمز {name}', bagValue: 'حقيبة مشحونة', errorConnectVia: 'اكتب رموز مطارات من ثلاثة أحرف.',
   },
   ja: {
     label: '航空券を検索', tripType: '旅程の種類', roundTrip: '往復', oneWay: '片道', multiCity: '複数都市',
@@ -134,7 +133,7 @@ export const referenceMessages: Record<'fr' | 'de' | 'ar' | 'ja', FlightSearchBa
     addSaved: '登録済みの搭乗者を追加', addSavedAgent: '顧客を追加', savedHint: '名前で検索', noSaved: '該当なし',
     cards: 'この検索で送信するマイレージカード', noCards: 'マイレージカードなし', card: '{program}カード(下4桁 {end})', removeTraveler: '{name}を削除', unnamed: '名前のない搭乗者',
     search: '航空券を検索', edit: '検索条件を変更',
-    cabinAndBags: 'クラスと手荷物', stopsAndTimes: '乗り継ぎと時間', journey: '経路', airlines: '航空会社', fares: '運賃', faresAgent: '運賃とコード', setCount: { other: '{count}件設定' },
+    cabinAndBags: 'クラスと手荷物', stopsAndTimes: '乗り継ぎと時間', journey: '経路', airlines: '航空会社', fares: '運賃', faresAgent: '運賃とコード',
     cabin: '座席クラス', anyCabin: '指定なし', economy: 'エコノミー', premiumEconomy: 'プレミアムエコノミー', business: 'ビジネス', first: 'ファースト', checkedBag: '受託手荷物込み',
     stops: '乗り継ぎ', anyStops: '指定なし', nonstop: '直行', oneStop: '1回まで', twoStops: '2回まで', connectVia: '乗り継ぎ空港', connectViaHint: '空港コード(例: CDG, FRA)',
     departWindow: '出発時刻 {route}', arriveWindow: '到着時刻 {route}', from: '開始', to: '終了',
@@ -148,6 +147,6 @@ export const referenceMessages: Record<'fr' | 'de' | 'ar' | 'ja', FlightSearchBa
     problems: '検索条件を確認してください', errorOrigin: '出発地を選んでください。', errorDestination: '到着地を選んでください。', errorSamePlace: '出発地とは別の到着地を選んでください。',
     errorDate: '出発日を選んでください。', errorReturnDate: '帰着日を選んでください。', errorDateOrder: 'この日付は早すぎます。',
     errorNoTraveler: '搭乗者を1名以上追加してください。', errorChildAge: 'すべての子供の年齢を選んでください。', errorInfants: '幼児1名につき大人1名が必要です。', errorTooMany: '一度に検索できるのは{max}名までです。',
-    errorCodeAirline: 'コードごとに航空会社を選んでください。', errorConnectVia: '3文字の空港コードを入力してください。',
+    errorCodeAirline: 'コードごとに航空会社を選んでください。', errorCodeMissing: 'この航空会社に必要なコードをすべて入力してください。', without: '{name}を除く', codeValue: '{name}のコード', bagValue: '受託手荷物', errorConnectVia: '3文字の空港コードを入力してください。',
   },
 };

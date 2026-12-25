@@ -50,6 +50,17 @@ describe('flight search rules', () => {
     expect(errors({ ...draft, codes: [{ airline: '', tourCode: 'X' }], connectVia: 'Paris' })).toEqual(['codeAirline', 'connectVia']);
   });
 
+  it('asks a listed airline for every code it needs, and sends no other', () => {
+    const codeFields = { AF: ['corporateCode', 'tourCode'] } as const;
+    const draft = toDraft(toNewYork, undefined);
+    const found = (code: object) => findProblems({ ...draft, codes: [{ airline: 'AF', ...code }] }, all, { ...options, codeFields }).map((p) => p.error);
+    expect(found({})).toEqual([]);
+    expect(found({ corporateCode: 'A' })).toEqual(['codeMissing']);
+    expect(found({ corporateCode: 'A', tourCode: 'B' })).toEqual([]);
+    const sent = toSearch({ ...draft, codes: [{ airline: 'AF', corporateCode: 'A', tourCode: 'B', trackingReference: 'C' }] }, all, today, 12, codeFields);
+    expect(sent.corporateCodes).toEqual([{ airline: 'AF', corporateCode: 'A', tourCode: 'B' }]);
+  });
+
   it('limits the counts to searches the rules accept', () => {
     const draft = toDraft(toNewYork, undefined);
     const limits = (counts: typeof draft.counts) => countLimits({ ...draft, counts }, today, 12, 9);

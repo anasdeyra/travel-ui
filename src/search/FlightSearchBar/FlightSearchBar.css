@@ -45,7 +45,7 @@
     gap: var(--tui-space-3);
     align-items: start;
   }
-  /* Cabin and stops share a line when both fit whole; the codes take their own. */
+  /* Cabin and stops share a line when both fit whole. */
   .tui-fsb-exposed {
     display: flex;
     flex-wrap: wrap;
@@ -56,12 +56,8 @@
   .tui-fsb-exposed > * {
     max-inline-size: 100%;
   }
-  .tui-fsb-exposed > :has(> .tui-segments[data-stacked]),
-  .tui-fsb-exposed > .tui-fsb-codes {
+  .tui-fsb-exposed > :has(> .tui-segments[data-stacked]) {
     flex: 1 0 100%;
-  }
-  .tui-search-bar[data-audience='agent'] .tui-fsb-codes {
-    gap: var(--tui-space-1);
   }
   /* Stacked: the button sits between the two boxes, its arrows turned up and down. */
   .tui-fsb-places {
@@ -147,18 +143,12 @@
     gap: var(--tui-space-1);
     min-inline-size: 0;
   }
-  /* The count of a menu button goes under its name before a word is cut. */
   .tui-fsb-face {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: var(--tui-space-2);
     text-align: start;
   }
-  .tui-fsb-badge {
-    color: var(--tui-color-text);
-    font-size: var(--tui-font-size-xs);
-    white-space: nowrap;
+  .tui-fsb-values {
+    color: var(--tui-color-muted);
+    font-weight: var(--tui-font-weight-regular);
   }
   .tui-fsb-search {
     display: inline-flex;
@@ -189,8 +179,7 @@
   .tui-fsb-search:focus-visible,
   .tui-fsb-summary:focus-visible,
   .tui-fsb-more > summary:focus-visible,
-  .tui-fsb-check > input:focus-visible,
-  .tui-fsb-problems:focus-visible {
+  .tui-fsb-check > input:focus-visible {
     outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
     outline-offset: var(--tui-focus-ring-offset);
   }
@@ -250,6 +239,24 @@
       grid-column: 2;
       grid-row: 1;
     }
+  }
+  /* An airline with several codes: it takes the row, its codes sit under it. */
+  .tui-fsb-code[data-many] > .tui-field {
+    grid-column: 1 / 3;
+  }
+  .tui-fsb-code[data-many] > .tui-fsb-remove {
+    grid-area: 1 / 3;
+  }
+  .tui-fsb-needed {
+    display: grid;
+    grid-column: 1 / 3;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--tui-space-2);
+    align-items: start;
+  }
+  /* Each field's words on their own line. */
+  .tui-search-bar .tui-error {
+    white-space: pre-line;
   }
   .tui-fsb-more {
     grid-column: 1 / -1;
@@ -352,18 +359,6 @@
   .tui-fsb-people .tui-fsb-remove {
     grid-column: 2;
     grid-row: 1 / span 2;
-  }
-
-  .tui-fsb-problems {
-    padding: var(--tui-space-3) var(--tui-space-4);
-    border: 1px solid var(--tui-color-negative);
-    border-radius: var(--tui-radius-md);
-  }
-  .tui-fsb-problems > strong {
-    color: var(--tui-color-negative);
-  }
-  .tui-fsb-problems > ul {
-    margin: 0;
   }
 
   .tui-fsb-suggestions {
