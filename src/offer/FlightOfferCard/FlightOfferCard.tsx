@@ -25,11 +25,14 @@ import {
   type PluralMessage,
   type Segment,
 } from '@travel-ui/core';
+import { Button } from '../../shared/Button';
 import { HoverTip } from '../../shared/HoverTip';
-import { Icon, SpecGroup, type Spec, type SpecDetail } from '../../shared/Specs';
+import { Icon } from '../../shared/Icon';
+import { SpecGroup, type Spec, type SpecDetail } from '../../shared/Specs';
 import { cabinSpecs, segmentRoute } from '../../itinerary/ItineraryTimeline/cabin';
 import { DEFAULT_MESSAGES as ITINERARY_MESSAGES, ItineraryTimeline, type ItineraryTimelineMessages } from '../../itinerary/ItineraryTimeline/ItineraryTimeline';
 import { PriceBreakdown, type PriceBreakdownMessages } from '../PriceBreakdown/PriceBreakdown';
+import '../../shared/controls.css';
 import './FlightOfferCard.css';
 
 export interface FlightOfferCardMessages {
@@ -448,15 +451,15 @@ export function FlightOfferCard({
             </div>
           ) : null}
           {status ? <p className="tui-fo-status">{status}</p> : null}
-          <div className="tui-fo-actions">
+          <div className="tui-fo-actions tui-controls">
             {onSelect ? (
-              <button type="button" className="tui-fo-select" disabled={blocked} aria-describedby={priceId} onClick={() => onSelect(offer)}>
+              <Button variant="primary" disabled={blocked} aria-describedby={priceId} onClick={() => onSelect(offer)}>
                 {m.select}
-              </button>
+              </Button>
             ) : null}
-            <button type="button" className="tui-fo-more" aria-label={m.details} title={m.details} aria-expanded={open} aria-controls={foldId} onClick={() => setOpen(!open)}>
-              <span className="tui-fo-chevron" aria-hidden="true" />
-            </button>
+            <Button variant="icon" aria-label={m.details} title={m.details} aria-expanded={open} aria-controls={foldId} onClick={() => setOpen(!open)}>
+              <Icon name="down" />
+            </Button>
           </div>
         </div>
       </div>

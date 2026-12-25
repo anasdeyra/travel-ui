@@ -3,7 +3,6 @@ import { expect, fn, userEvent, within, waitFor } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 import { airlines, maxSearch, newYork, openJaw, paris, places, savedTravelers, suggestions, today, toNewYork } from './fixtures';
 import { FlightSearchBar, type SearchFeature } from './FlightSearchBar';
-import { referenceMessages } from './messages';
 
 const features: SearchFeature[] = ['cabin', 'bags', 'stops', 'times', 'airlines', 'fareType', 'fareConditions', 'codes'];
 
@@ -13,7 +12,7 @@ const meta = preview.meta({
   tags: ['status:accepted'],
   args: { locale: 'en', places, today, onSearch: fn() },
   // Real use: the top of a search page.
-  parameters: { audience: true, frame: { width: '56rem', card: true }, messages: referenceMessages },
+  parameters: { audience: true, frame: { width: '56rem', card: true } },
 });
 
 const hidden = { tags: ['!dev', '!autodocs'] };
@@ -343,7 +342,7 @@ export const AgentSuggestions = meta.story({
 export const NoWrappedSegment = meta.story({
   ...hidden,
   decorators: [(Story) => <div style={{ inlineSize: '20rem' }}><Story /></div>],
-  args: { audience: 'agent', locale: 'de', messages: referenceMessages.de },
+  args: { audience: 'agent', features, messages: { premiumEconomy: 'Premium economy with extra legroom', twoStops: 'Two connections at most' } },
   play: async ({ canvasElement }) => {
     for (const group of canvasElement.querySelectorAll<HTMLElement>('.tui-segments')) {
       const labels = [...group.querySelectorAll<HTMLElement>(':scope > label')];

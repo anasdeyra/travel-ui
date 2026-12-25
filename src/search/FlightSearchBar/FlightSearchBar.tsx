@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type FormHTMLAttributes, type ReactNode, type FocusEvent } from 'react';
-import { Button, I18nProvider } from 'react-aria-components';
+import { Button as AriaButton } from 'react-aria-components';
 import {
   DEFAULT_LOCALE,
   formatDayRange,
@@ -21,10 +21,12 @@ import {
   type TripType,
 } from '@travel-ui/core';
 
-import type { ComboOption } from '../../shared/Combobox';
-import { ComboSelect, FieldError, Icon, PopoverButton, PortalTarget, Segmented, SelectBox, Stepper } from '../../shared/controls';
+import { Button, BUTTONS } from '../../shared/Button';
+import { Check, ComboSelect, FieldError, PopoverButton, PopoverHost, SelectBox, Stepper, TextBox, type ComboOption } from '../../shared/controls';
 import { DateBox, TimeBox } from '../../shared/dates';
+import { Icon } from '../../shared/Icon';
 import { searchable } from '../../shared/searchable';
+import { Segmented } from '../../shared/Segmented';
 import { DEFAULT_MESSAGES, type FlightSearchBarMessages } from './messages';
 import { TIME_PRESETS, allCounts, hasCode, missingCodes, cardsOf, chosenOn, countLimits, findProblems, legsOf, presetOf, toDraft, toSearch, tripOf, typeOn, type CodeFields, type CodeKind, type Draft, type DraftLeg, type Problem, type SearchError, type SearchFeature, type TimePreset } from './search';
 import './FlightSearchBar.css';
@@ -96,25 +98,6 @@ const range = (from: number, to: number) => Array.from({ length: Math.max(0, to 
 const cityOf = (place: PlaceSuggestion) => place.cityName ?? place.name;
 const codeOf = (place: PlaceSuggestion) => place.iataCode ?? place.name;
 
-/** Calendars stay Gregorian, as tickets and the ISO dates are. */
-function calendarLocale(locale: string) {
-  try {
-    return new Intl.Locale(locale, { calendar: 'gregory' }).toString();
-  } catch {
-    return DEFAULT_LOCALE;
-  }
-}
-
-function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
-  return (
-    <label className="tui-fsb-check">
-      <input type="checkbox" checked={checked} onChange={({ target }) => onChange(target.checked)} />
-      {label}
-    </label>
-  );
-}
-
-/** The from and until boxes, folded behind the presets. */
 /** The row of suggestions scrolls sideways: one reached by keyboard comes into view. A press never moves it. */
 function reveal({ currentTarget }: FocusEvent<HTMLElement>) {
   if (currentTarget.matches(':focus-visible')) currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -146,6 +129,7 @@ function fadeEdges(row: HTMLUListElement) {
   };
 }
 
+/** The from and until boxes, folded behind the presets. */
 function ExactTimes({ label, startOpen, children }: { label: string; startOpen: boolean; children: ReactNode }) {
   const [open] = useState(startOpen);
   return (
@@ -204,8 +188,6 @@ export function FlightSearchBar({
 
   const [draft, setDraft] = useState<Draft>(() => toDraft(defaultValue, defaultOrigin, savedTravelers));
   const [open, setOpen] = useState<PanelName>();
-  /** Popovers render here, inside the form, so they keep its theme, font and direction. */
-  const [portal, setPortal] = useState<HTMLDivElement | null>(null);
   const [tried, setTried] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   /** Set when a press should move the focus once the new controls are on screen. */
@@ -389,9 +371,9 @@ export function FlightSearchBar({
   const placePair = (index: number) => (
     <div className="tui-fsb-places">
       {placeBox(index, 'origin')}
-      <button type="button" className="tui-round tui-fsb-swap" aria-label={flightName(m.swap, index)} onClick={() => changeLeg(index, { origin: legs[index]!.destination, destination: legs[index]!.origin })}>
-        <Icon name="swap" />
-      </button>
+      <Button variant="icon" className="tui-fsb-swap" aria-label={flightName(m.swap, index)} onClick={() => changeLeg(index, { origin: legs[index]!.destination, destination: legs[index]!.origin })}>
+        <Icon name="change" />
+      </Button>
       {placeBox(index, 'destination')}
     </div>
   );
@@ -484,9 +466,9 @@ export function FlightSearchBar({
                         ))
                       : m.noCards}
                   </span>
-                  <button type="button" className="tui-round tui-fsb-remove" aria-label={formatMessage(m.removeTraveler, { name: travelerName(t) })} onClick={() => removeSaved(t.savedTravelerId)}>
+                  <Button variant="icon" className="tui-fsb-remove" aria-label={formatMessage(m.removeTraveler, { name: travelerName(t) })} onClick={() => removeSaved(t.savedTravelerId)}>
                     <Icon name="close" />
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
@@ -516,9 +498,9 @@ export function FlightSearchBar({
         ))}
       </div>
       <FieldError>{errorFor(['noTraveler', 'tooMany'])}</FieldError>
-      <Button slot="close" className="tui-button">
+      <AriaButton slot="close" className={BUTTONS.outline}>
         {m.done}
-      </Button>
+      </AriaButton>
     </>
   );
   const travelers = (
@@ -569,22 +551,15 @@ export function FlightSearchBar({
   const viaError = errorFor(['connectVia']);
   const viaBox =
     on.has('stops') && agent ? (
-      <label className="tui-field">
-        <span className="tui-label">{m.connectVia}</span>
-        <input
-          className="tui-input"
-          type="text"
-          autoCapitalize="characters"
-          spellCheck={false}
-          placeholder={m.connectViaHint}
-          aria-label={m.connectVia}
-          aria-invalid={Boolean(viaError) || undefined}
-          aria-describedby={viaError ? `${uid}-via-error` : undefined}
-          value={draft.connectVia}
-          onChange={({ target }) => change({ connectVia: target.value })}
-        />
-        <FieldError id={`${uid}-via-error`}>{viaError}</FieldError>
-      </label>
+      <TextBox
+        id={`${uid}-via`}
+        label={m.connectVia}
+        error={viaError}
+        autoCapitalize="characters"
+        placeholder={m.connectViaHint}
+        value={draft.connectVia}
+        onChange={({ target }) => change({ connectVia: target.value })}
+      />
     ) : null;
 
   const windowTitle = (index: number, title: string) => formatMessage(title, { route: routeText(legs[index]!, index) });
@@ -691,24 +666,7 @@ export function FlightSearchBar({
   const codeInput = (index: number, kind: CodeKind) => {
     const row = codeRows[index]!;
     const error = has('codeMissing') && missingCodes(row, codeFields).includes(kind) ? m.errorCodeMissing : undefined;
-    const errorId = `${uid}-${kind}-${index}-error`;
-    return (
-      <label className="tui-field" key={kind}>
-        <span className="tui-label">{codeLabels[kind]}</span>
-        <input
-          className="tui-input"
-          type="text"
-          spellCheck={false}
-          autoComplete="off"
-          aria-label={codeLabels[kind]}
-          aria-invalid={Boolean(error) || undefined}
-          aria-describedby={error ? errorId : undefined}
-          value={row[kind] ?? ''}
-          onChange={({ target }) => changeCode(index, { [kind]: target.value })}
-        />
-        <FieldError id={errorId}>{error}</FieldError>
-      </label>
-    );
+    return <TextBox key={kind} id={`${uid}-${kind}-${index}`} label={codeLabels[kind]} error={error} value={row[kind] ?? ''} onChange={({ target }) => changeCode(index, { [kind]: target.value })} />;
   };
   const codes = on.has('codes') ? (
     <fieldset className="tui-fsb-codes">
@@ -729,9 +687,9 @@ export function FlightSearchBar({
           />
           {many ? <div className="tui-fsb-needed">{needed.map((kind) => codeInput(i, kind))}</div> : codeInput(i, needed?.[0] ?? 'corporateCode')}
           {draft.codes.length > 1 ? (
-            <button type="button" className="tui-round tui-fsb-remove" aria-label={formatMessage(m.removeCode, { name: row.airline ? carrierName(row.airline) : String(i + 1) })} onClick={() => change({ codes: draft.codes.filter((_, j) => j !== i) })}>
+            <Button variant="icon" className="tui-fsb-remove" aria-label={formatMessage(m.removeCode, { name: row.airline ? carrierName(row.airline) : String(i + 1) })} onClick={() => change({ codes: draft.codes.filter((_, j) => j !== i) })}>
               <Icon name="close" />
-            </button>
+            </Button>
           ) : null}
           {agent && !needed ? (
             <details className="tui-fsb-more">
@@ -748,9 +706,9 @@ export function FlightSearchBar({
         </div>
         );
       })}
-      <button type="button" className="tui-link" onClick={() => change({ codes: [...codeRows, { airline: '' }] })}>
+      <Button variant="link" onClick={() => change({ codes: [...codeRows, { airline: '' }] })}>
         {m.addCode}
-      </button>
+      </Button>
     </fieldset>
   ) : null;
 
@@ -870,180 +828,177 @@ export function FlightSearchBar({
   );
 
   return (
-    <I18nProvider locale={calendarLocale(locale)}>
-      <PortalTarget.Provider value={portal}>
-        <form {...rootProps}>
-          {/* Above the fields: Search stays the last thing to reach. */}
-          {suggestions?.length ? (
-            <div className="tui-fsb-suggestions">
-              <span className="tui-label" id={`${uid}-suggestions`}>
-                {m.suggestions}
-              </span>
-              {/* A new function each render, so new suggestions are measured too. */}
-              <ul ref={(row) => fadeEdges(row!)} aria-labelledby={`${uid}-suggestions`}>
-                {suggestions.map(({ id, search, recent: searched }) => {
-                  const [out, back] = search.legs;
-                  const trip = tripOf(search);
-                  return (
-                    <li key={id}>
-                      {/* The route only: it fills a Search and sells nothing (FR-U4). */}
-                      <button
-                        type="button"
-                        className="tui-chip tui-fsb-suggestion"
-                        onFocus={reveal}
-                        // A recent search comes back whole. A suggested trip keeps the chosen Travelers and criteria.
-                        onClick={() => {
-                          setDraft((all) => (searched ? toDraft(search, defaultOrigin, savedTravelers) : { ...all, ...trip }));
-                          setTried(false);
-                        }}
-                      >
-                        {searched ? <Icon name="recent" /> : null}
-                        <span>{route(out.origin, out.destination, search.tripType === 'roundTrip' && back ? '⇄' : '→')}</span>
-                        {searched ? <span className="tui-visually-hidden">{` · ${m.recentSearch}`}</span> : null}
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : null}
-
-          <div className="tui-fsb-top">
-            {trips}
-            {wide ? (
-              <div className="tui-fsb-who">
-                {travelers}
-                {cabinTopic}
-              </div>
-            ) : null}
-          </div>
-
-          {draft.tripType === 'multiCity' ? (
-            <>
-              {legs.map((_, i) => (
-                <div className="tui-fsb-leg" key={i} data-removable={legs.length > 2 || undefined}>
-                  {placePair(i)}
-                  {dateBox(i)}
-                  {legs.length > 2 ? (
-                    <button type="button" className="tui-round tui-fsb-remove" aria-label={formatMessage(m.removeFlight, { number: i + 1 }, locale)} onClick={() => change({ legs: legs.filter((_, j) => j !== i) })}>
-                      <Icon name="close" />
+    <form {...rootProps}>
+      <PopoverHost locale={locale}>
+        {/* Above the fields: Search stays the last thing to reach. */}
+        {suggestions?.length ? (
+          <div className="tui-fsb-suggestions">
+            <span className="tui-label" id={`${uid}-suggestions`}>
+              {m.suggestions}
+            </span>
+            {/* A new function each render, so new suggestions are measured too. */}
+            <ul ref={(row) => fadeEdges(row!)} aria-labelledby={`${uid}-suggestions`}>
+              {suggestions.map(({ id, search, recent: searched }) => {
+                const [out, back] = search.legs;
+                const trip = tripOf(search);
+                return (
+                  <li key={id}>
+                    {/* The route only: it fills a Search and sells nothing (FR-U4). */}
+                    <button
+                      type="button"
+                      className="tui-chip tui-fsb-suggestion"
+                      onFocus={reveal}
+                      // A recent search comes back whole. A suggested trip keeps the chosen Travelers and criteria.
+                      onClick={() => {
+                        setDraft((all) => (searched ? toDraft(search, defaultOrigin, savedTravelers) : { ...all, ...trip }));
+                        setTried(false);
+                      }}
+                    >
+                      {searched ? <Icon name="recent" /> : null}
+                      <span>{route(out.origin, out.destination, search.tripType === 'roundTrip' && back ? '⇄' : '→')}</span>
+                      {searched ? <span className="tui-visually-hidden">{` · ${m.recentSearch}`}</span> : null}
                     </button>
-                  ) : null}
-                </div>
-              ))}
-              {legs.length < MAX_LEGS ? (
-                <button type="button" className="tui-link" onClick={() => change({ legs: [...legs, { origin: legs.at(-1)?.destination, date: '' }] })}>
-                  {m.addFlight}
-                </button>
-              ) : null}
-              {wide ? null : <div className="tui-fsb-row">{travelers}</div>}
-            </>
-          ) : wide ? (
-            <div className="tui-fsb-leg" data-range={draft.tripType === 'roundTrip' || undefined}>
-              {placePair(0)}
-              {tripDates}
-            </div>
-          ) : (
-            <>
-              {placePair(0)}
-              <div className="tui-fsb-row">
-                {tripDates}
-                {travelers}
-              </div>
-            </>
-          )}
-
-          {agent && (cabinPick || stopsPick) ? (
-            <div className="tui-fsb-exposed">
-              {cabinPick}
-              {stopsPick}
-            </div>
-          ) : null}
-
-          {problems.length ? (
-            // Each problem shows beside its field. This says them all to a screen reader.
-            <div className="tui-visually-hidden" role="alert">
-              <strong>{m.problems}</strong>
-              <ul>
-                {problems.map((problem) => (
-                  <li key={`${problem.error} ${problem.leg}`}>{problemText(problem)}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          <div className="tui-fsb-actions">
-            <div className="tui-fsb-topics">
-              {agent ? (
-                <>
-                  {on.has('times') || viaBox
-                    ? topic(
-                        'journey',
-                        m.journey,
-                        journeyValues,
-                        <>
-                          {viaBox}
-                          {durationPick}
-                          {times}
-                        </>,
-                        viaError,
-                      )
-                    : null}
-                  {airlineFields ? topic('airlines', m.airlines, airlineValues, airlineFields) : null}
-                  {hasFares || bagCheck || codes
-                    ? topic(
-                        'fares',
-                        codes ? m.faresAgent : m.fares,
-                        [...fareValues, ...bagValues, ...codeValues],
-                        <>
-                          {fareTypePick}
-                          {conditionChecks(bagCheck)}
-                          {codes}
-                        </>,
-                        errorFor(['codeAirline', 'codeMissing']),
-                      )
-                    : null}
-                </>
-              ) : (
-                <>
-                  {wide ? null : cabinTopic}
-                  {hasJourney
-                    ? topic(
-                        'stops',
-                        m.stopsAndTimes,
-                        [...stopsValues, ...journeyValues],
-                        <>
-                          {stopsPick}
-                          {times}
-                          {durationPick}
-                        </>,
-                      )
-                    : null}
-                  {airlineFields ? topic('airlines', m.airlines, airlineValues, airlineFields) : null}
-                  {hasFares || codes
-                    ? topic(
-                        'fares',
-                        m.fares,
-                        [...fareValues, ...codeValues],
-                        <>
-                          {fareTypePick}
-                          {conditionChecks(null)}
-                          {codes}
-                        </>,
-                        errorFor(['codeAirline', 'codeMissing']),
-                      )
-                    : null}
-                </>
-              )}
-            </div>
-            <button type="submit" className="tui-fsb-search">
-              <Icon name="search" />
-              {m.search}
-            </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <div ref={setPortal} className="tui-fsb-portal" />
-        </form>
-      </PortalTarget.Provider>
-    </I18nProvider>
+        ) : null}
+
+        <div className="tui-fsb-top">
+          {trips}
+          {wide ? (
+            <div className="tui-fsb-who">
+              {travelers}
+              {cabinTopic}
+            </div>
+          ) : null}
+        </div>
+
+        {draft.tripType === 'multiCity' ? (
+          <>
+            {legs.map((_, i) => (
+              <div className="tui-fsb-leg" key={i} data-removable={legs.length > 2 || undefined}>
+                {placePair(i)}
+                {dateBox(i)}
+                {legs.length > 2 ? (
+                  <Button variant="icon" className="tui-fsb-remove" aria-label={formatMessage(m.removeFlight, { number: i + 1 }, locale)} onClick={() => change({ legs: legs.filter((_, j) => j !== i) })}>
+                    <Icon name="close" />
+                  </Button>
+                ) : null}
+              </div>
+            ))}
+            {legs.length < MAX_LEGS ? (
+              <Button variant="link" onClick={() => change({ legs: [...legs, { origin: legs.at(-1)?.destination, date: '' }] })}>
+                {m.addFlight}
+              </Button>
+            ) : null}
+            {wide ? null : <div className="tui-fsb-row">{travelers}</div>}
+          </>
+        ) : wide ? (
+          <div className="tui-fsb-leg" data-range={draft.tripType === 'roundTrip' || undefined}>
+            {placePair(0)}
+            {tripDates}
+          </div>
+        ) : (
+          <>
+            {placePair(0)}
+            <div className="tui-fsb-row">
+              {tripDates}
+              {travelers}
+            </div>
+          </>
+        )}
+
+        {agent && (cabinPick || stopsPick) ? (
+          <div className="tui-fsb-exposed">
+            {cabinPick}
+            {stopsPick}
+          </div>
+        ) : null}
+
+        {problems.length ? (
+          // Each problem shows beside its field. This says them all to a screen reader.
+          <div className="tui-visually-hidden" role="alert">
+            <strong>{m.problems}</strong>
+            <ul>
+              {problems.map((problem) => (
+                <li key={`${problem.error} ${problem.leg}`}>{problemText(problem)}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <div className="tui-fsb-actions">
+          <div className="tui-fsb-topics">
+            {agent ? (
+              <>
+                {on.has('times') || viaBox
+                  ? topic(
+                      'journey',
+                      m.journey,
+                      journeyValues,
+                      <>
+                        {viaBox}
+                        {durationPick}
+                        {times}
+                      </>,
+                      viaError,
+                    )
+                  : null}
+                {airlineFields ? topic('airlines', m.airlines, airlineValues, airlineFields) : null}
+                {hasFares || bagCheck || codes
+                  ? topic(
+                      'fares',
+                      codes ? m.faresAgent : m.fares,
+                      [...fareValues, ...bagValues, ...codeValues],
+                      <>
+                        {fareTypePick}
+                        {conditionChecks(bagCheck)}
+                        {codes}
+                      </>,
+                      errorFor(['codeAirline', 'codeMissing']),
+                    )
+                  : null}
+              </>
+            ) : (
+              <>
+                {wide ? null : cabinTopic}
+                {hasJourney
+                  ? topic(
+                      'stops',
+                      m.stopsAndTimes,
+                      [...stopsValues, ...journeyValues],
+                      <>
+                        {stopsPick}
+                        {times}
+                        {durationPick}
+                      </>,
+                    )
+                  : null}
+                {airlineFields ? topic('airlines', m.airlines, airlineValues, airlineFields) : null}
+                {hasFares || codes
+                  ? topic(
+                      'fares',
+                      m.fares,
+                      [...fareValues, ...codeValues],
+                      <>
+                        {fareTypePick}
+                        {conditionChecks(null)}
+                        {codes}
+                      </>,
+                      errorFor(['codeAirline', 'codeMissing']),
+                    )
+                  : null}
+              </>
+            )}
+          </div>
+          <Button type="submit" variant="primary" className="tui-fsb-search">
+            <Icon name="search" />
+            {m.search}
+          </Button>
+        </div>
+      </PopoverHost>
+    </form>
   );
 }

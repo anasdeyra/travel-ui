@@ -1,6 +1,6 @@
 /**
  * Date and time controls (ADR 0013). Values go in and out as ISO 8601 strings ('2027-01-12', '06:00'):
- * no date object crosses a component's props. Wrap in React Aria's I18nProvider for the locale.
+ * no date object crosses a component's props. `PopoverHost` sets the locale.
  */
 import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { GregorianCalendar, parseDate, parseTime, toCalendar, type DateValue } from '@internationalized/date';
@@ -25,7 +25,8 @@ import {
 } from 'react-aria-components';
 import { isIsoDate, type IsoDate } from '@travel-ui/core';
 
-import { FieldError, Icon, Overlay, describedBy } from './controls';
+import { FieldError, Overlay, describedBy } from './controls';
+import { Icon } from './Icon';
 
 const toDate = (iso: string | undefined) => (iso && isIsoDate(iso) ? parseDate(iso) : null);
 const toIso = (date: DateValue | null) => (date ? toCalendar(date, new GregorianCalendar()).toString().slice(0, 10) : '');

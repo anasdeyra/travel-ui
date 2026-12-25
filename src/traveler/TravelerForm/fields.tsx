@@ -1,8 +1,8 @@
-import { Fragment, useMemo, type InputHTMLAttributes, type ReactNode } from 'react';
+import { Fragment, useMemo, type ComponentProps, type ReactNode } from 'react';
 import { callingCode, countryList, countryName, dateText, isDateComplete, isIsoDate, maskDate, parseDate, readPhone, type CountryCode, type DateShape } from '@travel-ui/core';
 
-import { Icon, type IconName } from '../../shared/Specs';
-import { Combobox, type ComboOption } from '../../shared/Combobox';
+import { Check, ComboSelect, Field, SelectBox, TextBox, type ComboOption, type FieldText } from '../../shared/controls';
+import { Icon, type IconName } from '../../shared/Icon';
 import { searchable } from '../../shared/searchable';
 
 /** One field, tied to its place in the form's state. */
@@ -18,90 +18,28 @@ export interface Bound {
   leave: (value: string) => void;
 }
 
-interface Labelled {
-  field: Bound;
-  label: string;
-  /** The word shown beside the label of a field that is not required. */
-  optional: string;
-  hint?: ReactNode;
-  /** A problem that does not stop the booking. */
-  warning?: string | undefined;
-  wide?: boolean;
-}
+type Bind = Omit<FieldText, 'required' | 'error' | 'about'> & { field: Bound };
+/** What the shared controls take from a bound field. */
+const from = ({ id, error, about, required }: Bound) => ({ id, error, about, required });
 
-const describedBy = (field: Bound) => `${field.id}-about`;
-const aria = (field: Bound) => ({
-  id: field.id,
-  'aria-invalid': field.error ? true : undefined,
-  'aria-required': field.required || undefined,
-  'aria-describedby': [describedBy(field), field.about].filter(Boolean).join(' '),
-});
+type Native = Omit<ComponentProps<'input'>, 'id' | 'value' | 'onChange' | 'onBlur' | 'className' | 'required'>;
 
-const Mark = ({ field, optional }: Pick<Labelled, 'field' | 'optional'>) =>
-  field.required ? <span className="tui-tf-required" /> : <span className="tui-tf-muted"> {optional}</span>;
-
-/** The error takes the hint's place, so a field never grows by more than its message. */
-function About({ field, hint, warning }: Pick<Labelled, 'field' | 'hint' | 'warning'>) {
-  const text = field.error ?? warning;
+export function TextField({ field, tidy = (text) => text.trim(), code, native, ...text }: Bind & { tidy?: (text: string) => string; code?: boolean; native?: Native }) {
   return (
-    <div id={describedBy(field)} className="tui-tf-about" data-tone={field.error ? 'error' : warning ? 'warning' : undefined}>
-      {text ? (
-        <p>
-          <Icon name="warning" />
-          <span>{text}</span>
-        </p>
-      ) : hint ? (
-        <p>{hint}</p>
-      ) : null}
-    </div>
+    <TextBox
+      {...text}
+      {...from(field)}
+      {...(code ? { dir: 'ltr', autoCapitalize: 'characters', translate: 'no' } : {})}
+      {...native}
+      value={field.value}
+      onChange={(event) => field.set(event.target.value)}
+      onBlur={(event) => field.leave(tidy(event.target.value))}
+    />
   );
 }
 
-function Shell({ field, label, optional, hint, warning, wide, children }: Labelled & { children: ReactNode }) {
-  return (
-    <div className="tui-tf-field" data-wide={wide || undefined}>
-      <label htmlFor={field.id}>
-        {label}
-        <Mark field={field} optional={optional} />
-      </label>
-      {children}
-      <About field={field} hint={hint} warning={warning} />
-    </div>
-  );
-}
-
-type Native = Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'onBlur' | 'id'>;
-
-export function TextField({ tidy = (text) => text.trim(), code, native, ...shell }: Labelled & { tidy?: (text: string) => string; code?: boolean; native?: Native }) {
-  const { field } = shell;
-  return (
-    <Shell {...shell}>
-      <input
-        className="tui-tf-input"
-        autoComplete="off"
-        spellCheck={false}
-        {...(code ? { dir: 'ltr', autoCapitalize: 'characters', translate: 'no' } : {})}
-        {...native}
-        {...aria(field)}
-        value={field.value}
-        onChange={(event) => field.set(event.target.value)}
-        onBlur={(event) => field.leave(tidy(event.target.value))}
-      />
-    </Shell>
-  );
-}
-
-export function SelectField({ children, native, ...shell }: Labelled & { children: ReactNode; native?: { autoComplete?: string } }) {
-  const { field } = shell;
-  return (
-    <Shell {...shell}>
-      <span className="tui-tf-select">
-        <select autoComplete="off" {...native} className="tui-tf-input" {...aria(field)} value={field.value} onChange={(event) => field.leave(event.target.value)}>
-          {children}
-        </select>
-      </span>
-    </Shell>
-  );
+export function SelectField({ field, ...rest }: Bind & Pick<ComponentProps<typeof SelectBox>, 'options' | 'disabled' | 'placeholder'>) {
+  return <SelectBox {...rest} {...from(field)} value={field.value} onChange={field.leave} />;
 }
 
 const atEnd = (input: HTMLInputElement) => input.selectionStart === null || input.selectionStart >= input.value.length;
@@ -114,29 +52,25 @@ export interface DateFormat {
 }
 
 /** One box that adds its own separators. A finished date is kept as ISO, and shown back in words by `hint`. */
-export function DateField({ format, latestYear, native, ...shell }: Labelled & { format: DateFormat; latestYear: number; native?: Native }) {
-  const { field } = shell;
+export function DateField({ field, format, latestYear, native, ...text }: Bind & { format: DateFormat; latestYear: number; native?: Native }) {
   const { shape, locale, pattern } = format;
   const shown = isIsoDate(field.value) ? dateText(field.value, shape) : field.value;
-  const read = (text: string) => parseDate(text, shape, locale, latestYear) ?? text;
+  const read = (typed: string) => parseDate(typed, shape, locale, latestYear) ?? typed;
   return (
-    <Shell {...shell}>
-      <input
-        className="tui-tf-input"
-        dir="ltr"
-        inputMode="numeric"
-        autoComplete="off"
-        placeholder={pattern}
-        {...native}
-        {...aria(field)}
-        value={shown}
-        onChange={({ target }) => {
-          const text = atEnd(target) ? maskDate(target.value, shown, shape) : target.value;
-          field.set(isDateComplete(text) ? read(text) : text);
-        }}
-        onBlur={() => field.leave(isIsoDate(field.value) ? field.value : read(field.value))}
-      />
-    </Shell>
+    <TextBox
+      {...text}
+      {...from(field)}
+      dir="ltr"
+      inputMode="numeric"
+      placeholder={pattern}
+      {...native}
+      value={shown}
+      onChange={({ target }) => {
+        const typed = atEnd(target) ? maskDate(target.value, shown, shape) : target.value;
+        field.set(isDateComplete(typed) ? read(typed) : typed);
+      }}
+      onBlur={() => field.leave(isIsoDate(field.value) ? field.value : read(field.value))}
+    />
   );
 }
 
@@ -146,7 +80,7 @@ function countryRank(text: string, { code, name }: { code: CountryCode; name: st
   return searchable(name).startsWith(text) ? 1 : searchable(name).includes(text) ? 2 : 3;
 }
 
-interface CountryFieldProps extends Omit<Labelled, 'children'> {
+interface CountryFieldProps extends Bind {
   locale: string;
   /** Agent view: the code sits before the name. */
   codes: boolean;
@@ -157,97 +91,91 @@ interface CountryFieldProps extends Omit<Labelled, 'children'> {
 }
 
 /** Type a name or a two-letter code. */
-export function CountryField({ locale, codes, suggested, labels, placeholder, noMatch, ...shell }: CountryFieldProps) {
-  const { field } = shell;
+export function CountryField({ field, locale, codes, suggested, labels, placeholder, noMatch, ...text }: CountryFieldProps) {
   const all = useMemo(() => countryList(locale), [locale]);
   const option = ({ code, name }: { code: CountryCode; name: string }, group?: string): ComboOption => ({ key: code, label: codes ? `${code} ${name}` : name, group, exact: [name, code] });
   const options = (query: string) => {
-    const text = searchable(query).trim();
-    if (!text) {
-      return [...suggested.map((code) => option({ code, name: countryName(code, locale) }, labels[0])), ...all.map((c) => option(c, suggested.length ? labels[1] : undefined))];
+    const words = searchable(query).trim();
+    if (!words) {
+      // Each country once: a list cannot hold the same key twice.
+      const others = all.filter((c) => !suggested.includes(c.code));
+      return [...suggested.map((code) => option({ code, name: countryName(code, locale) }, labels[0])), ...others.map((c) => option(c, suggested.length ? labels[1] : undefined))];
     }
     return all
-      .map((c) => [countryRank(text, c), c] as const)
+      .map((c) => [countryRank(words, c), c] as const)
       .filter(([r]) => r < 3)
       .sort(([a], [b]) => a - b)
       .map(([, c]) => option(c));
   };
-  return (
-    <Shell {...shell}>
-      <Combobox className="tui-tf-input" {...aria(field)} aria-label={shell.label} value={field.value} options={options} onPick={field.leave} noMatch={noMatch} placeholder={placeholder} commitOnLeave />
-    </Shell>
-  );
+  return <ComboSelect {...text} {...from(field)} value={field.value} options={options} onPick={field.leave} noMatch={noMatch} placeholder={placeholder} commitOnLeave />;
 }
 
 /** The country code starts filled in. A number typed or pasted with "+" changes it. */
-export function PhoneField({ country, countryLabel, locale, placeholder, noMatch, native, ...shell }: Labelled & { country: Bound; countryLabel: string; locale: string; placeholder: string; noMatch: string; native?: Native }) {
-  const { field } = shell;
+export function PhoneField({ field, country, countryLabel, locale, placeholder, noMatch, native, ...text }: Bind & { country: Bound; countryLabel: string; locale: string; placeholder: string; noMatch: string; native?: Native }) {
   const all = useMemo(() => countryList(locale), [locale]);
   /** By name, two-letter code, or calling code with or without "+". */
   const codes = (query: string): ComboOption[] => {
-    const text = searchable(query).trim().replace(/^\+/, '');
-    const digits = /^\d+$/.test(text);
-    const rank = (c: { code: CountryCode; name: string }) => (!text ? 0 : digits ? (callingCode(c.code) === text ? 0 : callingCode(c.code)?.startsWith(text) ? 1 : 3) : countryRank(text, c));
+    const words = searchable(query).trim().replace(/^\+/, '');
+    const digits = /^\d+$/.test(words);
+    const rank = (c: { code: CountryCode; name: string }) => (!words ? 0 : digits ? (callingCode(c.code) === words ? 0 : callingCode(c.code)?.startsWith(words) ? 1 : 3) : countryRank(words, c));
     return all
       .map((c) => [rank(c), c] as const)
       .filter(([r]) => r < 3)
       .sort(([a], [b]) => a - b)
       .map(([, { code, name }]) => ({ key: code, label: `${name} (+${callingCode(code)})`, short: `${code} +${callingCode(code)}`, exact: [name, code] }));
   };
-  const put = (text: string, done: boolean) => {
-    const phone = readPhone(text, country.value);
+  const put = (typed: string, done: boolean) => {
+    const phone = readPhone(typed, country.value);
     if (phone.country !== country.value) country.set(phone.country);
     if (done) field.leave(phone.number);
     else field.set(phone.number);
   };
   return (
-    <Shell {...shell}>
-      <span className="tui-tf-phone" dir="ltr" role="group" aria-label={shell.label}>
-        <span className="tui-tf-select tui-tf-calling">
-          <Combobox
-            className="tui-tf-input"
-            id={`${field.id}-country`}
-            aria-label={countryLabel}
-            value={country.value}
-            options={codes}
-            noMatch={noMatch}
-            placeholder={placeholder}
-            commitOnLeave
-            onPick={(code) => {
-              // An emptied box keeps the country it had.
-              if (!code) return;
-              country.set(code);
-              if (field.value) field.leave(readPhone(field.value, code).number);
+    <Field {...text} {...from(field)}>
+      {(control) => (
+        <span className="tui-tf-phone" dir="ltr" role="group" aria-label={text.label}>
+          <span className="tui-tf-calling">
+            <ComboSelect
+              id={`${field.id}-country`}
+              label={countryLabel}
+              hideLabel
+              value={country.value}
+              options={codes}
+              noMatch={noMatch}
+              placeholder={placeholder}
+              commitOnLeave
+              onPick={(code) => {
+                // An emptied box keeps the country it had.
+                if (!code) return;
+                country.set(code);
+                if (field.value) field.leave(readPhone(field.value, code).number);
+              }}
+            />
+            <Icon name="down" />
+          </span>
+          <input
+            className="tui-input"
+            type="tel"
+            autoComplete="off"
+            {...native}
+            {...control}
+            value={field.value}
+            onChange={({ target }) => {
+              // Only while it grows at the end: a correction in the middle keeps its caret. A first 0 may be the start
+              // of "0033", so that number stays as typed until the person leaves.
+              if (atEnd(target) && target.value.length > field.value.length && !/^\s*0/.test(target.value)) put(target.value, false);
+              else field.set(target.value);
             }}
+            onBlur={() => put(field.value, true)}
           />
         </span>
-        <input
-          className="tui-tf-input"
-          type="tel"
-          autoComplete="off"
-          {...native}
-          {...aria(field)}
-          value={field.value}
-          onChange={({ target }) => {
-            // Only while it grows at the end: a correction in the middle keeps its caret. A first 0 may be the start
-            // of "0033", so that number stays as typed until the person leaves.
-            if (atEnd(target) && target.value.length > field.value.length && !/^\s*0/.test(target.value)) put(target.value, false);
-            else field.set(target.value);
-          }}
-          onBlur={() => put(field.value, true)}
-        />
-      </span>
-    </Shell>
+      )}
+    </Field>
   );
 }
 
-export function CheckField({ field, label, on }: { field: Pick<Bound, 'id' | 'value' | 'leave'>; label: string; on: string }) {
-  return (
-    <label className="tui-tf-check">
-      <input type="checkbox" id={field.id} checked={field.value === on} onChange={(event) => field.leave(event.target.checked ? on : '')} />
-      <span>{label}</span>
-    </label>
-  );
+export function CheckField({ field, label, on }: { field: Pick<Bound, 'value' | 'leave'>; label: string; on: string }) {
+  return <Check label={label} checked={field.value === on} onChange={(checked) => field.leave(checked ? on : '')} />;
 }
 
 export interface Extra {
@@ -281,10 +209,10 @@ export function Extras({ id, items, open, onOpen }: { id: string; items: readonl
         <Fragment key={key}>
           <button
             type="button"
-            className="tui-tf-chip"
+            className="tui-chip tui-tf-chip"
             // The parts a chip is drawn in would otherwise be read with spaces between them.
             aria-label={summary ? `${title}: ${summary}` : undefined}
-            data-tone={bad ? 'error' : undefined}
+            data-invalid={bad || undefined}
             data-filled={summary ? true : undefined}
             aria-expanded={open === key}
             aria-controls={`${id}-${key}`}

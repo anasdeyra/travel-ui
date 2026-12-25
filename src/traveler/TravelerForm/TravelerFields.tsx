@@ -14,7 +14,8 @@ import {
   type Traveler,
 } from '@travel-ui/core';
 
-import { Icon } from '../../shared/Specs';
+import { Button } from '../../shared/Button';
+import { Icon } from '../../shared/Icon';
 import type { TravelerFormMessages } from './defaults';
 import { expiresSoon, nameOnTicket, SERVICES, tidyCode, tidyEmail, tidyName, titleOf, type Draft, type FieldName, type Problem, type Problems, type Trip } from './draft';
 import { CheckField, CountryField, DateField, Extras, PhoneField, SelectField, TextField, type Bound, type DateFormat } from './fields';
@@ -136,16 +137,10 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
   const country = { locale, codes: agent, suggested: kit.suggested, labels: [m.suggested, m.allCountries] as const, placeholder: m.countrySearch, noMatch: m.noCountry, optional };
   // Agent view: the airline code sits before the word, as in a booking system.
   const coded = (code: keyof TravelerFormMessages) => (agent ? `${code} ${m[code] as string}` : (m[code] as string));
-  const codes = (field: 'meal' | 'wheelchair' | 'ownWheelchair', none: string, only?: readonly string[]) => (
-    <>
-      <option value="">{none}</option>
-      {SERVICES[field].filter((code) => !only || only.includes(code)).map((code) => (
-        <option key={code} value={code}>
-          {coded(code)}
-        </option>
-      ))}
-    </>
-  );
+  const codes = (field: 'meal' | 'wheelchair' | 'ownWheelchair', none: string, only?: readonly string[]) => [
+    ['', none] as const,
+    ...SERVICES[field].filter((code) => !only || only.includes(code)).map((code) => [code, coded(code)] as const),
+  ];
 
   /** What a chip says: how many details are wrong, else what was filled in. */
   const chip = (key: ExtraKey, held: string) => {
@@ -197,23 +192,21 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
       ) : draft.nationality ? (
         <p className="tui-tf-issuer">
           <span>{say('issuedBy', { country: countryName(draft.passportCountry || draft.nationality, locale) })}</span>
-          <button type="button" className="tui-tf-link" onClick={() => setIssuerOpen(true)}>
+          <Button variant="link" onClick={() => setIssuerOpen(true)}>
             {m.changeIssuer}
-          </button>
+          </Button>
         </p>
       ) : null}
     </>
   );
 
   const title = (
-    <SelectField field={{ ...bind('title'), value: titleOf(draft, type) }} label={m.title} optional={optional}>
-      <option value="none">{m.noTitle}</option>
-      {(['mr', 'ms', 'mrs', 'miss', 'master', 'dr'] as const).map((key) => (
-        <option key={key} value={key}>
-          {m[key]}
-        </option>
-      ))}
-    </SelectField>
+    <SelectField
+      field={{ ...bind('title'), value: titleOf(draft, type) }}
+      label={m.title}
+      optional={optional}
+      options={[['none', m.noTitle], ...(['mr', 'ms', 'mrs', 'miss', 'master', 'dr'] as const).map((key) => [key, m[key]] as const)]}
+    />
   );
   const ticket = nameOnTicket(draft, type);
   const usable = seat?.options.filter((option) => !option.disabled) ?? [];
@@ -245,11 +238,7 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
               {m.nameHint}
             </p>
           ) : null}
-          <SelectField field={bind('sex', true)} label={m.sex} optional={optional} hint={hint(m.sexHint)}>
-            <option value="">{m.choose}</option>
-            <option value="F">{m.female}</option>
-            <option value="M">{m.male}</option>
-          </SelectField>
+          <SelectField field={bind('sex', true)} label={m.sex} hint={hint(m.sexHint)} placeholder={m.choose} options={[['F', m.female], ['M', m.male]]} />
           <DateField field={bind('bornOn', true)} label={m.birthDate} optional={optional} format={format} latestYear={departureYear} hint={bornHint} {...(autofill && { native: { autoComplete: 'bday' } })} />
         </div>
       </fieldset>
@@ -258,12 +247,12 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
         <summary>
           <span className="tui-tf-docs-title">
             {m.document}
-            {passportRequired ? <span className="tui-tf-required" /> : <span className="tui-tf-muted"> {optional}</span>}
+            {passportRequired ? <span className="tui-required" /> : <span className="tui-tf-muted"> {optional}</span>}
           </span>
           <span className="tui-tf-muted" data-tone={docsBad ? 'error' : undefined}>
             {docsState}
           </span>
-          <span className="tui-tf-chevron" />
+          <Icon name="down" />
         </summary>
         <div className="tui-tf-docs-body">
           <div className="tui-tf-grid">{passport}</div>
@@ -273,14 +262,7 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
               {m.otherDocument}
             </summary>
             <div className="tui-tf-grid">
-              <SelectField field={bind('otherType')} label={m.documentType} optional={optional}>
-                <option value="">{m.choose}</option>
-                {(['nationalId', 'residencePermit', 'visa', 'passport'] as const).map((key) => (
-                  <option key={key} value={key}>
-                    {m[key]}
-                  </option>
-                ))}
-              </SelectField>
+              <SelectField field={bind('otherType')} label={m.documentType} optional={optional} options={[['', m.choose], ...(['nationalId', 'residencePermit', 'visa', 'passport'] as const).map((key) => [key, m[key]] as const)]} />
               <TextField field={bind('otherNumber')} label={m.documentNumber} optional={optional} tidy={tidyCode} code />
               <DateField field={bind('otherExpiresOn')} label={m.expiryDate} optional={optional} format={format} latestYear={departureYear + 30} />
               <CountryField {...country} field={bind('otherCountry')} label={m.issuingCountry} />
@@ -314,13 +296,13 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
                   summary: error('seat') ? formatPlural(m.toCheck, 1, locale) : seat.value ? (seat.options.find((option) => option.value === seat.value)?.label ?? '') : '',
                   children: (
                     <>
-                      <SelectField field={{ id: `${id}-seat`, value: seat.value, error: error('seat'), required: seat.required, set: seat.choose, leave: seat.choose }} label={seat.label} optional="" hint={seat.pending ?? hint(m.lapHint)}>
-                        {seat.options.map((option) => (
-                          <option key={option.value} value={option.value} disabled={option.disabled}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </SelectField>
+                      <SelectField
+                        field={{ id: `${id}-seat`, value: seat.value, error: error('seat'), required: seat.required, set: seat.choose, leave: seat.choose }}
+                        label={seat.label}
+                        hint={seat.pending ?? hint(m.lapHint)}
+                        options={seat.options.map((option) => [option.value, option.label] as const)}
+                        disabled={seat.options.filter((option) => option.disabled).map((option) => option.value)}
+                      />
                       <p role="status">{seat.note}</p>
                     </>
                   ),
@@ -347,14 +329,12 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
                   icon: 'plane' as const,
                   children: (
               <div className="tui-tf-grid">
-                <SelectField field={bind('loyaltyProgram')} label={m.loyaltyProgram} optional={optional}>
-                  <option value="">{m.choose}</option>
-                  {listed.map(({ iataCode, name: airline }) => (
-                    <option key={iataCode} value={iataCode}>
-                      {agent || !airline ? [iataCode, airline].filter(Boolean).join(' ') : airline}
-                    </option>
-                  ))}
-                </SelectField>
+                <SelectField
+                  field={bind('loyaltyProgram')}
+                  label={m.loyaltyProgram}
+                  optional={optional}
+                  options={[['', m.choose], ...listed.map(({ iataCode, name: airline }) => [iataCode, agent || !airline ? [iataCode, airline].filter(Boolean).join(' ') : airline] as const)]}
+                />
                 <TextField field={bind('loyaltyNumber')} label={m.loyaltyNumber} optional={optional} tidy={tidyCode} code />
               </div>
                   ),
@@ -368,21 +348,13 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
                 <>
             <p className="tui-tf-muted">{m.requestsHint}</p>
             <div className="tui-tf-grid">
-              <SelectField field={bind('meal')} label={m.meal} optional={optional}>
-                {codes('meal', m.standardMeal, infant ? ['BBML'] : SERVICES.meal.filter((code) => code !== 'BBML' && (type === 'child' || code !== 'CHML')))}
-              </SelectField>
+              <SelectField field={bind('meal')} label={m.meal} optional={optional} options={codes('meal', m.standardMeal, infant ? ['BBML'] : SERVICES.meal.filter((code) => code !== 'BBML' && (type === 'child' || code !== 'CHML')))} />
               {infant ? (
                 <CheckField field={bind('bassinet')} on="BSCT" label={coded('BSCT')} />
               ) : (
                 <>
-                  <SelectField field={bind('wheelchair')} label={m.wheelchair} optional={optional}>
-                    {codes('wheelchair', m.noWheelchair)}
-                  </SelectField>
-                  {draft.wheelchair ? (
-                    <SelectField field={bind('ownWheelchair')} label={m.ownWheelchair} optional={optional}>
-                      {codes('ownWheelchair', m.noOwnWheelchair)}
-                    </SelectField>
-                  ) : null}
+                  <SelectField field={bind('wheelchair')} label={m.wheelchair} optional={optional} options={codes('wheelchair', m.noWheelchair)} />
+                  {draft.wheelchair ? <SelectField field={bind('ownWheelchair')} label={m.ownWheelchair} optional={optional} options={codes('ownWheelchair', m.noOwnWheelchair)} /> : null}
                   <div className="tui-tf-checks" data-wide>
                     <CheckField field={bind('blind')} on="BLND" label={coded('BLND')} />
                     <CheckField field={bind('deaf')} on="DEAF" label={coded('DEAF')} />
@@ -417,7 +389,9 @@ export function TravelerFields({ kit, id, traveler, entry, problems, autofill, s
             <div className="tui-tf-grid">
               <CountryField {...country} field={bind('residenceCountry')} label={m.residence} />
               <TextField field={bind('birthPlace')} label={m.birthPlace} optional={optional} />
-              <TextField field={bind('destinationAddress')} label={m.address} optional={optional} hint={m.addressHint} wide />
+              <div data-wide>
+                <TextField field={bind('destinationAddress')} label={m.address} optional={optional} hint={m.addressHint} />
+              </div>
               <TextField field={bind('knownTravelerNumber')} label={m.knownTraveler} optional={optional} hint={m.knownTravelerHint} tidy={tidyCode} code />
               <TextField field={bind('redressNumber')} label={m.redress} optional={optional} hint={m.redressHint} tidy={tidyCode} code />
             </div>

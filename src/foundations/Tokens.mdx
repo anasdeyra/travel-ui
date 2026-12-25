@@ -1,0 +1,38 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import * as Stories from './Tokens.stories';
+
+<Meta of={Stories} />
+
+# Tokens
+
+Every design value is a `--tui-*` property in `src/styles/tokens.css`. Override any of them in your app: your rules win over the library's. The names and values below are read from that file.
+
+## Colors
+
+Each value is light / dark. Set `color-scheme` on any ancestor to switch.
+
+<Canvas of={Stories.Colors} sourceState="none" />
+<Canvas of={Stories.ColorsDark} sourceState="none" />
+
+## Type
+
+Components inherit your app's font. The lab draws them in Inter.
+
+<Canvas of={Stories.Type} sourceState="none" />
+
+## Spacing
+
+<Canvas of={Stories.Spacing} sourceState="none" />
+
+## Shape
+
+Corners, shadows and the focus ring.
+
+<Canvas of={Stories.Shape} sourceState="none" />
+
+## Motion
+
+Press Play. A spatial spring moves things and overshoots a little. An effects one fades and never does. Reduced motion, from the system or the toolbar, removes the first kind.
+
+<Canvas of={Stories.Motion} sourceState="none" />

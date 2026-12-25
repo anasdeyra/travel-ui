@@ -274,63 +274,8 @@
     gap: var(--tui-space-2);
     margin-block-start: var(--tui-space-2);
   }
-  .tui-fo-select {
+  .tui-fo-actions > .tui-primary {
     flex: 1;
-    min-block-size: 2.5rem;
-    padding-inline: var(--tui-space-4);
-    border: 0;
-    border-radius: var(--tui-radius-control);
-    background: var(--tui-color-accent);
-    color: var(--tui-color-accent-contrast);
-    font: inherit;
-    font-weight: var(--tui-font-weight-semibold);
-    cursor: pointer;
-    transition: transform var(--tui-motion-spatial-fast);
-  }
-  .tui-fo-select:active:not(:disabled) {
-    transform: scale(var(--tui-scale-pressed));
-  }
-  .tui-fo-select:disabled {
-    background: var(--tui-color-state-pressed);
-    color: var(--tui-color-muted);
-    cursor: default;
-  }
-  .tui-fo-more {
-    display: grid;
-    place-items: center;
-    flex: none;
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    padding: 0;
-    border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-control);
-    background: transparent;
-    cursor: pointer;
-    transition:
-      background var(--tui-motion-effects-fast),
-      transform var(--tui-motion-spatial-fast);
-  }
-  .tui-fo-more:hover {
-    background: var(--tui-color-state-hover);
-  }
-  .tui-fo-more:active {
-    transform: scale(var(--tui-scale-pressed));
-  }
-  .tui-fo-select:focus-visible,
-  .tui-fo-more:focus-visible {
-    outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
-    outline-offset: var(--tui-focus-ring-offset);
-  }
-  .tui-fo-chevron {
-    flex: none;
-    inline-size: 1rem;
-    block-size: 1rem;
-    background: var(--tui-color-muted);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5'/%3E%3C/svg%3E") center / contain no-repeat;
-    transition: transform var(--tui-motion-spatial-fast);
-  }
-  .tui-fo-more[aria-expanded='true'] .tui-fo-chevron {
-    transform: rotate(180deg);
   }
   /* One set of columns for every Leg's timeline, so their rails line up. */
   .tui-fo-fold {

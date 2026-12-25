@@ -1,0 +1,65 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import * as Stories from './Controls.stories';
+
+<Meta of={Stories} />
+
+# Controls
+
+The small parts every component is built from. They live in `src/shared/` and are not exported: an app gets them inside a component.
+
+A component's root has the class `tui-controls`, sets `data-audience`, and holds its content in `PopoverHost`. Controls are then 44 px high for a traveler and 36 px for an agent. Switch Audience in the toolbar to compare.
+
+## Buttons
+
+`Button` with a `variant`, the loudest first. A component has one `primary`, and it comes last. `subtle` leads on inside it, such as from one Traveler to the next.
+
+<Canvas of={Stories.Buttons} sourceState="none" />
+
+## Chips
+
+The class `tui-chip`. A chip opens a topic, or picks one of a few. A dark border says it holds something, a filled ground says it is open.
+
+<Canvas of={Stories.Chips} sourceState="none" />
+
+## Fields
+
+`TextBox`: a label, the box, then its error, warning or hint. An error also gets an icon, so colour is never the only sign.
+
+<Canvas of={Stories.Fields} sourceState="none" />
+
+## Menus
+
+`SelectBox` for six choices or more. `ComboSelect` when typing finds one faster. A long name is cut in the middle, never its code.
+
+<Canvas of={Stories.Menus} sourceState="none" />
+
+## Segmented
+
+`Segmented`: two to five choices, all in view, such as the trip type. The row turns into a column as soon as one label would wrap.
+
+<Canvas of={Stories.Segments} sourceState="none" />
+
+## Counts and checks
+
+`Stepper` for a small count. `Check` for yes or no.
+
+<Canvas of={Stories.CountsAndChecks} sourceState="none" />
+
+## Dates and times
+
+`DateBox` and `TimeBox`: typed part by part, or picked in the calendar.
+
+<Canvas of={Stories.Dates} sourceState="none" />
+
+## Tips
+
+`SpecGroup`: an icon that says the rest on hover, focus or tap.
+
+<Canvas of={Stories.Tips} sourceState="none" />
+
+## Icons
+
+`Icon`, on a 16 by 16 grid.
+
+<Canvas of={Stories.Icons} sourceState="none" />

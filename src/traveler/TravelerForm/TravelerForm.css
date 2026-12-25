@@ -1,23 +1,13 @@
+/* Layout only: the controls themselves are in ../../shared/controls.css. */
 @layer travel-ui {
   .tui-traveler-form {
     container-type: inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--tui-space-4);
-    font-family: var(--tui-font-family);
-    font-size: var(--tui-font-size-sm);
-    line-height: var(--tui-line-height-normal);
-    font-variant-numeric: var(--tui-font-numeric);
-    color: var(--tui-color-text);
-    overflow-wrap: anywhere;
     interpolate-size: allow-keywords;
-    --tui-tf-control: 2.75rem;
-    --tui-combo-row: var(--tui-tf-control);
-    --tui-tf-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5'/%3E%3C/svg%3E") center / 1rem no-repeat;
   }
   .tui-traveler-form[data-audience='agent'] {
-    --tui-tf-control: 2.25rem;
-    --tui-combo-row: var(--tui-tf-control);
     gap: var(--tui-space-3);
   }
   /* Zero specificity, so the reset never outranks a class. */
@@ -83,11 +73,6 @@
     fill: none;
     stroke-width: 2.5;
   }
-  .tui-tf-ring > .tui-icon {
-    inline-size: 1.125rem;
-    block-size: 1.125rem;
-    fill: none;
-  }
   .tui-tf-ring [data-dash='todo'] {
     stroke: var(--tui-color-border);
   }
@@ -102,14 +87,6 @@
     border: 2px solid;
     border-radius: 50%;
     color: var(--tui-color-negative);
-  }
-  .tui-tf-hidden {
-    position: absolute;
-    overflow: hidden;
-    clip-path: inset(50%);
-    inline-size: 1px;
-    block-size: 1px;
-    white-space: nowrap;
   }
   .tui-tf-who {
     flex: 1;
@@ -148,17 +125,6 @@
     gap: var(--tui-space-1);
     font-weight: var(--tui-font-weight-medium);
   }
-  .tui-tf-chevron {
-    flex: none;
-    inline-size: 1rem;
-    block-size: 1rem;
-    background: var(--tui-color-muted);
-    mask: var(--tui-tf-chevron);
-    transition: transform var(--tui-motion-spatial-fast);
-  }
-  details[open] > summary > .tui-tf-chevron {
-    transform: rotate(180deg);
-  }
   .tui-tf-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -182,11 +148,9 @@
     align-items: start;
   }
   /* Label, control and message are shared rows, so a wrapped label never pushes one box below its neighbours. */
-  .tui-tf-field {
-    display: grid;
+  .tui-tf-grid > .tui-field {
     grid-row: span 3;
     grid-template-rows: subgrid;
-    grid-template-columns: minmax(0, 1fr);
     row-gap: var(--tui-space-1);
   }
   .tui-tf-grid > .tui-tf-issuer {
@@ -198,114 +162,37 @@
     margin-block-start: calc(-1 * var(--tui-space-4));
   }
   /* A lone box with a long label (bassinet) takes the whole row. */
-  .tui-tf-grid > .tui-tf-check {
+  .tui-tf-grid > .tui-check {
     grid-column: 1 / -1;
-  }
-  /* The same label as .tui-label. */
-  .tui-tf-field > :is(label, legend) {
-    color: var(--tui-color-muted);
-    font-size: var(--tui-font-size-xs);
-    font-weight: var(--tui-font-weight-medium);
-  }
-  /* The slash gives the star no spoken text: aria-required already says it. */
-  .tui-tf-required::after {
-    content: ' *' / '';
-    color: var(--tui-color-negative);
-  }
-  .tui-tf-input {
-    box-sizing: border-box;
-    inline-size: 100%;
-    min-inline-size: 0;
-    min-block-size: var(--tui-tf-control);
-    border: 1px solid var(--tui-field-border);
-    border-radius: var(--tui-radius-control);
-    background: var(--tui-color-surface-raised);
-    color: inherit;
-  }
-  .tui-tf-input:hover {
-    border-color: var(--tui-color-text);
-  }
-  .tui-tf-input {
-    margin: 0;
-    padding: var(--tui-space-1) var(--tui-space-3);
-    /* 1rem: below it, iOS zooms the page into the field. */
-    font: inherit;
-    font-size: var(--tui-font-size-md);
-    /* A code or a date is typed left to right, but in an Arabic form it still starts at the right edge. */
-    text-align: -webkit-match-parent;
-    text-align: match-parent;
-    appearance: none;
-  }
-  .tui-traveler-form[data-audience='agent'] .tui-tf-input {
-    font-size: var(--tui-font-size-sm);
-  }
-  .tui-tf-input::placeholder {
-    color: var(--tui-color-muted);
-    opacity: 1;
-  }
-  .tui-tf-input[aria-invalid] {
-    border-color: var(--tui-color-negative);
-    box-shadow: inset 0 0 0 1px var(--tui-color-negative);
-  }
-  /* As in controls.css: a focused field in error shows one accent border, no ring. */
-  .tui-traveler-form .tui-tf-input.tui-tf-input[aria-invalid]:focus-visible {
-    border-color: var(--tui-focus-ring-color);
-    box-shadow: inset 0 0 0 1px var(--tui-focus-ring-color);
-    outline-color: transparent;
-  }
-  .tui-tf-select {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .tui-tf-select > select.tui-tf-input {
-    padding-inline-end: var(--tui-space-6);
-    text-overflow: ellipsis;
-  }
-  .tui-tf-select::after {
-    content: '';
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: var(--tui-space-3);
-    inline-size: 1rem;
-    background: var(--tui-color-muted);
-    mask: var(--tui-tf-chevron);
-    pointer-events: none;
   }
   .tui-tf-phone {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     text-align: start;
   }
-  .tui-tf-phone > .tui-tf-input {
+  .tui-tf-phone > .tui-input {
     border-start-start-radius: 0;
     border-end-start-radius: 0;
     margin-inline-start: -1px;
   }
   /* The box shows the short code; its list has the full names. */
   .tui-tf-calling {
+    position: relative;
     inline-size: 8rem;
   }
-  .tui-tf-calling .tui-tf-input {
+  .tui-tf-calling :is(.tui-input, .tui-wrap-text) {
     padding-inline-end: var(--tui-space-6);
+  }
+  .tui-tf-calling .tui-input {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  .tui-tf-calling .tui-listbox {
-    inset-inline-end: auto;
-    inline-size: 16rem;
-  }
-  .tui-tf-about {
-    color: var(--tui-color-muted);
-    font-size: var(--tui-font-size-xs);
-  }
-  .tui-tf-about > p:has(.tui-icon) {
-    display: flex;
-    gap: var(--tui-space-1);
-    font-size: var(--tui-font-size-sm);
-  }
-  .tui-tf-about .tui-icon {
-    margin-block-start: 0.1875rem;
+  .tui-tf-calling > .tui-icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--tui-space-3);
+    margin-block: auto;
+    pointer-events: none;
   }
   .tui-tf-issuer {
     display: flex;
@@ -313,39 +200,10 @@
     align-items: center;
     column-gap: var(--tui-space-3);
   }
-  .tui-tf-link {
+  /* Inside a sentence, a link is as tall as its line. */
+  .tui-traveler-form .tui-link {
     min-block-size: var(--tui-target-min);
-    padding: 0;
-    border: 0;
-    border-radius: var(--tui-radius-control);
-    background: none;
-    color: var(--tui-color-accent);
-    font: inherit;
-    font-weight: var(--tui-font-weight-medium);
     text-align: start;
-    cursor: pointer;
-  }
-  .tui-tf-link:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-  .tui-tf-link:active {
-    color: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
-  }
-  .tui-tf-check {
-    display: flex;
-    align-items: center;
-    gap: var(--tui-space-2);
-    min-block-size: var(--tui-tf-control);
-    cursor: pointer;
-  }
-  .tui-tf-check > input {
-    flex: none;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    margin: 0;
-    accent-color: var(--tui-color-accent);
-    cursor: inherit;
   }
   .tui-tf-checks {
     display: flex;
@@ -375,11 +233,6 @@
     gap: var(--tui-space-2);
     font-weight: var(--tui-font-weight-medium);
   }
-  .tui-tf-seat > .tui-icon {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    fill: none;
-  }
 
   /* Travel documents: its own section, closed until the four fields above are filled. */
   .tui-tf-docs {
@@ -391,7 +244,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--tui-space-2);
-    min-block-size: var(--tui-tf-control);
+    min-block-size: var(--tui-control);
     padding: var(--tui-space-1) var(--tui-space-3);
     border-radius: calc(var(--tui-radius-md) - 1px);
     list-style: none;
@@ -418,11 +271,6 @@
     list-style: none;
     cursor: pointer;
   }
-  .tui-tf-other > summary > .tui-icon {
-    inline-size: 1rem;
-    block-size: 1rem;
-    fill: none;
-  }
   .tui-tf-other[open] > summary {
     margin-block-end: var(--tui-space-3);
   }
@@ -442,28 +290,12 @@
   .tui-tf-row[data-finding] .tui-tf-who {
     opacity: 0;
   }
-  .tui-tf-find-button,
-  .tui-tf-find-space {
-    display: inline-flex;
+  /* As tall as the ring beside it. */
+  :is(.tui-tf-find-button, .tui-tf-find-space) {
+    --tui-control: 2.25rem;
     flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: var(--tui-space-2);
-    box-sizing: border-box;
-    min-inline-size: 2.25rem;
-    block-size: 2.25rem;
-    padding-inline: var(--tui-space-3);
-    border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-control);
-  }
-  .tui-tf-find-button {
-    background: var(--tui-color-surface-raised);
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-  .tui-tf-find-button:hover {
-    background: var(--tui-color-state-hover);
+    padding: 0 var(--tui-space-3);
+    font-weight: var(--tui-font-weight-regular);
   }
   /* Its words come from CSS, so they are never read or found twice. */
   .tui-tf-find-space {
@@ -471,11 +303,6 @@
   }
   .tui-tf-find-space::after {
     content: attr(data-label);
-  }
-  :is(.tui-tf-find-button, .tui-tf-find-space) > .tui-icon {
-    inline-size: 1rem;
-    block-size: 1rem;
-    fill: none;
   }
 
   /* What few people need: a chip each, one panel at a time */
@@ -485,44 +312,21 @@
     gap: var(--tui-space-2);
   }
   .tui-tf-chip {
-    box-sizing: border-box;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--tui-space-2);
+    justify-content: flex-start;
     max-inline-size: 100%;
-    min-block-size: var(--tui-tf-control);
-    padding: var(--tui-space-1) var(--tui-space-3);
-    border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-control);
-    background: transparent;
-    color: inherit;
-    font: inherit;
+    padding-inline: var(--tui-space-3);
     text-align: start;
-    cursor: pointer;
-    transition:
-      background var(--tui-motion-effects-fast),
-      transform var(--tui-motion-spatial-fast);
   }
-  .tui-tf-chip .tui-icon {
-    flex: none;
-    inline-size: 1rem;
-    block-size: 1rem;
-    fill: none;
-    /* Text rasterises about 1px below the box centre: without this the icons sit high. */
-    translate: 0 0.0625rem;
+  .tui-tf-chip:not([data-filled]) {
+    font-weight: var(--tui-font-weight-regular);
   }
   .tui-tf-chip-topic {
     display: flex;
     margin-inline-start: var(--tui-space-1);
     color: var(--tui-color-muted);
   }
-  /* Holds values: a dark border, a check and the value, as the search bar's buttons. Errors alone take a colour. */
-  .tui-tf-chip[data-filled] {
-    border-color: var(--tui-color-text);
-    font-weight: var(--tui-font-weight-medium);
-  }
   /* Closed, a chip is one line and clips what it holds. Open, or with something wrong, it shows everything. */
-  .tui-tf-chip[aria-expanded='false']:not([data-tone='error']) {
+  .tui-tf-chip[aria-expanded='false']:not([data-invalid]) {
     min-inline-size: 0;
     & .tui-tf-chip-text {
       display: flex;
@@ -551,28 +355,15 @@
       text-overflow: ellipsis;
     }
   }
-  .tui-tf-chip[data-tone='error'] {
-    border-color: var(--tui-color-negative);
-  }
-  .tui-tf-chip[data-tone='error'] > .tui-icon {
+  .tui-tf-chip[data-invalid] > .tui-icon {
     color: var(--tui-color-negative);
   }
   .tui-tf-chip-value {
     color: var(--tui-color-muted);
     font-weight: var(--tui-font-weight-regular);
   }
-  .tui-tf-chip[data-tone='error'] .tui-tf-chip-value {
+  .tui-tf-chip[data-invalid] .tui-tf-chip-value {
     color: inherit;
-  }
-  .tui-tf-chip[aria-expanded='true'] {
-    border-color: var(--tui-color-text);
-    background: var(--tui-color-state-pressed);
-  }
-  /* Open with something wrong: the ring still says open, and the error keeps its colour. */
-  .tui-tf-chip[data-tone='error'][aria-expanded='true'] {
-    border-color: var(--tui-color-negative);
-    box-shadow: inset 0 0 0 1px var(--tui-color-negative);
-    background: transparent;
   }
   /* Wide: the open panel sits under all the chips, so they do not move. A phone changes this below. */
   .tui-tf-panel {
@@ -596,7 +387,7 @@
     justify-content: flex-end;
     gap: var(--tui-space-2) var(--tui-space-4);
   }
-  .tui-tf-foot > .tui-tf-check,
+  .tui-tf-foot > .tui-check,
   .tui-tf-end > p {
     margin-inline-end: auto;
   }
@@ -613,41 +404,14 @@
     background: var(--tui-color-surface-raised);
     border: 1px solid var(--tui-color-border);
     border-radius: var(--tui-radius-lg);
-    box-shadow:
-      0 -2px 8px rgb(0 0 0 / 0.06),
-      0 10px 28px rgb(0 0 0 / 0.18);
+    box-shadow: var(--tui-elevation-2);
   }
   /* A focused field never scrolls to a stop under that bar (WCAG 2.4.11). */
-  .tui-traveler-form :is(input, select, button, summary, a) {
+  .tui-traveler-form :is(input, button, summary, a) {
     scroll-margin-block-end: 6rem;
   }
-  .tui-tf-end > .tui-tf-submit {
+  .tui-tf-end > .tui-primary {
     scroll-margin-block-end: 0;
-  }
-  .tui-tf-next,
-  .tui-tf-submit {
-    min-block-size: var(--tui-tf-control);
-    padding: var(--tui-space-1) var(--tui-space-5);
-    border: 1px solid var(--tui-color-accent);
-    border-radius: var(--tui-radius-control);
-    background: transparent;
-    color: var(--tui-color-accent);
-    font: inherit;
-    font-weight: var(--tui-font-weight-semibold);
-    cursor: pointer;
-    transition:
-      background var(--tui-motion-effects-fast),
-      transform var(--tui-motion-spatial-fast);
-  }
-  .tui-tf-submit {
-    background: var(--tui-color-accent);
-    color: var(--tui-color-accent-contrast);
-  }
-  :is(.tui-tf-next, .tui-tf-chip, .tui-tf-picks button):hover {
-    background: var(--tui-color-state-hover);
-  }
-  :is(.tui-tf-next, .tui-tf-submit, .tui-tf-chip, .tui-tf-picks button):active {
-    transform: scale(var(--tui-scale-pressed));
   }
 
   .tui-tf-contact {
@@ -666,24 +430,14 @@
     gap: var(--tui-space-2);
     margin-block-start: var(--tui-space-2);
   }
-  .tui-tf-picks button {
-    overflow: hidden;
+  .tui-tf-picks > .tui-chip {
     max-inline-size: 100%;
-    min-inline-size: 0;
+    font-weight: var(--tui-font-weight-regular);
+  }
+  .tui-tf-picks > .tui-chip > span {
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    min-block-size: 2.25rem;
-    padding-inline: var(--tui-space-3);
-    border: 1px solid var(--tui-color-border);
-    border-radius: var(--tui-radius-control);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-  .tui-tf-picks button[aria-pressed='true'] {
-    border-color: var(--tui-color-accent);
-    box-shadow: inset 0 0 0 1px var(--tui-color-accent);
   }
 
   .tui-tf-summary {
@@ -713,7 +467,7 @@
     text-underline-offset: 0.2em;
   }
 
-  .tui-traveler-form :is(input, select, button, summary, a, [tabindex]):focus-visible {
+  .tui-traveler-form :is(summary, a, .tui-tf-summary):focus-visible {
     outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
     outline-offset: var(--tui-focus-ring-offset);
     z-index: 1;
@@ -769,7 +523,7 @@
       border-block-start: 0;
       border-radius: 0 0 var(--tui-radius-control) var(--tui-radius-control);
     }
-    .tui-tf-chip[data-tone='error'] + .tui-tf-panel {
+    .tui-tf-chip[data-invalid] + .tui-tf-panel {
       border-color: var(--tui-color-negative);
     }
     .tui-tf-end {
@@ -779,7 +533,7 @@
     .tui-tf-end > p {
       min-inline-size: 0;
     }
-    .tui-tf-submit {
+    .tui-tf-end > .tui-primary {
       flex: none;
     }
     /* The icon alone: the name needs the room. The label is still read out. */
@@ -806,7 +560,7 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       column-gap: var(--tui-space-3);
     }
-    [data-audience='agent'] .tui-tf-field:has([type='email'], [type='tel']) {
+    [data-audience='agent'] .tui-tf-grid > .tui-field:has([type='email'], [type='tel']) {
       grid-column: span 2;
     }
   }

@@ -1,7 +1,38 @@
-@import './field-border.css';
-
 @layer travel-ui {
-  /* Shared controls (controls.tsx, dates.tsx). A root has .tui-controls and sets --tui-control, the control height. */
+  /* Shared controls (controls.tsx, dates.tsx), seen in Foundations/Controls. Their root has .tui-controls. */
+  .tui-controls {
+    /* The one height of every control: 44px for a traveler, 36px for an agent. */
+    --tui-control: 2.75rem;
+    /* The lightest grey (darkest, in the dark scheme) that keeps a field border at 3:1. */
+    --tui-field-border: color-mix(in srgb, var(--tui-color-muted) 70%, var(--tui-color-surface-raised));
+    /* The picked segment: always lighter than its track, so it looks raised in both schemes. */
+    --tui-segment: var(--tui-color-surface-raised);
+    font-family: var(--tui-font-family);
+    font-size: var(--tui-font-size-sm);
+    line-height: var(--tui-line-height-normal);
+    font-variant-numeric: var(--tui-font-numeric);
+    color: var(--tui-color-text);
+    overflow-wrap: anywhere;
+  }
+  @supports (color: light-dark(#000, #fff)) {
+    .tui-controls {
+      --tui-field-border: light-dark(
+        color-mix(in srgb, var(--tui-color-muted) 70%, var(--tui-color-surface-raised)),
+        color-mix(in srgb, var(--tui-color-muted) 60%, var(--tui-color-surface-raised))
+      );
+      --tui-segment: light-dark(var(--tui-color-surface-raised), color-mix(in srgb, var(--tui-color-text) 28%, var(--tui-color-surface-raised)));
+    }
+  }
+  .tui-controls[data-audience='agent'],
+  [data-audience='agent'] .tui-controls {
+    --tui-control: 2.25rem;
+  }
+  /* Takes no room: popovers position themselves. */
+  .tui-portal {
+    display: contents;
+  }
+
+  /* Label, control, then its error or hint. */
   .tui-field {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -14,18 +45,37 @@
     font-size: var(--tui-font-size-xs);
     font-weight: var(--tui-font-weight-medium);
   }
+  /* The slash gives the star no spoken text: aria-required already says it. */
+  .tui-required::after {
+    content: ' *' / '';
+    color: var(--tui-color-negative);
+  }
+  /* A select is a button, which cannot carry aria-required: its star is spoken. */
+  :has(> .tui-select) .tui-required::after {
+    content: ' *';
+  }
   .tui-hint {
     color: var(--tui-color-muted);
     font-size: var(--tui-font-size-xs);
+    font-weight: var(--tui-font-weight-regular);
+  }
+  .tui-hint[data-tone='warning'] {
+    color: var(--tui-color-warning);
   }
   .tui-error {
+    display: flex;
+    gap: var(--tui-space-1);
     color: var(--tui-color-negative);
-    font-size: var(--tui-font-size-xs);
+    /* Several problems: one per line. */
+    white-space: pre-line;
   }
-  .tui-error:not(:first-child) {
-    display: block;
+  .tui-error[data-tone='warning'] {
+    color: var(--tui-color-warning);
   }
-  /* Scoped: Specs.css has its own .tui-icon, and the built package is one file. */
+  .tui-error > .tui-icon {
+    margin-block-start: 0.125rem;
+  }
+  /* The root adds no specificity, so a component can still set its own size. */
   :where(.tui-controls) .tui-icon {
     flex: none;
     inline-size: 1.125rem;
@@ -58,6 +108,9 @@
     font-size: var(--tui-font-size-md);
     text-align: match-parent;
     transition: border-color var(--tui-motion-effects-fast), background-color var(--tui-motion-effects-fast);
+  }
+  [data-audience='agent'] :is(.tui-input, .tui-wrap-text, .tui-primary) {
+    font-size: var(--tui-font-size-sm);
   }
   .tui-input:is(:hover, [data-hovered]) {
     border-color: var(--tui-color-text);
@@ -191,6 +244,10 @@
   .tui-item[data-pressed] {
     background: var(--tui-color-state-pressed);
   }
+  .tui-item[data-disabled] {
+    color: var(--tui-color-muted);
+    cursor: default;
+  }
   .tui-item:is([data-selected], [data-chosen]) {
     font-weight: var(--tui-font-weight-semibold);
   }
@@ -222,7 +279,9 @@
     transition: background-color var(--tui-motion-effects-fast), scale var(--tui-motion-spatial-fast);
   }
   .tui-chip,
-  .tui-button {
+  .tui-button,
+  .tui-subtle,
+  .tui-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -244,6 +303,44 @@
     border-color: var(--tui-color-text);
     font-weight: var(--tui-font-weight-semibold);
   }
+  /* The way on inside a component: three strengths of one accent, for the text, the border and the ground. */
+  .tui-subtle {
+    border-color: color-mix(in srgb, var(--tui-color-accent) 35%, var(--tui-color-surface-raised));
+    background: color-mix(in srgb, var(--tui-color-accent) 12%, var(--tui-color-surface-raised));
+    /* A step towards the text colour, so it stays readable on the tint in both schemes. */
+    color: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-subtle:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--tui-color-accent) 18%, var(--tui-color-surface-raised));
+  }
+  .tui-subtle:active:not(:disabled) {
+    background: color-mix(in srgb, var(--tui-color-accent) 24%, var(--tui-color-surface-raised));
+    scale: var(--tui-scale-pressed);
+  }
+  /* The one main action of a component: the only accent fill. */
+  .tui-primary {
+    border-color: transparent;
+    background: var(--tui-color-accent);
+    box-shadow: var(--tui-elevation-1);
+    color: var(--tui-color-accent-contrast);
+    font-size: var(--tui-font-size-md);
+    font-weight: var(--tui-font-weight-semibold);
+  }
+  .tui-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--tui-color-accent) 88%, var(--tui-color-text));
+  }
+  .tui-primary:active:not(:disabled) {
+    background: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
+    scale: var(--tui-scale-pressed);
+  }
+  :is(.tui-primary, .tui-subtle, .tui-button):disabled {
+    border-color: transparent;
+    background: var(--tui-color-state-pressed);
+    box-shadow: none;
+    color: var(--tui-color-muted);
+    cursor: default;
+  }
   :is(.tui-round, .tui-chip, .tui-button):is(:hover, [data-hovered]):not(:disabled) {
     background: var(--tui-color-state-hover);
     border-color: var(--tui-color-text);
@@ -257,8 +354,12 @@
     color: var(--tui-color-border);
     cursor: default;
   }
-  /* Holds values: a dark border and a count. Open: a filled ground and the chevron turned. */
-  .tui-chip[data-filled] {
+  .tui-chip .tui-icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  /* Holds values, or is the one picked: a dark border. Open: a filled ground and the chevron turned. */
+  .tui-chip:is([data-filled], [aria-pressed='true']) {
     border-color: var(--tui-color-text);
   }
   .tui-chip[aria-expanded='true'] {
@@ -268,10 +369,10 @@
     border-color: var(--tui-color-negative);
     box-shadow: inset 0 0 0 1px var(--tui-color-negative);
   }
-  :is(.tui-chip, .tui-select) > .tui-icon[data-icon='down'] {
+  :is(.tui-chip, .tui-select, .tui-round, summary) > .tui-icon[data-icon='down'] {
     transition: rotate var(--tui-motion-spatial-fast);
   }
-  [aria-expanded='true'] > .tui-icon[data-icon='down'] {
+  :is([aria-expanded='true'], details[open] > summary) > .tui-icon[data-icon='down'] {
     rotate: 180deg;
   }
   .tui-link {
@@ -292,6 +393,31 @@
   }
   .tui-link:active {
     color: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
+  }
+
+  .tui-check {
+    display: flex;
+    align-items: center;
+    gap: var(--tui-space-2);
+    min-block-size: var(--tui-control, 2.75rem);
+    padding-inline-end: var(--tui-space-2);
+    border-radius: var(--tui-radius-control);
+    cursor: pointer;
+  }
+  .tui-check:hover {
+    background: var(--tui-color-state-hover);
+  }
+  .tui-check:active {
+    background: var(--tui-color-state-pressed);
+  }
+  .tui-check > input {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    /* Selected is not the accent: that is the main action alone. */
+    accent-color: var(--tui-color-text);
+    cursor: inherit;
   }
 
   /* Segmented control: a neutral track, the choice raised on it. */
@@ -344,8 +470,7 @@
     background: var(--tui-color-state-pressed);
   }
   .tui-segments > label:has(:checked) {
-    border-color: var(--tui-field-border, var(--tui-color-muted));
-    background: var(--tui-color-surface-raised);
+    background: var(--tui-segment, var(--tui-color-surface-raised));
     box-shadow: var(--tui-elevation-1);
     font-weight: var(--tui-font-weight-semibold);
   }
@@ -565,7 +690,8 @@
   }
 
   /* Keyboard focus, the same everywhere. */
-  :is(.tui-input, .tui-round, .tui-chip, .tui-button, .tui-link, .tui-day):is(:focus-visible, [data-focus-visible]),
+  :is(.tui-input, .tui-round, .tui-chip, .tui-button, .tui-subtle, .tui-primary, .tui-link, .tui-day):is(:focus-visible, [data-focus-visible]),
+  .tui-check > input:focus-visible,
   .tui-segments > label:has(:focus-visible),
   .tui-item[data-focus-visible],
   .tui-stepper input:focus-visible,

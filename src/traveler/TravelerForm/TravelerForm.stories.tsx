@@ -6,7 +6,6 @@ import preview from '../../../.storybook/preview';
 import { TravelerForm } from './TravelerForm';
 import { expectNoOverflow } from './checks';
 import { alex, clients, complete, domestic, family, household, infantWithSeat, maxOffer, maxValue, twoInfants, wrong } from './fixtures';
-import { referenceMessages } from './messages';
 
 const meta = preview.meta({
   title: 'Traveler/TravelerForm',
@@ -14,7 +13,7 @@ const meta = preview.meta({
   tags: ['status:accepted'],
   args: { locale: 'en', offer: family, onSubmit: fn() },
   // Real use: the main column of a checkout page. The form draws its own cards.
-  parameters: { audience: true, frame: { width: '44rem' }, messages: referenceMessages },
+  parameters: { audience: true, frame: { width: '44rem' } },
 });
 
 const hidden = { tags: ['!dev', '!autodocs'] };
@@ -32,6 +31,13 @@ const fill = async (scope: ReturnType<typeof within>, values: Record<string, str
 };
 /** A Traveler's whole row: the accordion and the search button on its title. */
 const row = (canvasElement: HTMLElement, name: string | RegExp) => section(canvasElement, name).parentElement!;
+/** A shared menu: its button is named by the value it shows, then its label. */
+const menu = (scope: HTMLElement, label: RegExp) => within(scope).getByRole('button', { name: label });
+/** Lists open at the end of the form, outside the row that asked for them. */
+const choose = async (canvasElement: HTMLElement, select: HTMLElement, option: string | RegExp) => {
+  await userEvent.click(select);
+  await userEvent.click(within(canvasElement).getByRole('option', { name: option }));
+};
 /** Opens the extra whose chip starts with this. */
 const openChip = (scope: HTMLElement, name: RegExp) => userEvent.click(within(scope).getByRole('button', { name }));
 
@@ -43,7 +49,7 @@ export const Default = meta.story({
     // The country code starts filled in, from the country of departure.
     await expect(canvasElement.querySelector('.tui-tf-contact .tui-tf-calling input')).toHaveValue('FR +33');
     // Nobody is told off before they type.
-    await expect(canvasElement.querySelector('[aria-invalid]')).toBeNull();
+    await expect(canvasElement.querySelector('[aria-invalid], [data-invalid]')).toBeNull();
   },
 });
 
@@ -51,12 +57,12 @@ export const Default = meta.story({
 export const Traveler = meta.story({
   args: { audience: 'traveler', savedTravelers: household },
   play: async ({ canvasElement }) => {
-    const adult = within(row(canvasElement, 'Adult 1'));
-    await userEvent.click(adult.getByRole('button', { name: 'Choose a saved traveler' }));
-    await expect(adult.getByRole('option', { name: /^Alex Example/ })).toBeVisible();
+    const canvas = within(canvasElement);
+    await userEvent.click(within(row(canvasElement, 'Adult 1')).getByRole('button', { name: 'Choose a saved traveler' }));
+    await expect(canvas.getByRole('option', { name: /^Alex Example/ })).toBeVisible();
     // Only people whose age fits the fare, and a passport that runs out too early says so.
-    await expect(adult.queryByRole('option', { name: /^Sam Example/ })).toBeNull();
-    await expect(adult.getByRole('option', { name: /^Kim Sample.*expires before the trip ends/ })).toBeVisible();
+    await expect(canvas.queryByRole('option', { name: /^Sam Example/ })).toBeNull();
+    await expect(canvas.getByRole('option', { name: /^Kim Sample.*expires before the trip ends/ })).toBeVisible();
     await userEvent.keyboard('{Escape}');
     await expect(section(canvasElement, 'Child 1').open).toBe(false);
   },
@@ -92,7 +98,7 @@ export const LapInfants = meta.story({
     await expect(section(canvasElement, 'Alex Example').querySelector('.tui-tf-lap')).toBeNull();
     await expect(section(canvasElement, 'Noor Example')).toHaveTextContent('On Alex’s lap');
     await expect(section(canvasElement, 'Milo Example')).toHaveTextContent('On Robin’s lap');
-    await expect(within(section(canvasElement, 'Alex Example')).getByLabelText('Infant on Alex’s lap')).toHaveDisplayValue('Noor');
+    await expect(within(section(canvasElement, 'Alex Example')).getByLabelText(/Infant on Alex’s lap/)).toHaveTextContent('Noor');
   },
 });
 
@@ -144,7 +150,7 @@ export const Mobile = meta.story({
     await expect(ticket).toHaveTextContent(/FEATHERSTONEHAUGH.*\/MAXIMILIANA.* MR$/);
     for (const name of ticket.children) await expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
     await expect(ticket.scrollWidth).toBeLessThanOrEqual(ticket.clientWidth);
-    for (const input of canvasElement.querySelectorAll<HTMLElement>('.tui-tf-input')) {
+    for (const input of canvasElement.querySelectorAll<HTMLElement>('.tui-input')) {
       if (!input.checkVisibility()) continue;
       await expect(input.offsetHeight).toBeGreaterThanOrEqual(44);
       await expect(parseFloat(getComputedStyle(input).fontSize)).toBeGreaterThanOrEqual(16);
@@ -216,7 +222,7 @@ export const TypedByHand = meta.story({
     await expect(canvas.getByText('March 28, 1988, age 38 on departure')).toBeVisible();
     await fill(adult, { 'Date of birth': '27 March 1988' });
     await expect(canvas.getByText('March 27, 1988, age 38 on departure')).toBeVisible();
-    await userEvent.selectOptions(adult.getByLabelText(/^Gender/), 'F');
+    await choose(canvasElement, menu(canvasElement, /Gender/), 'Female');
     // The four are filled, so the passport section opens by itself.
     await waitFor(() => expect(passportSection.open).toBe(true));
     const travel = within(passportSection);
@@ -285,12 +291,8 @@ export const PickedFromSaved = meta.story({
   args: { audience: 'traveler', savedTravelers: household },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const choose = async (scope: HTMLElement, name: RegExp) => {
-      const title = within(scope.parentElement!);
-      await userEvent.click(title.getByRole('button', { name: 'Choose a saved traveler' }));
-      await userEvent.click(title.getByRole('option', { name }));
-    };
-    await choose(section(canvasElement, 'Adult 1'), /^Alex Example/);
+    const find = async (scope: HTMLElement, name: RegExp) => choose(canvasElement, within(scope.parentElement!).getByRole('button', { name: 'Choose a saved traveler' }), name);
+    await find(section(canvasElement, 'Adult 1'), /^Alex Example/);
     await expect(section(canvasElement, 'Alex Example').open).toBe(false);
     const second = section(canvasElement, 'Adult 2');
     await expect(second.open).toBe(true);
@@ -298,18 +300,18 @@ export const PickedFromSaved = meta.story({
     // Taken people leave the list, and their contact details fill the booking contact.
     const secondTitle = within(second.parentElement!);
     await userEvent.click(secondTitle.getByRole('button', { name: 'Choose a saved traveler' }));
-    await expect(secondTitle.queryByRole('option', { name: /^Alex Example/ })).toBeNull();
+    await expect(canvas.queryByRole('option', { name: /^Alex Example/ })).toBeNull();
     // Escape shuts the list, then turns the box back into the button.
     await userEvent.keyboard('{Escape}{Escape}');
     await expect(secondTitle.queryByRole('combobox', { name: 'Choose a saved traveler' })).toBeNull();
     await expect(canvas.getByLabelText(/^Email/, { selector: '[id*=contact]' })).toHaveValue('alex@example.com');
     // Lou has no passport saved: focus lands on the first empty field.
-    await choose(second, /^Lou Sample/);
+    await find(second, /^Lou Sample/);
     await waitFor(() => expect(within(second).getByLabelText(/^Passport number/)).toHaveFocus());
     await userEvent.click(within(second).getByRole('button', { name: 'Choose someone else' }));
-    await choose(second, /^Robin Example/);
-    await choose(section(canvasElement, 'Child 1'), /^Sam Example/);
-    await choose(section(canvasElement, 'Infant 1'), /^Noor Example/);
+    await find(second, /^Robin Example/);
+    await find(section(canvasElement, 'Child 1'), /^Sam Example/);
+    await find(section(canvasElement, 'Infant 1'), /^Noor Example/);
     await expect(canvas.getByText('4 of 4 travelers ready')).toBeVisible();
     await userEvent.click(canvas.getByRole('button', { name: 'Continue' }));
     const { travelers } = (args.onSubmit as ReturnType<typeof fn>).mock.calls[0]![0] as Parameters<typeof args.onSubmit>[0];
@@ -374,7 +376,7 @@ export const ExtrasChips = meta.story({
     const canvas = within(canvasElement);
     const meals = canvas.getByRole('button', { name: 'Meal and assistance' });
     await userEvent.click(meals);
-    await userEvent.selectOptions(canvas.getByLabelText(/^Meal \(/), 'VGML');
+    await choose(canvasElement, menu(canvasElement, /Meal \(/), 'Vegan');
     await userEvent.click(canvas.getByRole('button', { name: 'Own contact details' }));
     await expect(meals).toHaveAttribute('aria-expanded', 'false');
     // The middle name joins the Name on ticket, which its chip shows.
@@ -443,12 +445,13 @@ export const InfantChangesLap = meta.story({
     const milo = section(canvasElement, /Milo Example/);
     for (const fold of [alex, noor, milo]) await openRow(fold);
     await openChip(alex, /^Lap infant/);
-    await userEvent.selectOptions(within(alex).getByLabelText('Infant on Alex’s lap'), 'i2');
+    await choose(canvasElement, menu(alex, /Infant on Alex’s lap/), /^Milo/);
     await expect(within(alex).getByText('Noor is now on Robin’s lap.')).toBeVisible();
-    await expect(within(noor).getByLabelText(/^Where will Noor sit/)).toHaveValue('a2');
     await openChip(noor, /^Seat/);
-    await userEvent.selectOptions(within(noor).getByLabelText(/^Where will Noor sit/), 'a1');
-    await expect(within(milo).getByLabelText(/^Where will Milo sit/)).toHaveValue('a2');
+    await expect(menu(noor, /Where will Noor sit/)).toHaveTextContent('Robin');
+    await choose(canvasElement, menu(noor, /Where will Noor sit/), /Alex/);
+    await openChip(milo, /^Seat/);
+    await expect(menu(milo, /Where will Milo sit/)).toHaveTextContent('Robin');
     await expect(args.onInfantSeatRequest).not.toHaveBeenCalled();
   },
 });
@@ -473,8 +476,7 @@ export const InfantAsksForSeat = meta.story({
     await openRow(milo);
     await openRow(section(canvasElement, /Robin Example/));
     await openChip(milo, /^Seat/);
-    const seat = within(milo).getByLabelText(/^Where will Milo sit/);
-    await userEvent.selectOptions(seat, 'own');
+    await choose(canvasElement, menu(milo, /Where will Milo sit/), /seat/i);
     await expect(args.onInfantSeatRequest).toHaveBeenCalledWith('i2', 'own');
     await expect(within(milo).getByText(/^Own seat requested/)).toBeVisible();
     await expect(within(section(canvasElement, /Robin Example/)).getByRole('button', { name: /^Lap infant: Milo/ })).toBeInTheDocument();
@@ -483,7 +485,7 @@ export const InfantAsksForSeat = meta.story({
     await expect(section(canvasElement, /Robin Example/).querySelector('.tui-tf-lap')).toBeNull();
     // And back again, from the adult's side.
     await openChip(section(canvasElement, /Robin Example/), /^Lap infant/);
-    await userEvent.selectOptions(within(section(canvasElement, /Robin Example/)).getByLabelText('Infant on Robin’s lap'), 'i2');
+    await choose(canvasElement, menu(section(canvasElement, /Robin Example/), /Infant on Robin’s lap/), /^Milo/);
     await expect(args.onInfantSeatRequest).toHaveBeenLastCalledWith('i2', 'lap');
   },
 });

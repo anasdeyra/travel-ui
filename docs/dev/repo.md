@@ -4,10 +4,10 @@
 
 ```
 src/<Group>/<Name>/  one component: .tsx, .css, .stories.tsx, .mdx, fixtures.ts (for example src/offer/PriceBreakdown/)
-src/shared/          internal parts components share: hover tip, icon Specs
+src/shared/          internal parts components share: buttons, chips, fields, menus, dates, icons, hover tip, icon Specs
 src/index.ts         public exports
 src/styles/          tokens.css (--tui-* tokens), token and built-CSS tests
-src/foundations/     token stories
+src/foundations/     stories of the tokens and the shared parts, not in dist
 src/site/            tests for the docs site, not in dist
 packages/core/src/   @travel-ui/core: data model types, messages helper, money, date, time and duration formatters, date and phone input, countries
 packages/cli/        @travel-ui/cli: installer CLI (stub)

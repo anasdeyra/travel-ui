@@ -1,0 +1,85 @@
+/* Demo only: lays out the Foundations stories, never shipped. */
+.tui-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tui-space-5);
+}
+.tui-demo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--demo-column, 11rem), 100%), 1fr));
+  gap: var(--tui-space-5) var(--tui-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* One token or control per line. */
+.tui-demo-list[data-rows] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tui-space-3);
+}
+.tui-demo-list[data-rows] > li {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--tui-space-1) var(--tui-space-4);
+}
+.tui-demo-list > li {
+  display: grid;
+  align-content: start;
+  gap: var(--tui-space-1);
+  min-inline-size: 0;
+}
+.tui-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tui-space-3);
+}
+.tui-demo-name {
+  display: grid;
+  font-size: var(--tui-font-size-sm);
+  font-weight: var(--tui-font-weight-medium);
+  font-variant-numeric: normal;
+  overflow-wrap: anywhere;
+}
+.tui-demo-name > small {
+  color: var(--tui-color-muted);
+  font-size: var(--tui-font-size-xs);
+  font-weight: var(--tui-font-weight-regular);
+}
+.tui-demo-sample {
+  display: grid;
+  place-items: center;
+  min-block-size: 4rem;
+  border: 1px solid var(--tui-color-border);
+  border-radius: var(--tui-radius-md);
+  background: var(--tui-color-surface-raised);
+  font-size: var(--tui-font-size-lg);
+  font-weight: var(--tui-font-weight-semibold);
+}
+.tui-demo-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.tui-demo-bar {
+  block-size: var(--tui-space-4);
+  background: var(--tui-color-accent);
+}
+/* The dot crosses its track on a spatial token and fades on an effects token. */
+.tui-demo-track {
+  inline-size: min(100%, 14rem);
+  border-radius: var(--tui-radius-sm);
+  background: var(--tui-color-state-pressed);
+  container-type: inline-size;
+}
+.tui-demo-dot {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: var(--tui-radius-sm);
+  background: var(--tui-color-accent);
+}
+@media (width < 30rem) {
+  .tui-demo-list[data-rows] > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

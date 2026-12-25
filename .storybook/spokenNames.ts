@@ -18,9 +18,16 @@ export function findSpokenNameProblems(root: Element): string[] {
   for (const el of root.querySelectorAll('[aria-hidden="true"]')) {
     if (!el.textContent?.trim()) continue; // decorative (icons, svg)
     if (el.parentElement?.closest('[aria-hidden="true"]')) continue; // covered by its aria-hidden ancestor
+    if (el.id && root.querySelector(`[aria-labelledby~="${el.id}"]`)) continue; // names a control, which is read even when hidden
+    if (el.matches('.tui-wrap-text, [data-react-aria-prevent-focus]')) continue; // repeats a box's own value; React Aria's hidden select
     const names = el.matches(NAMED) ? `${HIDDEN}, [data-tui-name]` : HIDDEN;
+    const text = el.textContent.trim().toLowerCase();
     const spoken = Array.from(el.parentElement?.children ?? []).some(
-      (s) => s !== el && s.matches(names) && s.getAttribute('aria-hidden') !== 'true' && s.textContent?.trim(),
+      (s) =>
+        s !== el &&
+        s.getAttribute('aria-hidden') !== 'true' &&
+        // A field's visible label, next to the control whose own name says it.
+        ((s.matches(names) && s.textContent?.trim()) || s.getAttribute('aria-label')?.toLowerCase().includes(text)),
     );
     const labelled = el.parentElement?.closest('[aria-label], [aria-labelledby]');
     if (!spoken && !labelled) {

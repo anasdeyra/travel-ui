@@ -9,8 +9,9 @@ Storybook is the lab. A story proves one case. How the lab frames and drives a s
 - **Vary through args and controls.** No hard-coded values in render functions. **Convention.**
 - **Interactive stories have a `play` function** for the main interaction. **Convention.** Every story with a `play` function runs in `npm test`.
 - **A story you can see never clicks or hovers.** `play` runs on load, so folds would flash open. Put interactions in a second story tagged `['!dev', '!autodocs']`, for example `TravelerInteraction`: hidden in Storybook, still tested. **Convention.**
-- **No font, language or direction stories in a component.** They live once, in Storybook under Foundations, "Fonts, languages and directions" ([typography](typography.md)). **Convention.**
-- **Edge-case stories pin the toolbar** (locale, direction, audience, scheme) with `globals`.
+- **No font, language or direction stories.** Stories are in English and in the [lab font](typography.md). **Convention.**
+- **Shared controls are shown once,** in Storybook under Foundations, Controls. Add a control's new state there, not in a component. **Convention.**
+- **Edge-case stories pin the toolbar** (audience, scheme, motion) with `globals`.
 - **Text and formatted values** take `LocaleProps<M>` from `@travel-ui/core` (`locale`, default `'en'`, and `messages`) and use `formatPlural` for counts. No locale provider or context. **Convention.**
 - **Two audiences.** Add `Agent` and `Traveler` stories for the same data, pinned with `args: { audience }`. Each asserts that price, bags, rules, timing and risk fields appear in both views (FR-U4, FR-U7). **Checked by:** that component's `play` tests. There is no shared helper yet, so each component writes its own check.
 - **No density stories.** Density is not a story axis. No `Compact*` stories, no density decorators. The agent view is proven by the `Agent` story. **Convention.**
