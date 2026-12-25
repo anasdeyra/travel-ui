@@ -64,6 +64,8 @@ export const MobileInteraction = meta.story({
   parameters: { frame: { width: '20rem', card: true } },
   play: async ({ canvasElement }) => {
     await expectNoOverflow(canvasElement.querySelector<HTMLElement>('.tui-search-bar')!);
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: /Who is flying/ }).compareDocumentPosition(canvas.getByRole('combobox', { name: 'From' }))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
     for (const name of [/Who is flying/, /Cabin & bags/, /Stops & times/, /Airlines/, /Fares/]) {
       await press(canvasElement, name);
       await expectNoOverflow(canvasElement.querySelector<HTMLElement>('.tui-popover')!);
@@ -260,7 +262,7 @@ export const AgentInteraction = meta.story({
     await pickOption(canvasElement, /Airline$/, 'AF · Air France');
     await userEvent.type(canvas.getByLabelText('Corporate code'), 'ACME01');
     await userEvent.keyboard('{Escape}');
-    await expect(canvas.getByRole('button', { name: /^Fares & codes: Corporate, Refunds \+1/ })).toHaveAttribute('aria-expanded', 'false');
+    await expect(canvas.getByRole('button', { name: /^Fares & codes: Corporate, Refunds, / })).toHaveAttribute('aria-expanded', 'false');
     // Air France asks for two codes: one alone opens the popover again and says so.
     await press(canvasElement, search);
     await expect(args.onSearch).not.toHaveBeenCalled();
@@ -376,11 +378,15 @@ export const SwapInteraction = meta.story({
   },
 });
 
-/** Where there is room, the two places share a line. */
+/** Where there is room, the two places share a line and travelers come before them. */
 export const WidePlaces = meta.story({
   ...hidden,
   args: { defaultValue: openJaw },
+  parameters: { frame: { width: '56rem', card: true } },
   play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [from] = canvas.getAllByRole('combobox', { name: /^From/ });
+    await expect(canvas.getByRole('button', { name: /Who is flying/ }).compareDocumentPosition(from!)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     for (const box of canvasElement.querySelectorAll('.tui-fsb-places')) {
       const [from, to] = [...box.querySelectorAll('input')].map((input) => input.getBoundingClientRect().top);
       await expect(from).toBe(to);

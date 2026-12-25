@@ -326,10 +326,11 @@
     cursor: pointer;
   }
   .tui-tf-link:hover {
-    background: var(--tui-color-state-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
   .tui-tf-link:active {
-    background: var(--tui-color-state-pressed);
+    color: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
   }
   .tui-tf-check {
     display: flex;

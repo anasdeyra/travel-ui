@@ -250,8 +250,7 @@
     color: var(--tui-color-border);
     cursor: default;
   }
-  /* Holds values: a field's border and a count. Open: a filled ground and the chevron turned. */
-  /* Holds values: a dark border, a check and the values named. Open: a filled ground and the chevron turned. */
+  /* Holds values: a dark border and a count. Open: a filled ground and the chevron turned. */
   .tui-chip[data-filled] {
     border-color: var(--tui-color-text);
   }
@@ -281,10 +280,11 @@
     cursor: pointer;
   }
   .tui-link:hover {
-    background: var(--tui-color-state-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
   .tui-link:active {
-    background: var(--tui-color-state-pressed);
+    color: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
   }
 
   /* Segmented control: a neutral track, the choice raised on it. */

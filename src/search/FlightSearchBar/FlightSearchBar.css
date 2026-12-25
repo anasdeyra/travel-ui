@@ -59,13 +59,42 @@
   .tui-fsb-exposed > :has(> .tui-segments[data-stacked]) {
     flex: 1 0 100%;
   }
-  /* Stacked: the button sits between the two boxes, its arrows turned up and down. */
+  /* Stacked: the button lies over the seam between the two boxes, taking no row of its own. */
   .tui-fsb-places {
     gap: var(--tui-space-2);
   }
   .tui-fsb-swap {
-    justify-self: center;
+    /* Down past the gap, to halfway between the two boxes: the second label sits in between. */
+    --_shift: calc((var(--tui-font-size-xs) * var(--tui-line-height-normal) + var(--tui-space-1)) / 2);
+    position: relative;
+    z-index: 1;
+    justify-self: end;
+    margin-block: calc(var(--_shift) - var(--tui-control) / 2) calc(var(--_shift) * -1 - var(--tui-control) / 2);
+    margin-inline-end: var(--tui-space-4);
     rotate: 90deg;
+  }
+  /* The trip type fills a phone's width. */
+  .tui-fsb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--tui-space-3);
+  }
+  .tui-fsb-top > .tui-field {
+    flex: 1 0 100%;
+  }
+  .tui-fsb-top .tui-segments {
+    justify-self: stretch;
+  }
+  .tui-fsb-who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: flex-end;
+    gap: var(--tui-space-2);
+    min-inline-size: 0;
+    margin-inline-start: auto;
   }
   .tui-fsb-leg > .tui-fsb-remove {
     justify-self: end;
@@ -74,7 +103,15 @@
     .tui-fsb-places {
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     }
+    .tui-fsb-top > .tui-field {
+      flex: 0 1 auto;
+    }
+    .tui-fsb-top .tui-segments {
+      justify-self: start;
+    }
     .tui-fsb-swap {
+      justify-self: auto;
+      margin: 0;
       rotate: none;
       /* Level with the boxes, under their labels. */
       margin-block-start: calc(var(--tui-font-size-xs) * var(--tui-line-height-normal) + var(--tui-space-1));
@@ -95,6 +132,10 @@
     }
     .tui-fsb-leg {
       grid-template-columns: minmax(0, 1fr) 13rem;
+    }
+    /* Two dates on one line. */
+    .tui-fsb-leg[data-range] {
+      grid-template-columns: minmax(0, 1fr) 19.5rem;
     }
     .tui-fsb-leg[data-removable] {
       grid-template-columns: minmax(0, 1fr) 13rem var(--tui-control);
@@ -146,9 +187,21 @@
   .tui-fsb-face {
     text-align: start;
   }
-  .tui-fsb-values {
-    color: var(--tui-color-muted);
-    font-weight: var(--tui-font-weight-regular);
+  .tui-fsb-count {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 1.25rem;
+    block-size: 1.25rem;
+    border-radius: var(--tui-radius-sm);
+    background: var(--tui-color-text);
+    color: var(--tui-color-surface-raised);
+    font-size: var(--tui-font-size-xs);
+  }
+  /* The fill alone would vanish in forced colors. */
+  @media (forced-colors: active) {
+    .tui-fsb-count {
+      border: 1px solid;
+    }
   }
   .tui-fsb-search {
     display: inline-flex;
@@ -277,10 +330,11 @@
     display: none;
   }
   .tui-fsb-more > summary:hover {
-    background: var(--tui-color-state-hover);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
   }
   .tui-fsb-more > summary:active {
-    background: var(--tui-color-state-pressed);
+    color: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
   }
   .tui-fsb-more[open] > summary > .tui-icon {
     rotate: 180deg;

@@ -24,7 +24,9 @@ Every component follows these. Where they clash with "use the platform feature f
 - Shadows come from `--tui-elevation-*`: 1 resting surface, 2 popover or list, 3 dialog. **Checked by:** `uxRules.test.ts`.
 - Every interactive element has hover, pressed and `:focus-visible` states, using the focus ring tokens. **Convention.**
 - "Open" and "holds values" look different. **Convention.**
+- A text button looks like a link: accent words, no background. Hover underlines it, press darkens it. **Convention.**
 - An error shows beside its field. A summary is extra, never the only place. **Convention.**
+- A focused field in error shows one accent border: no red border, no ring. The message stays red. **Convention.**
 - Traveler view controls are 44 px high, agent view 36 px. Nothing is under 24 px. **Convention.**
 
 ## Before done

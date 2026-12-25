@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type FormHTMLAttributes, type ReactNode, type FocusEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type FormHTMLAttributes, type ReactNode, type FocusEvent } from 'react';
 import { Button, I18nProvider } from 'react-aria-components';
 import {
   DEFAULT_LOCALE,
@@ -159,6 +159,9 @@ function ExactTimes({ label, startOpen, children }: { label: string; startOpen: 
   );
 }
 
+/** The narrowest bar that holds both places and both dates on one line. */
+const WIDE_REM = 48;
+
 /** Search for flights: where, when and who, plus the groups of criteria the app turns on. */
 export function FlightSearchBar({
   onSearch,
@@ -187,6 +190,17 @@ export function FlightSearchBar({
   const agent = audience === 'agent';
   const on = new Set(features);
   const form = useRef<HTMLFormElement>(null);
+  /** Room for travelers and cabin beside the trip type. They move in the DOM, so the tab order follows the eye. */
+  const [wide, setWide] = useState(false);
+  useLayoutEffect(() => {
+    const el = form.current;
+    if (!el) return;
+    const fit = () => setWide(el.clientWidth >= WIDE_REM * parseFloat(getComputedStyle(el.ownerDocument.documentElement).fontSize));
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
 
   const [draft, setDraft] = useState<Draft>(() => toDraft(defaultValue, defaultOrigin, savedTravelers));
   const [open, setOpen] = useState<PanelName>();
@@ -507,22 +521,24 @@ export function FlightSearchBar({
     </>
   );
   const travelers = (
-    <div className="tui-field">
-      <span className="tui-label" aria-hidden="true">
-        {travelersLabel}
-      </span>
+    <div className={wide ? 'tui-fsb-topic' : 'tui-field'}>
+      {wide ? null : (
+        <span className="tui-label" aria-hidden="true">
+          {travelersLabel}
+        </span>
+      )}
       <PopoverButton
         label={travelersLabel}
         isOpen={open === 'travelers'}
         onOpenChange={toggle('travelers')}
-        className="tui-input tui-select"
+        className={wide ? 'tui-chip' : 'tui-input tui-select'}
         invalid={Boolean(travelersError)}
         errorId={travelersError ? `${uid}-travelers-error` : undefined}
         face={
           <>
             <span className="tui-visually-hidden">{travelersLabel}: </span>
             <span className="tui-value">
-              {chosen.length ? [...chosen.map((t) => t.givenName ?? travelerName(t)), ...(total > chosen.length ? [`+${total - chosen.length}`] : [])].join(', ') : formatPlural(m.travelerCount, total, locale)}
+              {formatPlural(m.travelerCount, total, locale)}
             </span>
             <Icon name="down" />
           </>
@@ -779,19 +795,20 @@ export function FlightSearchBar({
           errorId={error ? `${uid}-${name}-error` : undefined}
           face={
             <>
-              {set.length ? <Icon name="check" /> : null}
-              <span className="tui-fsb-face">
+              <span className="tui-fsb-face" aria-hidden={set.length > 0 || undefined}>
                 {label}
-                {set.length ? (
-                  <>
-                    {': '}
-                    <span className="tui-fsb-values">
-                      <bdi>{set.slice(0, 2).join(', ')}</bdi>
-                      {set.length > 2 ? ` +${set.length - 2}` : ''}
-                    </span>
-                  </>
-                ) : null}
               </span>
+              {/* A count on screen, so a set chip stays about as wide as an empty one. The values are spoken. */}
+              {set.length ? (
+                <>
+                  <span className="tui-visually-hidden">
+                    {label}: <bdi>{set.join(', ')}</bdi>
+                  </span>
+                  <span className="tui-fsb-count" aria-hidden="true">
+                    {new Intl.NumberFormat(locale).format(set.length)}
+                  </span>
+                </>
+              ) : null}
               <Icon name="down" />
             </>
           }
@@ -802,6 +819,19 @@ export function FlightSearchBar({
       </div>
     );
   };
+
+  const cabinTopic =
+    !agent && (cabinPick || bagCheck)
+      ? topic(
+          'cabin',
+          m.cabinAndBags,
+          [...cabinValues, ...bagValues],
+          <>
+            {cabinPick}
+            {bagCheck}
+          </>,
+        )
+      : null;
 
   const trips = (
     <Segmented<TripType>
@@ -865,7 +895,15 @@ export function FlightSearchBar({
             </div>
           ) : null}
 
-          {trips}
+          <div className="tui-fsb-top">
+            {trips}
+            {wide ? (
+              <div className="tui-fsb-who">
+                {travelers}
+                {cabinTopic}
+              </div>
+            ) : null}
+          </div>
 
           {draft.tripType === 'multiCity' ? (
             <>
@@ -885,8 +923,13 @@ export function FlightSearchBar({
                   {m.addFlight}
                 </button>
               ) : null}
-              <div className="tui-fsb-row">{travelers}</div>
+              {wide ? null : <div className="tui-fsb-row">{travelers}</div>}
             </>
+          ) : wide ? (
+            <div className="tui-fsb-leg" data-range={draft.tripType === 'roundTrip' || undefined}>
+              {placePair(0)}
+              {tripDates}
+            </div>
           ) : (
             <>
               {placePair(0)}
@@ -950,17 +993,7 @@ export function FlightSearchBar({
                 </>
               ) : (
                 <>
-                  {cabinPick || bagCheck
-                    ? topic(
-                        'cabin',
-                        m.cabinAndBags,
-                        [...cabinValues, ...bagValues],
-                        <>
-                          {cabinPick}
-                          {bagCheck}
-                        </>,
-                      )
-                    : null}
+                  {wide ? null : cabinTopic}
                   {hasJourney
                     ? topic(
                         'stops',
