@@ -65,7 +65,7 @@ async function open(page, index) {
 }
 
 try {
-  const ids = (await storyIndex()).filter((entry) => entry.type === 'story' && !entry.id.startsWith('foundations') && entry.id.startsWith(prefix)).map((entry) => entry.id);
+  const ids = (await storyIndex()).filter((entry) => entry.type === 'story' && entry.id.startsWith(prefix)).map((entry) => entry.id);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out);
   const browser = await chromium.launch();

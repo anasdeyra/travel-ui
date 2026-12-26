@@ -1,6 +1,6 @@
 # 13. React Aria Components for interactive controls
 
-**Status:** Accepted (2026-12-25). Changes [ADR 0002](./0002-native-intl-no-date-or-money-library.md) (date library) and [ADR 0003](./0003-css-spring-motion-tokens.md) (runtime dependencies). Not yet built.
+**Status:** Accepted (2026-12-25). Changes [ADR 0002](./0002-native-intl-no-date-or-money-library.md) (date library) and [ADR 0003](./0003-css-spring-motion-tokens.md) (runtime dependencies). Built in FlightSearchBar and TravelerForm.
 
 ## Context
 
@@ -23,5 +23,5 @@ Native selects, date inputs and hand-built folds look different per browser, ign
 - React is no longer the only runtime dependency ([goals](../product/goals.md) item 3).
 - FlightSearchBar went from 10 kB to 129 kB (JS, gzip), accepted on 2026-12-25 against the "Light" goal. The cost is paid once per app. Base UI with react-day-picker measured only about 10 kB less.
 - An app that ships only some languages can strip the rest with `@react-aria/optimize-locales-plugin` (about 20 kB less with English only, measured on the library parts alone).
-- TravelerForm's size budget must be measured and raised when it moves over.
+- TravelerForm went from 19 kB to 85 kB when it moved over. An app that uses both pays for React Aria once.
 - ADR 0001's "Headless" rejection was about shipping our components unstyled. It still holds.

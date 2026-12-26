@@ -7,4 +7,4 @@ Check each one when stating a problem (CONTRIBUTING step 1) and when writing sto
 - **Time:** time zones, overnight and +1-day arrivals, long durations, date changes.
 - **Itinerary:** multi-segment, multi-leg, open-jaw, codeshare, connections across providers.
 - **Travelers:** adult, child and infant mixed, long names, missing optional data.
-- **Locale:** right-to-left, local date and number formats, long translations.
+- **Locale:** local date and number formats, long labels.

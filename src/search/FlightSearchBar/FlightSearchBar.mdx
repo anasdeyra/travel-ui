@@ -31,7 +31,7 @@ One bar serves a traveler and an agent, with no provider-specific branch. A trav
 
 - No usability test with people. The claim counts presses, not time or mistakes.
 - Not tried with a screen reader by hand, nor on a real phone. Tests and screenshots run in Chromium only.
-- React Aria and its date library make the bar about ten times larger: 129.4 kB gzipped, about 13 kB without them. About a fifth of the total is React Aria's translations for locales an app may not use. An app can strip them with [`@react-aria/optimize-locales-plugin`](https://www.npmjs.com/package/@react-aria/optimize-locales-plugin).
+- React Aria and its date library make the bar about ten times larger: 130.9 kB gzipped, about 13 kB without them. About a fifth of the total is React Aria's translations for locales an app may not use. An app can strip them with [`@react-aria/optimize-locales-plugin`](https://www.npmjs.com/package/@react-aria/optimize-locales-plugin).
 - Popovers render inside the form, so they keep its theme, font and direction. An ancestor that clips or transforms its content can cut them off.
 - The calendar's own words (previous, next, day, month, year) follow `locale` through React Aria's translations, not `messages`.
 - Calendars are Gregorian in every locale. The window width, not the bar's width, decides between one month and two.
@@ -40,14 +40,15 @@ One bar serves a traveler and an agent, with no provider-specific branch. A trav
 - Providers do not take every criterion. Duffel takes cabin, connections, times, private fares and Loyalty cards. It has no field for alliance, longest trip or Fare conditions, so the app maps those or filters the Offers itself.
 - Two suggestions for the same route look and sound the same, whatever their dates. The app chooses which to send.
 - Where suggestions do not fit, the rest are reached by swiping, Shift and the wheel, or Tab. The row has no scrollbar, so a plain mouse wheel does not reach them.
-- On a 320 px screen a calendar day is 44 px high but only about 38 px wide: seven do not fit wider. Where the two dates of a range sit on two lines, the first line is about 30 px to tap.\n- No prices on a calendar: that is PriceCalendar (FR-C9), not built.
+- On a 320 px screen a calendar day is 44 px high but only about 38 px wide: seven do not fit wider. Where the two dates of a range sit on two lines, the first line is about 30 px to tap.
+- No prices on a calendar: that is PriceCalendar (FR-C9), not built.
 - A Saved traveler's age is taken on the first departure. A child who turns 2 before the return stays an infant.
 - The first Saved adult replaces the one adult counted at the start.
 - Places are grouped as cities and airports. The data model has no region.
 - Infants are limited to one per adult, and a Search to 9 Travelers by default (`maxTravelers`). Providers differ.
 - The last Search is remembered only if the app passes it back as `defaultValue` or as a Recent search.
 - Special fares per Traveler (student, senior) are not offered.
-- The `fr`, `de`, `ar` and `ja` reference messages are machine-written. A native speaker has not checked them.
+- The built-in text is English only, and stories run left to right. An app brings its own `messages`.
 - The size budget measures built JS only, not CSS.
 
 <Install name="FlightSearchBar" />

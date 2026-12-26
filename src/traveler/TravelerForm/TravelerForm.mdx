@@ -32,8 +32,10 @@ One form fits a guest, a signed-in traveler and an agent. Each Traveler shows fo
 - Less than six months left on a passport is a warning, not an error: entry rules differ and are not in the data.
 - A person with a single name has no field for it: both names are required, because providers ask for both.
 - One passport and one other Travel document per Traveler. A Saved traveler with more keeps them only in the app.
+- The shared menus and search boxes use React Aria, so the form is 85 kB gzipped, about 19 kB without them. An app that also uses FlightSearchBar pays for React Aria once ([ADR 0013](../../../docs/adr/0013-react-aria-for-interactive-controls.md)).
+- Menus render inside the form. An ancestor that clips or transforms its content can cut them off.
 - Nothing is stored while typing. An app that wants a draft to survive a reload must do it.
-- The `fr`, `de`, `ar` and `ja` reference messages are machine-written. A native speaker has not checked them.
+- The built-in text is English only, and stories run left to right. An app brings its own `messages`.
 - The size budget measures built JS only, not CSS.
 
 <Install name="TravelerForm" />
@@ -79,7 +81,7 @@ A traveler gets one person at a time, with guidance under the fields. An agent g
 
 **The progress and Continue stick to the bottom,** so a long booking never loses them. It floats with rounded corners, so it never reads as cut off. On a phone they are one line.
 
-**Review changes.** Labels, boxes and messages share rows, so a wrapped label never drops one box. Both names share one hint. A ring with something wrong drops its dashes: red and grey dashes together looked broken. Phone groups are split by a small dot, because bare gaps looked like typing mistakes. A filled chip has a blue tick, border and value, and a wrong one is red, with no tint: a small coloured icon alone was too easy to miss. The gender label is one word; the heading above already says to copy the passport.
+**Review changes.** Labels, boxes and messages share rows, so a wrapped label never drops one box. Both names share one hint. A ring with something wrong drops its dashes: red and grey dashes together looked broken. Phone groups are split by a small dot, because bare gaps looked like typing mistakes. A filled chip has a tick, a dark border and its value, as in FlightSearchBar, and a wrong one is red: a small coloured icon alone was too easy to miss. "Next" is the subtle button, pale blue, so it leads on without competing with "Continue". The gender label is one word; the heading above already says to copy the passport.
 
 **Nothing to choose, nothing to ask.** With one adult and one infant and no Own seat on offer, the pairing is a sentence, not a list of one.
 

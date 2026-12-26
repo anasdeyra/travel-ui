@@ -17,7 +17,7 @@ v1 is flights only: 14 components ([catalogue](../requirements/catalogue.md)), b
 |--------|-------|-----------|
 | 1. Display | C1 to C4, with size budgets. | A results list renders from fixtures with no extra code. |
 | 2. Selection and rules | [ADR 0011](../adr/0011-penalty-rule.md) in week 1, then C5 to C8. C8 last: most risk. | Offer, fare comparison and rules work end to end. |
-| 3. Input and hardening | C9, C10. Then a whole-library size budget, one RTL pass, one compact pass, CI green on all ten. | All ten are approved. Tier 4 re-estimated from real build times. |
+| 3. Input and hardening | C9, C10. Then a whole-library size budget, one compact pass, CI green on all ten. | All ten are approved. Tier 4 re-estimated from real build times. |
 
 Tier 4 is planned after Sprint 3.
 

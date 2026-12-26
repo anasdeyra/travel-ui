@@ -1,18 +1,7 @@
-/* The lab draws every story in bundled fonts, so Chromatic and a local run render the same glyphs and widths.
+/* The lab draws every story in one bundled font, so Chromatic and a local run render the same glyphs and widths.
    `system-ui` is a different font on every machine. It stays last in the stack only as a safety net. */
 :root {
-  --lab-font: 'Inter Variable', 'Noto Sans Arabic Variable', 'Noto Sans JP Variable', system-ui, sans-serif;
-  --lab-font-roboto: 'Roboto Variable', var(--lab-font);
-  --lab-font-open-sans: 'Open Sans Variable', var(--lab-font);
-  /* Wide, geometric. */
-  --lab-font-montserrat: 'Montserrat Variable', var(--lab-font);
-  /* Narrow and tall. */
-  --lab-font-oswald: 'Oswald Variable', var(--lab-font);
-  /* Serif: different shapes and x-height. */
-  --lab-font-merriweather: 'Merriweather Variable', var(--lab-font);
-  /* The OS fonts cannot be bundled. Each shows only on its own OS and falls back to the lab font elsewhere. */
-  --lab-font-apple: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--lab-font);
-  --lab-font-microsoft: 'Segoe UI Variable Text', 'Segoe UI', var(--lab-font);
+  --lab-font: 'Inter Variable', system-ui, sans-serif;
 }
 
 /* Opening a fold must not change the width: the page scrollbar's space is always reserved. */

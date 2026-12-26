@@ -16,14 +16,12 @@ Do not write width decorators.
 
 ## Toolbar
 
-Locale, audience, direction, colour scheme, font (the lab font, or one of seven very different ones, see [typography](typography.md)), reduced motion. The defaults are `en`, `traveler`, `ltr`, `light`, the lab font and no reduced motion. `npm run test:dark` flips the scheme default to dark.
+Audience, colour scheme and reduced motion. The defaults are `traveler`, `light` and no reduced motion. Stories are in English, left to right, in the [lab font](typography.md). `npm run test:dark` flips the scheme default to dark.
 
-## Locale and audience are opt-in
+## Audience is opt-in
 
-- **Locale:** declare `args: { locale: 'en' }` on the story or meta. The component then gets the toolbar locale. Messages come from `parameters.messages`, keyed by locale.
-- **Audience:** set `parameters: { audience: true }`. An `audience` arg, set in the story or edited in Controls, wins over the toolbar.
+- Set `parameters: { audience: true }`. An `audience` arg, set in the story or edited in Controls, wins over the toolbar.
 - Write args as an object in the story itself, not a shared constant or a spread. Storybook cannot save Controls edits to anything else.
-- **Known gap:** a `locale` arg edited in Controls does not win over the toolbar. The decorator always passes the toolbar locale once `locale` is declared.
 
 ## Every story, both schemes
 

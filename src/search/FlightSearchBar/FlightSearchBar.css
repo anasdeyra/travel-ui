@@ -5,19 +5,6 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--tui-space-3);
-    font-family: var(--tui-font-family);
-    font-size: var(--tui-font-size-sm);
-    line-height: var(--tui-line-height-normal);
-    font-variant-numeric: var(--tui-font-numeric);
-    color: var(--tui-color-text);
-    overflow-wrap: anywhere;
-    --tui-control: 2.75rem;
-  }
-  .tui-search-bar[data-audience='agent'] {
-    --tui-control: 2.25rem;
-  }
-  .tui-search-bar[data-audience='agent'] :is(.tui-input, .tui-wrap-text) {
-    font-size: var(--tui-font-size-sm);
   }
   /* Zero specificity, so the reset never outranks a class. */
   :where(.tui-search-bar :is(fieldset, legend, ul)) {
@@ -26,10 +13,6 @@
     border: 0;
     min-inline-size: 0;
     list-style: none;
-  }
-  /* Takes no room: popovers position themselves. */
-  .tui-fsb-portal {
-    display: contents;
   }
   .tui-fsb-muted {
     color: var(--tui-color-muted);
@@ -225,7 +208,7 @@
     block-size: 1.25rem;
     border-radius: var(--tui-radius-sm);
     background: color-mix(in srgb, var(--tui-color-accent) 12%, var(--tui-color-surface-raised));
-    color: var(--tui-color-accent);
+    color: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
     font-size: var(--tui-font-size-xs);
     font-weight: var(--tui-font-weight-semibold);
   }
@@ -257,35 +240,10 @@
     }
   }
   .tui-fsb-search {
-    display: inline-flex;
     flex: 1 0 100%;
-    align-items: center;
-    justify-content: center;
-    gap: var(--tui-space-2);
-    min-block-size: calc(var(--tui-control) + var(--tui-space-2));
-    padding-inline: var(--tui-space-3);
-    border: 0;
-    border-radius: var(--tui-radius-control);
-    background: var(--tui-color-accent);
-    box-shadow: var(--tui-elevation-1);
-    color: var(--tui-color-accent-contrast);
-    font: inherit;
-    font-size: var(--tui-font-size-md);
-    font-weight: var(--tui-font-weight-semibold);
-    cursor: pointer;
-    transition: background-color var(--tui-motion-effects-fast), scale var(--tui-motion-spatial-fast);
   }
-  .tui-fsb-search:hover {
-    background: color-mix(in srgb, var(--tui-color-accent) 88%, var(--tui-color-text));
-  }
-  .tui-fsb-search:active {
-    background: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
-    scale: var(--tui-scale-pressed);
-  }
-  .tui-fsb-search:focus-visible,
   .tui-fsb-summary:focus-visible,
-  .tui-fsb-more > summary:focus-visible,
-  .tui-fsb-check > input:focus-visible {
+  .tui-fsb-more > summary:focus-visible {
     outline: var(--tui-focus-ring-width) solid var(--tui-focus-ring-color);
     outline-offset: var(--tui-focus-ring-offset);
   }
@@ -360,10 +318,6 @@
     gap: var(--tui-space-2);
     align-items: start;
   }
-  /* Each field's words on their own line. */
-  .tui-search-bar .tui-error {
-    white-space: pre-line;
-  }
   .tui-fsb-more {
     grid-column: 1 / -1;
     min-inline-size: 0;
@@ -389,9 +343,6 @@
   .tui-fsb-more > summary:active {
     color: color-mix(in srgb, var(--tui-color-accent) 76%, var(--tui-color-text));
   }
-  .tui-fsb-more[open] > summary > .tui-icon {
-    rotate: 180deg;
-  }
   .tui-fsb-more > div {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -415,30 +366,6 @@
   }
   .tui-fsb-checks > .tui-label {
     flex: 1 0 100%;
-  }
-  .tui-fsb-check {
-    display: flex;
-    align-items: center;
-    gap: var(--tui-space-2);
-    min-block-size: var(--tui-control);
-    padding-inline-end: var(--tui-space-2);
-    border-radius: var(--tui-radius-control);
-    cursor: pointer;
-  }
-  .tui-fsb-check:hover {
-    background: var(--tui-color-state-hover);
-  }
-  .tui-fsb-check:active {
-    background: var(--tui-color-state-pressed);
-  }
-  .tui-fsb-check > input {
-    flex: none;
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
-    margin: 0;
-    /* Selected is not the accent: that is Search alone. */
-    accent-color: var(--tui-color-text);
-    cursor: inherit;
   }
 
   .tui-fsb-tags {

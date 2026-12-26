@@ -4,8 +4,9 @@ Every component follows these. Where they clash with "use the platform feature f
 
 ## Controls
 
-- Selects, comboboxes, popovers, steppers and date pickers are React Aria, shared from `src/shared/`. No native `<select>`, date or time input. **Checked by:** `src/styles/uxRules.test.ts`.
-- 2 to 5 exclusive choices are all visible (segmented control). 6 or more go in a select or combobox. **Convention.**
+- Buttons, chips, fields, menus, steppers and dates come from `src/shared/`, seen in Storybook under Foundations, Controls. A component lays them out and does not restyle them. **Convention.**
+- Selects, comboboxes, popovers, steppers and date pickers are React Aria. No native `<select>`, date or time input. **Checked by:** `src/styles/uxRules.test.ts`.
+- 2 to 5 exclusive choices are all visible (segmented control; the picked one has no border, only a lighter raised fill). 6 or more go in a select or combobox. **Convention.**
 - A segmented control is one row only while every label fits on one line. Otherwise it is one full-width column: no wrapped or orphaned label. **Convention.**
 - Small counts use a `− 1 +` stepper. A date range is one range calendar. **Convention.**
 - Never offer a choice that will fail validation (no origin in the destination list). **Convention.**
@@ -13,6 +14,7 @@ Every component follows these. Where they clash with "use the platform feature f
 ## Hierarchy and layout
 
 - One primary action per component: last in reading and tab order, the only accent fill beside it, raised by an elevation token. A selected state is not accent-filled, except the chosen calendar days; a count may sit on a pale accent tint. **Convention.**
+- The way on inside a component ("Next: Adult 2") is the `subtle` button: accent text on a pale accent tint. Other actions are `outline`, `link` or `icon`. **Convention.**
 - Pickers and options open over the page. Opening never moves content. Outside click and Escape close. Reading folds follow [disclosure](patterns/disclosure.md). **Convention.**
 - About 7 controls per visible group at most. Past that, split, fold or use presets. **Convention.**
 - The gap between fields is at least twice the label-to-field gap. **Convention.**

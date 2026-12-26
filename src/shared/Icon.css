@@ -1,0 +1,13 @@
+@layer travel-ui {
+  /* Zero specificity: a part or component can set its own size, whichever stylesheet loads first. */
+  :where(.tui-icon) {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}

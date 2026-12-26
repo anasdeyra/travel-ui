@@ -18,7 +18,8 @@ import {
   type Segment,
   type SegmentEndpoint,
 } from '@travel-ui/core';
-import { Icon, SpecGroup } from '../../shared/Specs';
+import { Icon } from '../../shared/Icon';
+import { SpecGroup } from '../../shared/Specs';
 import { cabinSpecs } from './cabin';
 import './ItineraryTimeline.css';
 

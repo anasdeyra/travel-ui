@@ -19,7 +19,7 @@ Small files, one topic each.
 - [design.md](requirements/design.md): tokens and motion (NFR-V, FR-M, NFR-M).
 - [audience.md](requirements/audience.md): agent and traveler views (FR-U).
 - [accessibility.md](requirements/accessibility.md): WCAG 2.2 AA (NFR-A, FR-A).
-- [locale.md](requirements/locale.md): languages, RTL, time (FR-L).
+- [locale.md](requirements/locale.md): formats, messages, time (FR-L).
 - [quality.md](requirements/quality.md): size, SSR, browsers, privacy (NFR-1 to 4).
 
 ## Dev: how to build
@@ -30,9 +30,9 @@ Start at [CONTRIBUTING.md](../CONTRIBUTING.md): it is the one ordered path. Each
 - [repo.md](dev/repo.md): folders and import rules (step 5).
 - [stories.md](dev/stories.md): story rules (step 5).
 - [ux.md](dev/ux.md): controls, hierarchy, depth, states and the screenshot review (steps 4 to 6).
-- [storybook-lab.md](dev/storybook-lab.md): frame, toolbar, locale and audience opt-in (step 5).
+- [storybook-lab.md](dev/storybook-lab.md): frame, toolbar, audience opt-in (step 5).
 - [patterns/disclosure.md](dev/patterns/disclosure.md): folds and their motion (step 5, when a component folds).
-- [typography.md](dev/typography.md): fonts, line height, languages, directions (step 5).
+- [typography.md](dev/typography.md): fonts and line height (step 5).
 - [fixtures.md](dev/fixtures.md): test data rules (step 3).
 - [checks.md](dev/checks.md): commands and what must pass (step 6).
 - [component-docs.md](dev/component-docs.md): sections of a component's Storybook page (step 7).

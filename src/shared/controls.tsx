@@ -1,8 +1,9 @@
 /**
- * The controls components share: React Aria Components (ADR 0013) styled with --tui-* tokens.
- * A root sets `--tui-control` (control height) and `PortalTarget` (where popovers go).
+ * The controls components share: React Aria Components (ADR 0013) styled with --tui-* tokens. Seen in Foundations/Controls.
+ * A root has the class `tui-controls`, which sets their height and text, and holds its content in `PopoverHost`.
+ * `Button`, `Segmented`, `Icon` and the dates have their own files. A chip is a class alone: `tui-chip`.
  */
-import { createContext, useContext, useEffect, useId, useRef, useState, type ContextType, type ReactNode, type RefObject, useLayoutEffect } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, type ComponentProps, type ContextType, type ReactNode, type RefObject } from 'react';
 import {
   Button,
   ComboBox,
@@ -11,6 +12,7 @@ import {
   DialogTrigger,
   Group,
   Header,
+  I18nProvider,
   Input,
   Label,
   ListBox,
@@ -23,63 +25,140 @@ import {
   Text,
   type PopoverProps,
 } from 'react-aria-components';
-type ComboBoxState = NonNullable<ContextType<typeof ComboBoxStateContext>>;
+import { DEFAULT_LOCALE } from '@travel-ui/core';
 
-import type { ComboOption } from './Combobox';
+import { Icon } from './Icon';
 import { searchable } from './searchable';
 import './controls.css';
 
-const ICONS = {
-  check: 'M3.5 8.5 6.5 11.5l6-7',
-  down: 'M4.5 6.5 8 10l3.5-3.5',
-  previous: 'M10 4 6 8l4 4',
-  next: 'M6 4l4 4-4 4',
-  minus: 'M3.5 8h9',
-  plus: 'M3.5 8h9M8 3.5v9',
-  close: 'M4.5 4.5l7 7M11.5 4.5l-7 7',
-  swap: 'M3 5.5h9L9.5 3M13 10.5H4L6.5 13',
-  search: 'M7 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM10.6 10.6 14 14',
-  calendar: 'M3 4h10v9.5H3zM3 7h10M5.5 2.5v3M10.5 2.5v3',
-  recent: 'M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12ZM8 4.8V8l2.2 1.4',
-} as const;
-
-export function Icon({ name }: { name: keyof typeof ICONS }) {
-  return (
-    <svg className="tui-icon" data-icon={name} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      <path d={ICONS[name]} />
-    </svg>
-  );
-}
+type ComboBoxState = NonNullable<ContextType<typeof ComboBoxStateContext>>;
 
 /** Spread on a control that points at a text, or at nothing. */
 export const describedBy = (id: string | false | undefined) => (id ? { 'aria-describedby': id } : {});
+
+/** What a field says besides its value. */
+export interface FieldText {
+  label: string;
+  /** Shows a star. */
+  required?: boolean | undefined;
+  /** The word beside the label of a field that can stay empty. */
+  optional?: string | undefined;
+  hint?: ReactNode;
+  /** A problem that does not stop the form. */
+  warning?: string | undefined;
+  error?: string | undefined;
+  /** The id of a hint this field shares with another. */
+  about?: string | undefined;
+}
+
+const LabelText = ({ label, required, optional }: Pick<FieldText, 'label' | 'required' | 'optional'>) => (
+  <>
+    {label}
+    {required ? <span className="tui-required" /> : optional ? <> <span className="tui-hint">{optional}</span></> : null}
+  </>
+);
 
 /**
  * A React Aria field's label. A longer spoken name replaces the visible one: React Aria's `Label` would win over
  * `aria-label`, so the words are then plain text.
  */
-function FieldLabel({ label, name }: { label: string; name: string | undefined }) {
-  return name && name !== label ? (
+function FieldLabel({ name, ...text }: Pick<FieldText, 'label' | 'required' | 'optional'> & { name: string | undefined }) {
+  return name && name !== text.label ? (
     <span className="tui-label" aria-hidden="true">
-      {label}
+      <LabelText {...text} />
     </span>
   ) : (
-    <Label className="tui-label">{label}</Label>
+    <Label className="tui-label">
+      <LabelText {...text} />
+    </Label>
   );
 }
 const spoken = (label: string, name: string | undefined) => (name && name !== label ? { 'aria-label': name } : {});
 
 /** An error beside its field. The field points at it with `aria-describedby`. */
-export function FieldError({ id, children }: { id?: string | undefined; children?: string | undefined }) {
+export function FieldError({ id, tone, children }: { id?: string | undefined; tone?: 'warning' | undefined; children?: string | undefined }) {
   return children ? (
-    <span id={id} className="tui-error">
-      {children}
+    <span id={id} className="tui-error" data-tone={tone}>
+      <Icon name="warning" />
+      <span>{children}</span>
     </span>
   ) : null;
 }
 
-/** Popovers render inside this element, so they keep the app's theme, font and direction. Null: the page body. */
-export const PortalTarget = createContext<HTMLElement | null>(null);
+/** The words under a field: its error, else its warning, else its hint. The field spreads `described`. */
+function useNote({ error, warning, hint, about }: Pick<FieldText, 'error' | 'warning' | 'hint' | 'about'>) {
+  const id = useId();
+  const problem = error || warning;
+  return {
+    described: describedBy([(problem || hint) && id, about].filter(Boolean).join(' ')),
+    note: problem ? (
+      <FieldError id={id} tone={error ? undefined : 'warning'}>
+        {problem}
+      </FieldError>
+    ) : hint ? (
+      <div id={id} className="tui-hint">
+        {hint}
+      </div>
+    ) : null,
+  };
+}
+
+/** The label and the note around a control that is not React Aria's. The control spreads what `children` gets. */
+export function Field({ id, children, ...text }: FieldText & { id: string; children: (control: Pick<ComponentProps<'input'>, 'id' | 'aria-invalid' | 'aria-required' | 'aria-describedby'>) => ReactNode }) {
+  const { described, note } = useNote(text);
+  return (
+    <div className="tui-field">
+      <label className="tui-label" htmlFor={id}>
+        <LabelText {...text} />
+      </label>
+      {children({ id, ...(text.error && { 'aria-invalid': true }), ...(text.required && { 'aria-required': true }), ...described })}
+      {note}
+    </div>
+  );
+}
+
+/** A box to type in. */
+export function TextBox({ id, label, required, optional, hint, warning, error, about, ...native }: FieldText & { id: string } & Omit<ComponentProps<'input'>, 'id' | 'className' | 'required'>) {
+  return (
+    <Field {...{ id, label, required, optional, hint, warning, error, about }}>
+      {(control) => <input className="tui-input" type="text" autoComplete="off" spellCheck={false} {...native} {...control} />}
+    </Field>
+  );
+}
+
+export function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+  return (
+    <label className="tui-check">
+      <input type="checkbox" checked={checked} onChange={({ target }) => onChange(target.checked)} />
+      <span>{label}</span>
+    </label>
+  );
+}
+
+/** Null: the page body. */
+const PortalTarget = createContext<HTMLElement | null>(null);
+
+/** Calendars stay Gregorian, as tickets and the ISO dates are. */
+function gregorian(locale: string) {
+  try {
+    return new Intl.Locale(locale, { calendar: 'gregory' }).toString();
+  } catch {
+    return DEFAULT_LOCALE;
+  }
+}
+
+/** Popovers render inside the component that opens them, so they keep the app's theme, font and direction. */
+export function PopoverHost({ locale, children }: { locale: string; children: ReactNode }) {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  return (
+    <I18nProvider locale={gregorian(locale)}>
+      <PortalTarget.Provider value={target}>
+        {children}
+        <div ref={setTarget} className="tui-portal" />
+      </PortalTarget.Provider>
+    </I18nProvider>
+  );
+}
 
 export function Overlay({ className, ...props }: Omit<PopoverProps, 'className'> & { className?: string }) {
   const target = useContext(PortalTarget);
@@ -122,54 +201,6 @@ export function PopoverButton({
         </Dialog>
       </Overlay>
     </DialogTrigger>
-  );
-}
-
-/** 2 to 5 exclusive choices, all visible: native radios, so arrows move between them. */
-export function Segmented<T extends string>({
-  label,
-  hideLabel,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  hideLabel?: boolean;
-  options: readonly (readonly [T, ReactNode])[];
-  /** Matching no option leaves every one off, such as a time typed by hand. */
-  value: string;
-  onChange: (value: T) => void;
-}) {
-  const id = useId();
-  const field = useRef<HTMLDivElement>(null);
-  const row = useRef<HTMLDivElement>(null);
-  // One row, or one column as soon as a label would not fit on one line. CSS cannot ask that.
-  useLayoutEffect(() => {
-    const fit = () => {
-      const el = row.current!;
-      el.removeAttribute('data-stacked');
-      el.toggleAttribute('data-stacked', el.scrollWidth > el.clientWidth);
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(field.current!);
-    void document.fonts.ready.then(() => row.current && fit());
-    return () => observer.disconnect();
-  });
-  return (
-    <div ref={field} className="tui-field" role="radiogroup" aria-labelledby={id}>
-      <span id={id} className={hideLabel ? 'tui-visually-hidden' : 'tui-label'}>
-        {label}
-      </span>
-      <div ref={row} className="tui-segments">
-        {options.map(([key, content]) => (
-          <label key={key}>
-            <input type="radio" name={id} checked={value === key} onChange={() => onChange(key)} />
-            {content}
-          </label>
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -227,51 +258,72 @@ export function Stepper({
 
 /** 6 or more choices, or a list whose length the app sets. */
 export function SelectBox<T extends string>({
-  label,
+  id,
   name,
   value,
   placeholder,
   options,
+  disabled,
   onChange,
-  error,
-}: {
-  label: string;
+  ...text
+}: FieldText & {
+  /** On the button, for a link that leads to it. */
+  id?: string | undefined;
   /** The spoken name, when the visible label is not enough. */
   name?: string | undefined;
   value: T | undefined;
   placeholder?: string | undefined;
   options: readonly (readonly [T, string])[];
+  /** Options that show but cannot be chosen. */
+  disabled?: readonly T[] | undefined;
   onChange: (value: T) => void;
-  error?: string | undefined;
 }) {
-  const errorId = useId();
+  const { described, note } = useNote(text);
   return (
     <Select
+      {...(id && { id })}
       className="tui-field"
       selectedKey={value ?? null}
       placeholder={placeholder ?? ''}
-      isInvalid={Boolean(error)}
-      {...spoken(label, name)}
-      {...describedBy(error && errorId)}
+      isInvalid={Boolean(text.error)}
+      {...(disabled && { disabledKeys: disabled })}
+      {...spoken(text.label, name)}
+      {...described}
       onSelectionChange={(key) => key !== null && onChange(key as T)}
     >
-      <FieldLabel label={label} name={name} />
+      <FieldLabel {...text} name={name} />
       <Button className="tui-input tui-select">
         <SelectValue className="tui-value" />
         <Icon name="down" />
       </Button>
       <Overlay className="tui-menu">
         <ListBox className="tui-list">
-          {options.map(([key, text]) => (
-            <ListBoxItem key={key} id={key} textValue={text} className="tui-item">
-              {text}
+          {options.map(([key, content]) => (
+            <ListBoxItem key={key} id={key} textValue={content} className="tui-item">
+              {content}
             </ListBoxItem>
           ))}
         </ListBox>
       </Overlay>
-      <FieldError id={errorId}>{error}</FieldError>
+      {note}
     </Select>
   );
+}
+
+export interface ComboOption {
+  key: string;
+  label: string;
+  /** Shown in the box once chosen. Absent: the label. */
+  short?: string | undefined;
+  /** The end of `short` that stays in view when a narrow box truncates it, such as "(DFW)". */
+  keep?: string | undefined;
+  /** A second line under the label. */
+  detail?: string | undefined;
+  tone?: 'warning' | undefined;
+  /** Heading above a run of options. */
+  group?: string | undefined;
+  /** Text that picks this option when typed in full and left. */
+  exact?: readonly string[];
 }
 
 /** The first match is highlighted while typing, so Enter takes it. */
@@ -289,15 +341,23 @@ function HighlightFirst({ first, query, latest }: { first: string | undefined; q
 }
 
 /** The box. A press lists everything. A long chosen name is truncated on one line, never its `keep` part. */
-function ComboInput({ shown, keep = '', typed, placeholder, invalid, errorId, onType, onLeave }: { shown: string; keep?: string | undefined; typed: boolean; placeholder?: string | undefined; invalid: boolean; errorId?: string | undefined; onType: (text: string | null) => void; onLeave: () => void }) {
+function ComboInput({ shown, keep = '', typed, placeholder, invalid, described, startOpen, onType, onLeave }: { shown: string; keep?: string | undefined; typed: boolean; placeholder?: string | undefined; invalid: boolean; described: object; startOpen: boolean; onType: (text: string | null) => void; onLeave: () => void }) {
   const state = useContext(ComboBoxStateContext);
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    // React Aria renders its children a second time to collect the options: that copy has no box.
+    if (!startOpen || !input.current) return;
+    input.current.focus();
+    state?.open(null, 'manual');
+  }, []);
   return (
     <span className="tui-wrap">
       <Input
+        ref={input}
         className="tui-input"
         placeholder={placeholder ?? ''}
         aria-invalid={invalid || undefined}
-        {...describedBy(errorId)}
+        {...described}
         spellCheck={false}
         onChange={({ target }) => {
           onType(target.value);
@@ -330,37 +390,48 @@ function ComboInput({ shown, keep = '', typed, placeholder, invalid, errorId, on
 
 /** A text box that filters a list. The list is what `options` returns, shown as sent. */
 export function ComboSelect({
-  label,
+  id,
   name,
+  hideLabel,
   value,
   options,
   onPick,
   onQuery,
+  onLeave,
   noMatch,
   placeholder,
   commitOnLeave,
-  error,
-}: {
-  label: string;
+  startOpen = false,
+  ...text
+}: FieldText & {
+  /** On the box, for a link that leads to it. */
+  id?: string | undefined;
   name?: string | undefined;
+  /** The label is only spoken. */
+  hideLabel?: boolean;
   /** The chosen key, or '' for a box that only adds. */
   value: string;
   /** The options for the typed text. An empty text lists everything. */
   options: (query: string) => readonly ComboOption[];
   onPick: (key: string) => void;
   onQuery?: ((text: string) => void) | undefined;
+  onLeave?: (() => void) | undefined;
   noMatch: string;
   placeholder?: string | undefined;
   /** Leaving the field takes a full or only match, and an emptied box clears the value. */
   commitOnLeave?: boolean;
-  error?: string | undefined;
+  /** Takes the focus and shows its list as soon as it appears. */
+  startOpen?: boolean;
 }) {
-  const errorId = useId();
+  const { label, required, error } = text;
+  const { described, note } = useNote(text);
   const state = useRef<ComboBoxState>(null);
   /** Null until the person types: the box then shows the chosen value, and the list shows everything. */
   const [query, setQuery] = useState<string | null>(null);
-  const found = options(query ?? '');
+  const [open, setOpen] = useState(false);
   const picked = value ? options('').find((o) => o.key === value) : undefined;
+  // Closed, only the chosen option exists: a form can hold many lists of every country.
+  const found = open || query !== null ? options(query ?? '') : picked ? [picked] : [];
   const shown = query ?? picked?.short ?? picked?.label ?? '';
 
   const type = (text: string | null) => {
@@ -375,6 +446,7 @@ export function ComboSelect({
       else if (hit) onPick(hit.key);
     }
     setQuery(null);
+    onLeave?.();
   };
 
   // Options in runs of one group.
@@ -386,19 +458,24 @@ export function ComboSelect({
   }
   const item = (option: ComboOption) => (
     <ListBoxItem key={option.key} id={option.key} textValue={option.label} className="tui-item" data-chosen={option.key === value || undefined}>
-      <Text slot="label">{option.label}</Text>
+      {/* No React Aria slots: a second line there is a description, which many screen readers skip in a list. */}
+      <span>{option.label}</span>
       {option.detail ? (
-        <Text slot="description" className="tui-hint">
+        <span className="tui-hint" data-tone={option.tone}>
           {option.detail}
-        </Text>
+        </span>
       ) : null}
     </ListBoxItem>
   );
 
   return (
     <ComboBox
+      {...(id && { id })}
       className="tui-field"
-      {...spoken(label, name)}
+      {...(hideLabel ? { 'aria-label': name ?? label } : spoken(label, name))}
+      isRequired={required ?? false}
+      validationBehavior="aria"
+      onOpenChange={setOpen}
       selectedKey={value || null}
       inputValue={shown}
       // The options are already filtered: `items` turns React Aria's own filtering off.
@@ -415,8 +492,8 @@ export function ComboSelect({
         onPick(String(key));
       }}
     >
-      <FieldLabel label={label} name={name} />
-      <ComboInput shown={shown} keep={query === null ? picked?.keep : undefined} typed={query !== null} placeholder={placeholder} invalid={Boolean(error)} errorId={error ? errorId : undefined} onType={type} onLeave={leave} />
+      {hideLabel ? null : <FieldLabel {...text} name={name} />}
+      <ComboInput shown={shown} keep={query === null ? picked?.keep : undefined} typed={query !== null} placeholder={placeholder} invalid={Boolean(error)} described={described} startOpen={startOpen} onType={type} onLeave={leave} />
       <HighlightFirst first={found[0]?.key} query={query} latest={state} />
       <Overlay className="tui-menu">
         <ListBox className="tui-list" renderEmptyState={() => <span className="tui-empty">{noMatch}</span>}>
@@ -432,7 +509,7 @@ export function ComboSelect({
           )}
         </ListBox>
       </Overlay>
-      <FieldError id={errorId}>{error}</FieldError>
+      {note}
     </ComboBox>
   );
 }

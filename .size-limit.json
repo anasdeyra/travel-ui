@@ -27,7 +27,7 @@
       "react-dom",
       "react/jsx-runtime"
     ],
-    "limit": "5.5 kB",
+    "limit": "6 kB",
     "gzip": true
   },
   {
@@ -39,11 +39,11 @@
       "react-dom",
       "react/jsx-runtime"
     ],
-    "limit": "10 kB",
+    "limit": "10.5 kB",
     "gzip": true
   },
   {
-    "name": "TravelerForm (built JS, with core; CSS not measured)",
+    "name": "TravelerForm (built JS, with core and React Aria; CSS not measured)",
     "path": "dist/index.js",
     "import": "{ TravelerForm }",
     "ignore": [
@@ -51,7 +51,7 @@
       "react-dom",
       "react/jsx-runtime"
     ],
-    "limit": "19.5 kB",
+    "limit": "86 kB",
     "gzip": true
   },
   {
@@ -63,7 +63,7 @@
       "react-dom",
       "react/jsx-runtime"
     ],
-    "limit": "130 kB",
+    "limit": "131.5 kB",
     "gzip": true
   }
 ]

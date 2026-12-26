@@ -1,15 +1,5 @@
 @layer travel-ui {
-  .tui-icon {
-    flex: none;
-    inline-size: 1rem;
-    block-size: 1rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.25;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  /* Filled with the surface, so stacked icons cover each other cleanly. Scoped: the class is shared with controls.css. */
+  /* Filled with the surface, so stacked icons cover each other cleanly. Scoped to stacked icons. */
   .tui-spec-icon > .tui-icon {
     fill: var(--tui-color-surface-raised);
   }
